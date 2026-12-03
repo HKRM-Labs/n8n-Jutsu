@@ -1,0 +1,1261 @@
+{
+  "meta": {
+    "instanceId": "ee36698cb8dc467692b62a39485eae423049e39741fb9b3cb39c2d8b71dbcb83"
+  },
+  "name": "Aplicação de Modelo de Tarefa",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "cd875e59-76e7-46e9-84f8-b5e947e5ccd9",
+      "name": "Receber solicitação de aplicação do modelo",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -224,
+        -704
+      ],
+      "parameters": {
+        "path": "463b2410-63dd-4d99-9dd4-75806cd9d463",
+        "options": {},
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "ab83a393-a984-402a-8dac-f4dd95a1a65f",
+      "name": "Buscar taxonomia de modelos de tarefa",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        0,
+        -704
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/data_sources/{{ $('Receber solicitação de aplicação do modelo').item.json.body.data_sources.find(item => item.title[0].plain_text == \"Taxonomias\").id }}/query",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n  \"filter\": {\n    \"property\": \"Name\",\n    \"title\": {\n      \"equals\": \"Modelos de tarefa\"\n    }\n  },\n  \"page_size\": 1\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "51353d8c-a5bf-4fd5-ba82-643756220760",
+      "name": "Carregar modelos relacionados e seus subitens",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        224,
+        -704
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $('Receber solicitação de aplicação do modelo').item.json.body.tarefa }}",
+            "Properties": "={{ [\n  {\n    \"nome\": \"✅ Tarefas Relacionadas\",\n    \"propriedades\": [{\"nome\": \"Subitem\", \"recursivo\": true}]\n  }\n] }}",
+            "getContent": false
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.4
+    },
+    {
+      "id": "c96a1846-de3c-4e7e-a6d8-d579846ac57d",
+      "name": "Listar modelos a duplicar sem repetições",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        448,
+        -704
+      ],
+      "parameters": {
+        "jsCode": "\n // ========================================\n // 1. ENTRADAS\n // ========================================\n\n const items = $input.all();\n\n // ========================================\n // 2. CONFIGURAÇÕES\n // ========================================\n\n const relationNames = [\n   '✅ Tarefas Relacionadas',\n   'Subitem'\n ];\n\n const visited = new Set();\n const tasks = [];\n\n // ========================================\n // 3. FUNÇÃO RECURSIVA\n // ========================================\n\n function flattenTask(task, parentId = null, level = 0) {\n\n   if (!task || typeof task !== 'object' || !task.id) {\n     return;\n   }\n\n   // Evitar duplicações e referências circulares\n   if (visited.has(task.id)) {\n     return;\n   }\n\n   visited.add(task.id);\n\n   // Extrair relações expandidas\n   const children = [];\n\n   for (const relationName of relationNames) {\n     const related = task[relationName];\n\n     if (Array.isArray(related)) {\n       children.push(...related);\n     }\n   }\n\n   // Remover estruturas recursivas\n   const flattenedTask = { ...task };\n\n   for (const relationName of relationNames) {\n     delete flattenedTask[relationName];\n   }\n\n   // Informações da hierarquia\n   flattenedTask.parentId = parentId;\n   flattenedTask.level = level;\n\n   tasks.push(flattenedTask);\n\n   // Percorrer filhos recursivamente\n   for (const child of children) {\n     flattenTask(child, task.id, level + 1);\n   }\n }\n\n // ========================================\n // 4. PROCESSAMENTO\n // ========================================\n\n for (const item of items) {\n\n   const data = item.json;\n   const roots = Array.isArray(data) ? data : [data];\n\n   for (const root of roots) {\n\n     // Ignorar a tarefa original\n     // Processar apenas suas relações expandidas\n     for (const relationName of relationNames) {\n\n       const related = root[relationName];\n\n       if (!Array.isArray(related)) {\n         continue;\n       }\n\n       for (const task of related) {\n         flattenTask(task);\n       }\n     }\n   }\n }\n\n // ========================================\n // 5. SAÍDA\n // ========================================\n\n return tasks.map(task => ({\n   json: task\n }));\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "41449be7-e883-4069-9fce-52f8c4be8ccb",
+      "name": "Percorrer modelos para duplicação",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        672,
+        -704
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "d88a4170-dde2-4f36-81dd-b4bd7f583576",
+      "name": "Preparar propriedades da nova tarefa",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        896,
+        -704
+      ],
+      "parameters": {
+        "jsCode": "\n // ========================================\n // 1. ENTRADAS\n // ========================================\n\n const items = $('Percorrer modelos para duplicação').all();\n\n const taxonomiasModelo = $('Buscar taxonomia de modelos de tarefa')\n   .first().json.results ?? [];\n\n /*const parent = $('When Executed by Another Workflow')\n   .first().json.parent;*/\n\n // ========================================\n // 2. CONFIGURAÇÕES\n // ========================================\n\n const ignoredTypes = new Set([\n   'formula',\n   'rollup',\n   'created_time',\n   'created_by',\n   'last_edited_time',\n   'last_edited_by',\n   'unique_id',\n   'button',\n   'verification'\n ]);\n\n const ignoredProperties = new Set([\n   'Subitem',\n   'Item pai',\n   'Bloqueando',\n   'Bloqueada por'\n ]);\n\n const taxonomiasModeloIds = new Set(\n   taxonomiasModelo.map(item => item.id)\n );\n\n // ========================================\n // 3. PROCESSAMENTO\n // ========================================\n\n return items.map(item => {\n\n   const tarefa = item.json;\n\n   if (!tarefa?.properties) {\n     throw new Error('Propriedades da tarefa não encontradas.');\n   }\n\n   const properties = {};\n\n   for (const [name, property] of Object.entries(tarefa.properties)) {\n     const type = property.type;\n\n     if (\n       ignoredTypes.has(type) ||\n       ignoredProperties.has(name)\n     ) {\n       continue;\n     }\n\n     if (property[type] === undefined) {\n       continue;\n     }\n\n     properties[name] = {\n       [type]: property[type]\n     };\n   }\n\n   // Limpar referências reversas\n   if (properties['↩️ Referenciada por']) {\n     properties['↩️ Referenciada por'].relation = [];\n   }\n\n   // Remover taxonomias do modelo\n   if (properties['🏷️ Taxonomia']?.relation) {\n     properties['🏷️ Taxonomia'].relation =\n       properties['🏷️ Taxonomia'].relation.filter(\n         relation => !taxonomiasModeloIds.has(relation.id)\n       );\n   }\n\n   // Atualizar tarefa pai\n   /*if (properties['Item pai']) {\n     properties['Item pai'].relation = parent?.id\n       ? [{ id: parent.id }]\n       : [];\n   }*/\n\n   // ========================================\n   // 4. SAÍDA\n   // ========================================\n\n   return {\n     json: {\n       properties\n     }\n   };\n\n });\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "7c7df40d-1037-425a-b3ee-0db1ca233620",
+      "name": "Criar tarefa a partir do modelo",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1120,
+        -704
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n  \"parent\": {{ JSON.stringify({data_source_id: $('Receber solicitação de aplicação do modelo').item.json.body.data_sources.find(item => item.title[0].plain_text == \"Tarefas\")?.id}) }},\n  \"icon\": {{ JSON.stringify($('Percorrer modelos para duplicação').item.json.icon) }},\n  \"cover\": {{ JSON.stringify($('Percorrer modelos para duplicação').item.json.cover) }},\n  \"properties\": {{ JSON.stringify($json.properties) }}\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "d42467c8-aa41-41d9-bc00-b134350276a3",
+      "name": "Associar tarefa criada ao modelo de origem",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1344,
+        -624
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1a88bfb6-fdd4-4c47-9df2-8d71cc52e823",
+              "name": "tarefa",
+              "type": "object",
+              "value": "={{ $json }}"
+            },
+            {
+              "id": "b1b3fd9b-5633-44ff-be1f-d718288b94a4",
+              "name": "modelo",
+              "type": "object",
+              "value": "={{ $('Percorrer modelos para duplicação').item.json }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "cafe5f44-bc1e-4791-907f-96eadce66f67",
+      "name": "Reunir tarefas criadas e modelos de origem",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        896,
+        -896
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "99c43d90-1cd7-43ad-9ddd-8eec040ce045",
+      "name": "Separar pares de tarefa e modelo",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1120,
+        -896
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "9d224da6-a83a-40d3-92a4-8b06673dc77a",
+      "name": "Percorrer tarefas para ajustar relações e responsáveis",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        1344,
+        -896
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "8f610fcd-42c2-4959-83cf-c6666b60123d",
+      "name": "Preparar relações entre as tarefas criadas",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1568,
+        -960
+      ],
+      "parameters": {
+        "jsCode": "\n// ========================================\n// 1. ENTRADAS\n// ========================================\n\n// Par atual do Loop Over Items2\nconst atual = $input.item.json;\n\n// Todas as tarefas duplicadas e seus modelos\nconst agregados = $('Reunir tarefas criadas e modelos de origem').first().json.data ?? [];\n\n// ========================================\n// 2. MAPA DE IDS\n// ========================================\n\n// ID do modelo → ID da tarefa duplicada\nconst idDuplicadoPorModelo = new Map();\n\nfor (const item of agregados) {\n  const modeloId = item.modelo?.id;\n  const tarefaId = item.tarefa?.id;\n\n  if (!modeloId || !tarefaId) {\n    throw new Error(\n      'O Aggregate3 contém uma tarefa ou modelo sem ID.'\n    );\n  }\n\n  if (idDuplicadoPorModelo.has(modeloId)) {\n    throw new Error(\n      `Modelo duplicado no Aggregate3: ${modeloId}`\n    );\n  }\n\n  idDuplicadoPorModelo.set(modeloId, tarefaId);\n}\n\n// ========================================\n// 3. TAREFA ATUAL\n// ========================================\n\nconst tarefa = atual.tarefa;\nconst modelo = atual.modelo;\n\nif (!tarefa?.id || !modelo?.id) {\n  throw new Error(\n    'O item atual não contém tarefa e modelo válidos.'\n  );\n}\n\nconst properties = {};\n\n// ========================================\n// 4. FUNÇÃO PARA CONVERTER RELAÇÕES\n// ========================================\n\nfunction converterRelacoes(nomePropriedade) {\n  const originais =\n    modelo.properties?.[nomePropriedade]?.relation ?? [];\n\n  const duplicadas = [];\n\n  for (const original of originais) {\n    const novoId = idDuplicadoPorModelo.get(original.id);\n\n    // Relações externas ao conjunto duplicado\n    // não são reconstruídas neste processamento.\n    if (!novoId) continue;\n\n    duplicadas.push({ id: novoId });\n  }\n\n  return duplicadas;\n}\n\n// ========================================\n// 5. SUBITENS\n// ========================================\n\nconst subitens = converterRelacoes('Subitem');\n\nif (subitens.length > 0) {\n  properties['Subitem'] = {\n    relation: subitens\n  };\n}\n\n// ========================================\n// 6. DEPENDÊNCIAS\n// ========================================\n\nconst bloqueando = converterRelacoes('Bloqueando');\n\nif (bloqueando.length > 0) {\n  properties['Bloqueando'] = {\n    relation: bloqueando\n  };\n}\n\n// ========================================\n// 7. TAREFAS RELACIONADAS\n// ========================================\n\nconst relacionadas = converterRelacoes(\n  '✅ Tarefas Relacionadas'\n);\n\nif (relacionadas.length > 0) {\n  properties['✅ Tarefas Relacionadas'] = {\n    relation: relacionadas\n  };\n}\n\n// ========================================\n// 8. SAÍDA\n// ========================================\n\nreturn {\n  json: {\n    id_tarefa: tarefa.id,\n    properties,\n    atualizar: Object.keys(properties).length > 0\n  }\n};\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "f90e1391-59c1-4dea-956e-fc39dbafd767",
+      "name": "Há relações para atualizar?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1792,
+        -960
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fe80da6c-cf7c-4013-8470-575b75b851e4",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.atualizar }}",
+              "rightValue": false
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "40bcf100-6082-47b6-bdb0-a158084f826b",
+      "name": "Atualizar relações da tarefa no Notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2016,
+        -1040
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id_tarefa }}",
+        "method": "PATCH",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({ properties: $('Preparar relações entre as tarefas criadas').item.json.properties }) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "0fb0a4cb-5290-402b-b60e-9cc4ed7e8a54",
+      "name": "Carregar taxonomias da tarefa e dos responsáveis",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        2240,
+        -960
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $('Percorrer tarefas para ajustar relações e responsáveis').item.json.tarefa }}",
+            "Properties": "={{ [\n  {\n    \"nome\": \"🏷️ Taxonomia\"\n  },\n  {\n    \"nome\": \"👥 Responsável\", \"propriedades\": [{\"nome\": \"🏷️ Taxonomia\"}]\n  }\n] }}",
+            "getContent": false
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.4
+    },
+    {
+      "id": "a0a2eb1a-a6d2-42d4-9d95-66a62c006a5f",
+      "name": "A tarefa exige uma função?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2464,
+        -960
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "30d4c106-a98e-47ff-8d53-69b7cb2d16d5",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ ($json['🏷️ Taxonomia'] ?? []).some(taxonomia => taxonomia.properties?.Natureza?.select?.name === 'Função') }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "3e24393f-2d57-42fe-9dba-4d3fe52ca44d",
+      "name": "Preparar candidatos a responsável",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2688,
+        -1040
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "313ccd8a-8c78-4a10-ab4a-285ee66a2ca8",
+              "name": "participantes",
+              "type": "array",
+              "value": "={{ ($json.data\n  ? $json.data.flatMap(item => item.participante.Integrantes ?? [])\n  : $json['👥 Responsável']).map(item => {\n    let retorno = {}\n    retorno.participante = item\n    retorno.tarefa = $('Carregar taxonomias da tarefa e dos responsáveis').item.json\n    return retorno\n  })\n}}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "40fa9ee3-7c70-4934-9a93-89941111279a",
+      "name": "Há candidatos para avaliar?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2912,
+        -1088
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cf5cd93b-9687-46bd-8290-bf904dade3bb",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.participantes }}",
+              "rightValue": ""
+            },
+            {
+              "id": "77c83726-03b0-4802-8fe1-94c6485cdfb3",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.participantes }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "ff40f214-5c5e-4c85-95dc-7e2c591a8216",
+      "name": "Separar candidatos para avaliação",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        3136,
+        -1136
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "participantes"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "dcd02a30-11d5-4f24-9959-bbd1c4119b9b",
+      "name": "Percorrer candidatos a responsável",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        3360,
+        -1136
+      ],
+      "parameters": {
+        "options": {
+          "reset": "={{ $json?.resetLoop ?? true }}"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "44a1b7fa-6723-4afe-a867-63222b1e232d",
+      "name": "Comparar funções do candidato com as da tarefa",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3584,
+        -1136
+      ],
+      "parameters": {
+        "jsCode": "\n // ========================================\n // 1. ENTRADAS\n // ========================================\n\nconst item = $input.first().json;\n\n // Participante atual do loop\n const participante = item.participante;\n\n // Tarefa original, fora do loop\n const tarefa = item.tarefa;\n\n // ========================================\n // 2. FUNÇÕES EXIGIDAS PELA TAREFA\n // ========================================\n\n const funcoesTarefa = new Set(\n   (tarefa['🏷️ Taxonomia'] ?? [])\n     .filter(taxonomia =>\n       taxonomia.properties?.Natureza?.select?.name === 'Função'\n     )\n     .map(taxonomia => taxonomia.id)\n );\n\n // ========================================\n // 3. VALIDAR PARTICIPANTE\n // ========================================\n\n const taxonomiasParticipante =\n   participante['🏷️ Taxonomia'] ?? [];\n\n const taxonomiaCorreta =\n   funcoesTarefa.size > 0 &&\n   taxonomiasParticipante.some(taxonomia =>\n     taxonomia.properties?.Natureza?.select?.name === 'Função' &&\n     funcoesTarefa.has(taxonomia.id)\n   );\n\n // ========================================\n // 4. SAÍDA\n // ========================================\n\n return {\n   json: {\n     participante,\n     taxonomiaCorreta\n   }\n };\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "b646cbbd-843d-41fe-8cce-f0f788154584",
+      "name": "O candidato possui uma função exigida?",
+      "type": "n8n-nodes-base.if",
+      "notes": "True encerra a busca de responsável; false continua a avaliação.",
+      "position": [
+        3808,
+        -1136
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "ab51d69f-4b1a-48ec-8f53-c71540fd0f59",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.taxonomiaCorreta }}",
+              "rightValue": false
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 2.3
+    },
+    {
+      "id": "edaaae24-4033-4110-bf61-2d3d5d4bef04",
+      "name": "O candidato difere do responsável atual?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        4032,
+        -1232
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5a04cd97-c122-4b16-a5e2-c22cfcb11c1d",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.participante.id !== $('Percorrer candidatos a responsável').item.json.tarefa.properties['👥 Responsável'].relation[0]?.id }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "0ef63e3e-43da-44b1-9ba0-913437899afb",
+      "name": "Atualizar responsável da tarefa no Notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4256,
+        -1296
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $('Percorrer candidatos a responsável').item.json.tarefa.id }}",
+        "method": "PATCH",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({\n  properties: {\n    \"👥 Responsável\": {\n      relation: [\n        { id: $json.participante.id }\n      ]\n    }\n  }\n}) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "8bcea9ec-28cd-453c-82c8-e08a27aebe13",
+      "name": "Carregar integrantes do candidato e suas taxonomias",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        4032,
+        -992
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $('Comparar funções do candidato com as da tarefa').item.json.participante }}",
+            "Properties": "={{ [\n  {\n    \"nome\": \"Integrantes\", \"propriedades\": [{\"nome\": \"🏷️ Taxonomia\"}]\n  }\n] }}",
+            "getContent": false
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.4
+    },
+    {
+      "id": "63999812-51f5-4677-abed-424c06ab7958",
+      "name": "Guardar candidato e manter iteração dos participantes",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        4256,
+        -912
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d72b3cc7-18b5-443e-b6ec-5618c949faea",
+              "name": "participante",
+              "type": "object",
+              "value": "={{ $json }}"
+            },
+            {
+              "id": "1d39be42-2f79-40dc-b565-1e3c21867072",
+              "name": "resetLoop",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "7fa6483d-3fa1-4824-870a-5d6e3f7be6b1",
+      "name": "Reunir candidatos com integrantes carregados",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        3600,
+        -1328
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "6375bae2-6715-4edd-903c-17844a617db1",
+      "name": "Retornar ao loop de tarefas sem candidato elegível",
+      "type": "n8n-nodes-base.set",
+      "notes": "Apenas organiza o trajeto das conexões, sem alterar os dados.",
+      "position": [
+        3120,
+        -848
+      ],
+      "parameters": {
+        "mode": "raw",
+        "options": {},
+        "jsonOutput": "={{ $json }}"
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "02f3244e-6a7b-4e1f-b666-2f1d2bb2f679",
+      "name": "Retornar ao loop de tarefas com responsável definido",
+      "type": "n8n-nodes-base.set",
+      "notes": "Apenas organiza o trajeto das conexões, sem alterar os dados.",
+      "position": [
+        4608,
+        -848
+      ],
+      "parameters": {
+        "mode": "raw",
+        "options": {},
+        "jsonOutput": "={{ $json }}"
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "72f99cb5-27ff-4fe3-9ef6-a6cb8b7c4340",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -1472
+      ],
+      "parameters": {
+        "width": 1792,
+        "height": 448,
+        "content": "## Aplicar modelos de tarefa no Notion\n\nTransforma os modelos relacionados a uma tarefa em novas tarefas, preservando a estrutura de subitens e reconstruindo os vínculos entre as cópias. Também procura responsáveis compatíveis com as funções exigidas, inclusive entre integrantes de grupos aninhados.\n\n### Como funciona\n\nA solicitação chega por webhook com a tarefa de origem e as fontes de dados do Notion. O workflow carrega os modelos e seus subitens, elimina repetições e cria as tarefas sem a classificação de modelo.\n\nDepois, usa a correspondência entre modelos e cópias para reconstruir relações e dependências. Para tarefas com taxonomias de função, percorre os responsáveis e seus integrantes até encontrar um participante compatível ou esgotar os candidatos.\n\n### Configuração\n\n- Configure a credencial do Notion com acesso às fontes de dados utilizadas.\n- Disponibilize o subworkflow “Enriquecer Página do Notion” e selecione-o nos módulos de chamada.\n- Confira os nomes das propriedades, as taxonomias de função e as relações de integrantes.\n- Envie ao webhook a tarefa e as fontes de dados “Tarefas” e “Taxonomias” no formato esperado.\n\n### Personalização\n\nAdapte as propriedades copiadas, os relacionamentos reconstruídos e os critérios de correspondência de funções à sua estrutura no Notion."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4536e36f-bba6-4c8b-ae60-8cb640b5aa8d",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        -1008
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 880,
+        "height": 576,
+        "content": "## Preparar os modelos\n\nRecebe a solicitação, identifica a taxonomia de modelos e carrega os modelos relacionados à tarefa, incluindo seus subitens. Organiza tudo em uma lista sem repetições para iniciar a duplicação."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "08175683-7f7e-4aec-b91d-aa0e77d5e750",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        608,
+        -1008
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 896,
+        "height": 576,
+        "content": "## Criar as tarefas\n\nPercorre os modelos, prepara suas propriedades e cria as tarefas no Notion, removendo a classificação de modelo. Guarda a correspondência entre cada modelo e sua cópia para reconstruir os relacionamentos na etapa seguinte."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ed330586-7e32-4233-94fd-4f29dc4c5a6c",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1520,
+        -1472
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1072,
+        "height": 1040,
+        "content": "## Reconstruir relações entre as tarefas\n\nConverte os vínculos entre modelos em vínculos entre suas cópias, ajustando subitens, dependências e tarefas relacionadas. Depois, carrega as taxonomias e verifica se a tarefa exige uma função para orientar a escolha do responsável."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4d46e2fd-ca6b-4180-b5c0-8528117331e3",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2608,
+        -1472
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 2160,
+        "height": 1040,
+        "content": "## Definir o responsável pela função\n\nAvalia candidatos pelas taxonomias de função. Ao encontrar o primeiro compatível, encerra a busca, ajusta o responsável se necessário e retorna ao loop de tarefas. \nSe nenhum corresponder, repete a busca entre os integrantes dos candidatos, incluindo grupos aninhados, até esgotar as opções."
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedMode": "fixed",
+    "availableInMCP": true,
+    "executionOrder": "v1",
+    "timeSavedPerExecution": 20
+  },
+  "nodeGroups": [],
+  "connections": {
+    "A tarefa exige uma função?": {
+      "main": [
+        [
+          {
+            "node": "Preparar candidatos a responsável",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retornar ao loop de tarefas sem candidato elegível",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Há candidatos para avaliar?": {
+      "main": [
+        [
+          {
+            "node": "Separar candidatos para avaliação",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retornar ao loop de tarefas sem candidato elegível",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Há relações para atualizar?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar relações da tarefa no Notion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Carregar taxonomias da tarefa e dos responsáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar tarefa a partir do modelo": {
+      "main": [
+        [
+          {
+            "node": "Associar tarefa criada ao modelo de origem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar pares de tarefa e modelo": {
+      "main": [
+        [
+          {
+            "node": "Percorrer tarefas para ajustar relações e responsáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar candidatos a responsável": {
+      "main": [
+        [
+          {
+            "node": "Há candidatos para avaliar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Percorrer candidatos a responsável": {
+      "main": [
+        [
+          {
+            "node": "Reunir candidatos com integrantes carregados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Comparar funções do candidato com as da tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Percorrer modelos para duplicação": {
+      "main": [
+        [
+          {
+            "node": "Reunir tarefas criadas e modelos de origem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar propriedades da nova tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar candidatos para avaliação": {
+      "main": [
+        [
+          {
+            "node": "Percorrer candidatos a responsável",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar propriedades da nova tarefa": {
+      "main": [
+        [
+          {
+            "node": "Criar tarefa a partir do modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar taxonomia de modelos de tarefa": {
+      "main": [
+        [
+          {
+            "node": "Carregar modelos relacionados e seus subitens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar relações da tarefa no Notion": {
+      "main": [
+        [
+          {
+            "node": "Carregar taxonomias da tarefa e dos responsáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O candidato possui uma função exigida?": {
+      "main": [
+        [
+          {
+            "node": "O candidato difere do responsável atual?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Carregar integrantes do candidato e suas taxonomias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "O candidato difere do responsável atual?": {
+      "main": [
+        [
+          {
+            "node": "Atualizar responsável da tarefa no Notion",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retornar ao loop de tarefas com responsável definido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Associar tarefa criada ao modelo de origem": {
+      "main": [
+        [
+          {
+            "node": "Percorrer modelos para duplicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar responsável da tarefa no Notion": {
+      "main": [
+        [
+          {
+            "node": "Retornar ao loop de tarefas com responsável definido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar modelos a duplicar sem repetições": {
+      "main": [
+        [
+          {
+            "node": "Percorrer modelos para duplicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reunir tarefas criadas e modelos de origem": {
+      "main": [
+        [
+          {
+            "node": "Separar pares de tarefa e modelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar relações entre as tarefas criadas": {
+      "main": [
+        [
+          {
+            "node": "Há relações para atualizar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reunir candidatos com integrantes carregados": {
+      "main": [
+        [
+          {
+            "node": "Preparar candidatos a responsável",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar modelos relacionados e seus subitens": {
+      "main": [
+        [
+          {
+            "node": "Listar modelos a duplicar sem repetições",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber solicitação de aplicação do modelo": {
+      "main": [
+        [
+          {
+            "node": "Buscar taxonomia de modelos de tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Comparar funções do candidato com as da tarefa": {
+      "main": [
+        [
+          {
+            "node": "O candidato possui uma função exigida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar taxonomias da tarefa e dos responsáveis": {
+      "main": [
+        [
+          {
+            "node": "A tarefa exige uma função?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar integrantes do candidato e suas taxonomias": {
+      "main": [
+        [
+          {
+            "node": "Guardar candidato e manter iteração dos participantes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retornar ao loop de tarefas sem candidato elegível": {
+      "main": [
+        [
+          {
+            "node": "Percorrer tarefas para ajustar relações e responsáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retornar ao loop de tarefas com responsável definido": {
+      "main": [
+        [
+          {
+            "node": "Percorrer tarefas para ajustar relações e responsáveis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar candidato e manter iteração dos participantes": {
+      "main": [
+        [
+          {
+            "node": "Percorrer candidatos a responsável",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Percorrer tarefas para ajustar relações e responsáveis": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Preparar relações entre as tarefas criadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,494 @@
+{
+  "meta": {
+    "instanceId": "ee36698cb8dc467692b62a39485eae423049e39741fb9b3cb39c2d8b71dbcb83"
+  },
+  "name": "Agendamentos",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "dcce1946-c2e7-4a9c-a281-646a10ae0bca",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -672,
+        -432
+      ],
+      "parameters": {
+        "width": 608,
+        "height": 592,
+        "content": "## Criar tarefas a partir de agendamentos no Notion\n\nEste workflow atende equipes que organizam tarefas recorrentes no Notion e utilizam um workflow Orquestrador para coordenar sua execução.\n\n### Como funciona\n\nAo receber uma chamada pelo webhook, consulta os templates disponíveis na base Tarefas, filtrando pelo nome “Aderir ao modelo”. Depois, busca agendamentos ativos cuja próxima execução seja hoje ou uma data anterior.\n\nPara cada agendamento encontrado, cria uma tarefa de aplicação do modelo, vincula as tarefas relacionadas e define o status “Em Progresso”.\n\nApós a criação, aguarda o Notion preencher as propriedades do template. Em seguida, consulta a tarefa e seu responsável, encaminhando os dados do participante diretamente ao Orquestrador por uma chamada de subworkflow.\n\n### Configuração\n\n1. Configure a credencial do Notion e conceda acesso às bases utilizadas.\n2. Envie as fontes de dados Tarefas e Agendamentos em `body.data_sources` na chamada ao webhook.\n3. Disponibilize o template “Aderir ao modelo”, com a relação “👥 Responsável” configurada.\n4. Confira os nomes das propriedades e dos status usados nos módulos.\n5. Selecione o workflow Orquestrador e configure sua entrada `participante`.\n6. Defina a frequência de chamada no workflow que inicia este processamento.\n\n### Personalização\n\nAdapte o template, os filtros dos agendamentos e o tempo de espera à sua estrutura no Notion."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0b299a49-5579-489c-8e58-35a325b98275",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -48,
+        -432
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 448,
+        "height": 592,
+        "content": "## 1. Receber a solicitação e consultar templates\n\nRecebe as fontes de dados e lista os templates da base Tarefas, filtrando por “Aderir ao modelo”. O template será utilizado na criação das tarefas."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d9bc7071-4c3b-46c5-9d16-0150cee2ebda",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        416,
+        -432
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 864,
+        "height": 592,
+        "content": "## 2. Processar agendamentos e criar tarefas\n\nBusca agendamentos ativos com execução prevista até hoje. Para cada um, cria uma tarefa de aplicação do modelo e vincula as tarefas relacionadas. Ao final, reúne as tarefas criadas."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "28500c23-e822-49dc-9791-8610a4fcede9",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1296,
+        -432
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 896,
+        "height": 592,
+        "content": "## 3. Consultar o responsável e acionar o orquestrador\n\nAguarda o preenchimento do template e consulta a tarefa e seu responsável. Envia o participante diretamente ao Orquestrador por uma chamada de subworkflow, evitando uma requisição HTTP adicional."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "03da3531-e422-4890-b05a-133107046e60",
+      "name": "Receber solicitação de processamento",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        -112
+      ],
+      "parameters": {
+        "path": "e0c0fe95-1f9c-4c6b-8a74-f0fcadaf4997",
+        "options": {},
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "21774dc0-012d-4456-b890-55e6bd8b3110",
+      "name": "Listar templates de tarefas",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        224,
+        -112
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/data_sources/{{ $json.body.data_sources.find(item => item.title[0].plain_text == \"Tarefas\").id }}/templates",
+        "options": {},
+        "sendQuery": true,
+        "sendHeaders": true,
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "Aderir ao modelo"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "1320071d-b552-4709-a2f3-1c774b0ecfaa",
+      "name": "Buscar agendamentos prontos para execução1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        448,
+        -112
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/data_sources/{{ $('Receber solicitação de processamento').item.json.body.data_sources.find(item => item.title[0].plain_text == \"Agendamentos\").id }}/query",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{\n{\n  filter: {\n    and: [\n      {\n        property: \"Status\",\n        status: {\n          equals: \"Ativo\"\n        }\n      },\n      {\n        property: \"Próxima execução\",\n        formula: {\n          date: {\n            on_or_before: $today.toISODate()\n          }\n        }\n      }\n    ]\n  },\n  page_size: 100\n}\n}}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "fbc3403d-fce7-46c2-9e18-543cbefb4f4b",
+      "name": "Separar agendamentos",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        672,
+        -112
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "results"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8687aebc-e54c-480d-9b28-c29b41fbdc46",
+      "name": "Processar cada agendamento",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        896,
+        -112
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "24eb3511-5c64-4929-ac13-7ce2fb1444d8",
+      "name": "Criar tarefa de aplicação do modelo1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1120,
+        -64
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{\n{\n  parent: {\n    type: \"data_source_id\",\n    data_source_id: $('Receber solicitação de processamento').item.json.body.data_sources\n      .find(item => item.title[0].plain_text === 'Tarefas').id\n  },\n\n  template: {\n    type: \"template_id\",\n    template_id: $('Listar templates de tarefas').item.json.templates\n      .find(t => t.name === 'Aderir ao modelo').id\n  },\n\n  properties: {\n    \"✅ Tarefas Relacionadas\": {\n      relation: $json.properties['✅ Tarefas'].relation\n    },\n    \"Status\": {\n      status: {\n        name: \"Por Fazer\"\n      }\n    }\n  }\n}\n}}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "99e413db-f8c3-4b18-bcb0-343850c7260c",
+      "name": "Agrupar tarefas criadas1",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        1120,
+        -256
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ff65a973-d3c2-47f9-aac0-323e7eb2d213",
+      "name": "Aguardar aplicação do template1",
+      "type": "n8n-nodes-base.wait",
+      "notes": "Aguarda o Notion preencher os dados do template.",
+      "position": [
+        1344,
+        -256
+      ],
+      "parameters": {
+        "amount": 2
+      },
+      "notesInFlow": true,
+      "typeVersion": 1.1
+    },
+    {
+      "id": "c34caf2e-a0d5-48f1-8618-0a81946e06bc",
+      "name": "Consultar tarefa criada",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1568,
+        -256
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $('Agrupar tarefas criadas1').first().json.data[0].id }}",
+        "options": {},
+        "sendHeaders": true,
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "1541a91f-dbad-44aa-ab23-fc4306fca29d",
+      "name": "Consultar responsável pela tarefa",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1792,
+        -256
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.properties['👥 Responsável'].relation[0].id }}",
+        "options": {},
+        "sendHeaders": true,
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "a506dc75-7368-444a-ada1-f367097dc54a",
+      "name": "Acionar orquestrador",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        2016,
+        -256
+      ],
+      "parameters": {
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "YLYNxbUBwnjLpxXF",
+          "cachedResultUrl": "/workflow/YLYNxbUBwnjLpxXF",
+          "cachedResultName": "Orquestrador"
+        },
+        "workflowInputs": {
+          "value": {
+            "participante": "={{ $json }}"
+          },
+          "schema": [
+            {
+              "id": "participante",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "participante",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "logParticipanteId",
+              "type": "number",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "logParticipanteId",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.4
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Separar agendamentos": {
+      "main": [
+        [
+          {
+            "node": "Processar cada agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar tarefa criada": {
+      "main": [
+        [
+          {
+            "node": "Consultar responsável pela tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agrupar tarefas criadas1": {
+      "main": [
+        [
+          {
+            "node": "Aguardar aplicação do template1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar cada agendamento": {
+      "main": [
+        [
+          {
+            "node": "Agrupar tarefas criadas1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Criar tarefa de aplicação do modelo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar templates de tarefas": {
+      "main": [
+        [
+          {
+            "node": "Buscar agendamentos prontos para execução1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar aplicação do template1": {
+      "main": [
+        [
+          {
+            "node": "Consultar tarefa criada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar responsável pela tarefa": {
+      "main": [
+        [
+          {
+            "node": "Acionar orquestrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Criar tarefa de aplicação do modelo1": {
+      "main": [
+        [
+          {
+            "node": "Processar cada agendamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber solicitação de processamento": {
+      "main": [
+        [
+          {
+            "node": "Listar templates de tarefas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar agendamentos prontos para execução1": {
+      "main": [
+        [
+          {
+            "node": "Separar agendamentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

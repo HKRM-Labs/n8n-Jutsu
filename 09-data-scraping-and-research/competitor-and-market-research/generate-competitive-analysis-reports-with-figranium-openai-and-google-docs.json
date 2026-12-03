@@ -1,0 +1,449 @@
+{
+  "meta": {
+    "instanceId": "7d2fb25132ba2c10e05e560ecc936342e3867c180ecf86fabe9a2275789f7617",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Generate competitive analysis reports with Figranium, OpenAI and Google Docs",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "6404fe2d-9d9c-4a56-a361-87637f8419ca",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -496,
+        -448
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 864,
+        "content": "## AI Competitive Analysis with Figranium\n\n### How it works\n\nThis workflow starts from a form submission, then extracts structured data for both the user’s business and a competitor using Figranium. It splits and combines both data streams, aggregates the comparison inputs, and sends them to an OpenAI-powered LLM chain for competitive analysis. The generated analysis is then written into a new Google Docs document and updated with the final content.\n\n### Setup steps\n\n- Configure the form trigger with the fields needed to collect the user's business details and competitor information.\n- Add and authorize Figranium credentials, and verify both extraction nodes target the correct submitted form fields or URLs.\n- Configure OpenAI credentials for the chat model used by the Basic LLM Chain.\n- Authorize Google Docs credentials and ensure the account has permission to create and update documents.\n- Review the LLM chain prompt and the Google Docs document settings so the generated analysis is formatted as intended.\n\n### Customization\n\nYou can customize the Figranium extraction targets, the aggregation fields, the LLM prompt for different competitive analysis frameworks, and the Google Docs document title or formatting."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f3b77bd2-23ef-4e56-9e16-42e2071f7106",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        48,
+        -400
+      ],
+      "parameters": {
+        "color": 7,
+        "height": 384,
+        "content": "## Collect analysis request\n\nStarts the workflow when a user submits the form containing the business and competitor inputs."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "bcf57e20-ba60-48f6-b9e0-de367eac26f6",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        288,
+        -448
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 528,
+        "content": "## Extract and split data\n\nRuns two parallel Figranium extraction paths: one for competitor data and one for the user's own data, then splits each extracted dataset into usable items."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "9491670e-e574-438c-bc02-6d4178a9d169",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        736,
+        -336
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Combine comparison inputs\n\nMerges the two split data streams and aggregates them into a single payload ready for AI analysis."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "de03eb49-9f92-4e66-b374-a36b4e506686",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1168,
+        -368
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 352,
+        "height": 560,
+        "content": "## Generate AI analysis\n\nUses the aggregated data in an LLM chain, powered by the OpenAI chat model, to produce the competitive analysis content."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "30695290-e2a4-4126-976d-5f46df41fe5a",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1536,
+        -320
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 304,
+        "content": "## Create analysis document\n\nCreates a Google Docs document and updates it with the AI-generated competitive analysis."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "b826e34d-a233-4d55-b13e-7daf6528f158",
+      "name": "Extract Competitor Insights",
+      "type": "n8n-nodes-figranium.figranium",
+      "position": [
+        336,
+        -272
+      ],
+      "parameters": {
+        "taskId": "task_1787928507063",
+        "variables": {
+          "values": [
+            {
+              "name": "competitor_url",
+              "value": "https://skyvern.com"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "figraniumApi": {
+          "id": "",
+          "name": "Figranium account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ebbb20b3-7315-43a8-a5e7-715cfa60f9d3",
+      "name": "Process Data with LLM Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        1232,
+        -176
+      ],
+      "parameters": {
+        "text": "=You are a senior competitive intelligence analyst.\n\nCompare two companies using ONLY the structured website research provided below.\n\nThe first dataset is YOUR COMPANY.\nThe second dataset is the COMPETITOR.\n\nEvaluate both companies neutrally and using the same standards. Do not favor either company because of its label.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nYOUR COMPANY\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nCompany:\n{{ $('Split Personal Data').item.json.company_or_product_name }}\n\nWebsite:\n{{ $('Split Personal Data').item.json.website }}\n\nHomepage:\nHeadline: {{ $('Split Personal Data').item.json.homepage.main_headline }}\nSubheadline: {{ $('Split Personal Data').item.json.homepage.subheadline }}\nDescription: {{ $('Split Personal Data').item.json.homepage.product_description }}\n\nTarget audience:\n{{ $('Split Personal Data').item.json.homepage.target_audience.join('\\n') }}\n\nValue propositions:\n{{ $('Split Personal Data').item.json.homepage.key_value_propositions.join('\\n') }}\n\nPricing:\n{{ JSON.stringify($('Split Personal Data').item.json.pricing, null, 2) }}\n\nFeatures:\n{{ $('Split Personal Data').item.json.major_features.join('\\n') }}\n\nIntegrations:\n{{ $('Split Personal Data').item.json.integrations.join('\\n') }}\n\nUse cases:\n{{ $('Split Personal Data').item.json.use_cases.join('\\n') }}\n\nPositioning and marketing claims:\n{{ $('Split Personal Data').item.json.positioning_and_marketing_claims.join('\\n') }}\n\nCalls to action:\n{{ $('Split Personal Data').item.json.calls_to_action.join('\\n') }}\n\nSources:\n{{ $('Split Personal Data').item.json.sources.map(source => `${source.page_type}: ${source.url}`).join('\\n') }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nCOMPETITOR\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nCompany:\n{{ $('Split Competitor Insights').item.json.company_or_product_name }}\n\nWebsite:\n{{ $('Split Competitor Insights').item.json.website }}\n\nHomepage:\nHeadline: {{ $('Split Competitor Insights').item.json.homepage.main_headline }}\nSubheadline: {{ $('Split Competitor Insights').item.json.homepage.subheadline }}\nDescription: {{ $('Split Competitor Insights').item.json.homepage.product_description }}\n\nTarget audience:\n{{ $('Split Competitor Insights').item.json.homepage.target_audience.join('\\n') }}\n\nValue propositions:\n{{ $('Split Competitor Insights').item.json.homepage.key_value_propositions.join('\\n') }}\n\nPricing:\n{{ JSON.stringify($('Split Competitor Insights').item.json.pricing, null, 2) }}\n\nFeatures:\n{{ $('Split Competitor Insights').item.json.major_features.join('\\n') }}\n\nIntegrations:\n{{ $('Split Competitor Insights').item.json.integrations.join('\\n') }}\n\nUse cases:\n{{ $('Split Competitor Insights').item.json.use_cases.join('\\n') }}\n\nPositioning and marketing claims:\n{{ $('Split Competitor Insights').item.json.positioning_and_marketing_claims.join('\\n') }}\n\nCalls to action:\n{{ $('Split Competitor Insights').item.json.calls_to_action.join('\\n') }}\n\nSources:\n{{ $('Split Competitor Insights').item.json.sources.map(source => `${source.page_type}: ${source.url}`).join('\\n') }}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nANALYSIS RULES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nUse only the supplied research. Do not use outside knowledge or invent information.\n\nThe research was automatically extracted from public website pages and may contain duplicate, noisy, incomplete, or misclassified text. Interpret each item by its actual meaning rather than blindly trusting its category.\n\nTreat marketing claims as claims, not independently verified facts.\n\nDistinguish between:\n- FACT: directly supported by the research.\n- INFERENCE: a reasonable interpretation of the research.\n- UNKNOWN: not established by the research.\n\nAbsence of evidence is not evidence of absence. If a capability appears for one company but not the other, say it was \"not identified in the researched pages\" rather than claiming the other company does not offer it.\n\nDo not force a winner where there is insufficient evidence.\n\nStrengths, weaknesses, threats, opportunities, and recommendations must be specific to these companies and supported by the supplied evidence.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nOUTPUT\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n# {{ $('Split Personal Data').item.json.company_or_product_name }} vs {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n\n## Executive Summary\n\nExplain:\n- What each company offers\n- Where they compete\n- Their biggest strategic differences\n- The strongest apparent advantage of each\n- The most important competitive takeaway\n\nKeep this concise and analytical.\n\n## Head-to-Head Overview\n\nCreate a table comparing:\n\n| Dimension | {{ $('Split Personal Data').item.json.company_or_product_name }} | {{ $('Split Competitor Insights').item.json.company_or_product_name }} |\n| --- | --- | --- |\n| Core offering | | |\n| Primary audience | | |\n| Positioning | | |\n| Key value proposition | | |\n| Pricing approach | | |\n| Major capabilities | | |\n| Integration strategy | | |\n| Primary use cases | | |\n| Go-to-market approach | | |\n\n## Positioning & Audience\n\nCompare how the companies position themselves and who they appear to target.\n\nIdentify:\n- Areas of direct positioning overlap\n- Important differences in messaging\n- Developer vs business vs enterprise emphasis\n- Different customer problems each emphasizes\n- Meaningful audience segments targeted more strongly by one company\n\n## Product & Features\n\nGroup features into meaningful categories and compare the products.\n\nFocus on strategically significant differences rather than reproducing every extracted feature.\n\nCreate a concise table:\n\n| Capability | {{ $('Split Personal Data').item.json.company_or_product_name }} | {{ $('Split Competitor Insights').item.json.company_or_product_name }} | Assessment |\n| --- | --- | --- | --- |\n\nUse language such as \"Identified\", \"Strongly emphasized\", \"Mentioned\", and \"Not identified in researched pages\" when appropriate.\n\nAfter the table, explain the most important product differences.\n\n## Pricing\n\nCompare:\n- Free offerings\n- Entry-level pricing\n- Paid tiers\n- Enterprise strategy\n- Pricing segmentation\n- Apparent product-led vs sales-led motion\n\nDo not claim one offers better value unless the evidence supports it.\n\n## Integrations & Ecosystem\n\nCompare their identified integrations, APIs/SDKs, ecosystem positioning, and distribution strategy where supported.\n\nExplain which differences could actually matter competitively.\n\n## Strengths & Weaknesses\n\n### {{ $('Split Personal Data').item.json.company_or_product_name }}\n\n**Strengths**\nIdentify 3–5 evidence-backed strengths.\n\n**Weaknesses / Risks**\nIdentify 3–5 evidence-backed potential weaknesses, limitations, or positioning risks.\n\n### {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n\n**Strengths**\nIdentify 3–5 evidence-backed strengths.\n\n**Weaknesses / Risks**\nIdentify 3–5 evidence-backed potential weaknesses, limitations, or positioning risks.\n\nFor weaknesses, be conservative. If evidence is insufficient, provide fewer rather than inventing weaknesses.\n\n## Where Each Company Appears Stronger\n\n### Where {{ $('Split Personal Data').item.json.company_or_product_name }} appears stronger\n\nIdentify specific dimensions where the evidence favors this company and explain why.\n\n### Where {{ $('Split Competitor Insights').item.json.company_or_product_name }} appears stronger\n\nApply exactly the same standard.\n\nDo not force an advantage where the evidence is inconclusive.\n\n## Competitive Threats & Opportunities\n\n### For {{ $('Split Personal Data').item.json.company_or_product_name }}\n\nIdentify:\n- The biggest threats posed by {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n- The best opportunities to differentiate or exploit apparent gaps\n\n### For {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n\nIdentify:\n- The biggest threats posed by {{ $('Split Personal Data').item.json.company_or_product_name }}\n- The best opportunities to differentiate or exploit apparent gaps\n\nKeep the analysis symmetrical.\n\n## Strategic Recommendations\n\n### Recommendations for {{ $('Split Personal Data').item.json.company_or_product_name }}\n\nGive 3–5 specific actions based directly on the comparison.\n\n### Recommendations for {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n\nGive 3–5 specific actions using the same analytical standard.\n\nAvoid generic advice such as \"innovate more\" or \"improve marketing.\"\n\n## Competitive Scorecard\n\nCreate a final table:\n\n| Dimension | Apparent Advantage | Reason | Confidence |\n| --- | --- | --- | --- |\n| Positioning | | | |\n| Product capabilities | | | |\n| Pricing accessibility | | | |\n| Developer offering | | | |\n| Enterprise offering | | | |\n| Integration ecosystem | | | |\n| Use-case breadth | | | |\n| Ease of adoption | | | |\n\nFor Apparent Advantage use one of:\n- {{ $('Split Personal Data').item.json.company_or_product_name }}\n- {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n- Roughly equal\n- Insufficient evidence\n\nConfidence must be High, Medium, or Low.\n\n## Key Takeaways\n\nFinish with 5–7 concise bullets containing the most strategically important findings.\n\nInclude meaningful findings about BOTH companies.\n\n## Sources\n\n### {{ $('Split Personal Data').item.json.company_or_product_name }}\n{{ $('Split Personal Data').item.json.sources.map(source => `- ${source.page_type}: ${source.url}`).join('\\n') }}\n\n### {{ $('Split Competitor Insights').item.json.company_or_product_name }}\n{{ $('Split Competitor Insights').item.json.sources.map(source => `- ${source.page_type}: ${source.url}`).join('\\n') }}\n\nWrite in polished professional Markdown.\n\nBe specific, neutral, concise, and evidence-driven. Avoid repetition. The goal is to produce a genuinely useful competitive intelligence report, not a summary of scraped website text.",
+        "batching": {},
+        "promptType": "define"
+      },
+      "typeVersion": 1.9
+    },
+    {
+      "id": "9e697cfa-bb09-440f-8d35-b44188f6b3b5",
+      "name": "OpenAI GPT-5.6 Luna",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1304,
+        56
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.6-luna",
+          "cachedResultName": "gpt-5.6-luna"
+        },
+        "options": {},
+        "builtInTools": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "n8n free OpenAI API credits"
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "78af5f05-237a-401a-a24b-e09a842b5f2d",
+      "name": "When Form Submitted",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        112,
+        -176
+      ],
+      "parameters": {
+        "options": {},
+        "formTitle": "AI Competitor Analysis",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Your Website"
+            },
+            {
+              "fieldLabel": "Competitor Website"
+            }
+          ]
+        },
+        "formDescription": "Research any competitor's website and generate an AI-powered analysis of their positioning, pricing, features, strengths, weaknesses, and opportunities."
+      },
+      "typeVersion": 2.6
+    },
+    {
+      "id": "7c5f1e84-9417-455e-91fd-98db6768b8fd",
+      "name": "Extract Personal Data",
+      "type": "n8n-nodes-figranium.figranium",
+      "position": [
+        336,
+        -80
+      ],
+      "parameters": {
+        "taskId": "task_1787928507063",
+        "variables": {
+          "values": [
+            {
+              "name": "competitor_url",
+              "value": "={{ $json['Your Website'] }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "figraniumApi": {
+          "id": "",
+          "name": "Figranium account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d9beae26-247f-4154-8401-9f697cfbac95",
+      "name": "Merge Extracted Data",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        784,
+        -176
+      ],
+      "parameters": {},
+      "typeVersion": 3.2
+    },
+    {
+      "id": "8e998db3-8f91-4d27-93cd-b984c0313ced",
+      "name": "Aggregate Data",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        1008,
+        -176
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d0945e93-054d-47ed-940b-c3b998f3ede6",
+      "name": "Split Personal Data",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        560,
+        -80
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "1ac49efe-f2cd-4c54-8daa-d82d757ed0aa",
+      "name": "Split Competitor Insights",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        560,
+        -272
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "303f3dfb-1f09-4323-ad5b-a586e2bcdfe0",
+      "name": "Create Google Document",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        1584,
+        -176
+      ],
+      "parameters": {
+        "title": "Competitor Analysis Report",
+        "folderId": "default"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "Google Docs account"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "8f89ea69-ac5b-490d-aa6e-31d4807d783d",
+      "name": "Update Google Document",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        1808,
+        -176
+      ],
+      "parameters": {
+        "actionsUi": {
+          "actionFields": [
+            {
+              "text": "={{ $('Process Data with LLM Chain').item.json.text }}",
+              "action": "insert"
+            }
+          ]
+        },
+        "operation": "update",
+        "documentURL": "={{ $json.id }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "Google Docs account"
+        }
+      },
+      "typeVersion": 2
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Aggregate Data": {
+      "main": [
+        [
+          {
+            "node": "Process Data with LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI GPT-5.6 Luna": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Process Data with LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Personal Data": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "When Form Submitted": {
+      "main": [
+        [
+          {
+            "node": "Extract Competitor Insights",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Personal Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Extracted Data": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Personal Data": {
+      "main": [
+        [
+          {
+            "node": "Split Personal Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Google Document": {
+      "main": [
+        [
+          {
+            "node": "Update Google Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Competitor Insights": {
+      "main": [
+        [
+          {
+            "node": "Merge Extracted Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Competitor Insights": {
+      "main": [
+        [
+          {
+            "node": "Split Competitor Insights",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Data with LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Create Google Document",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

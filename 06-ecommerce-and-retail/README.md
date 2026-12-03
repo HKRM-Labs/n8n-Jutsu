@@ -2,13 +2,9 @@
 
 # E-Commerce & Retail Operations
 
-Storefront automation, order fulfillment, inventory synchronization, and customer lifecycle workflows.
+Shopify & WooCommerce automation, order fulfillment, inventory/price monitoring, and post-purchase flows. (548 workflows)
 
-**Total Workflows in Category:** 548
-
-## Subcategories
-
-| Subcategory | Description | Templates |
+| Subcategory | What's Inside | Workflows |
 |---|---|---:|
 | [Shopify & WooCommerce](./shopify-and-woocommerce/README.md) | Store webhooks, product updates, and storefront automations for Shopify, WooCommerce, and Magento. | 283 |
 | [Orders & Fulfillment](./orders-and-fulfillment/README.md) | Order routing, shipping notifications, label/tracking updates, and supplier notifications. | 134 |

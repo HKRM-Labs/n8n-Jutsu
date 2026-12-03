@@ -2,13 +2,9 @@
 
 # Data Scraping & Market Research
 
-Web scraping, RSS/news aggregation, spreadsheet pipelines, and competitive intelligence.
+Web scraping/crawling, RSS/news aggregation, competitor intelligence, and spreadsheet data pipelines. (888 workflows)
 
-**Total Workflows in Category:** 888
-
-## Subcategories
-
-| Subcategory | Description | Templates |
+| Subcategory | What's Inside | Workflows |
 |---|---|---:|
 | [Web Scraping & Crawling](./web-scraping-and-crawling/README.md) | Apify, Firecrawl, Puppeteer, Jina, and HTML scraping pipelines for structured data extraction. | 307 |
 | [RSS & News Aggregation](./rss-and-news-monitoring/README.md) | Automated RSS digests, Hacker News/Reddit/news monitoring, and curated trend briefings. | 73 |

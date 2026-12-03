@@ -2,13 +2,9 @@
 
 # Productivity & Workspace Ops
 
-Email triage, calendar scheduling, Notion/Airtable knowledge bases, Slack/Discord ops, and cloud storage.
+Email/inbox triage, calendars, Notion/Airtable wikis, Slack/Discord ops, task managers, and cloud storage. (1,512 workflows)
 
-**Total Workflows in Category:** 1512
-
-## Subcategories
-
-| Subcategory | Description | Templates |
+| Subcategory | What's Inside | Workflows |
 |---|---|---:|
 | [Email & Inbox Automation](./email-and-inbox-automation/README.md) | Gmail/Outlook/IMAP triage, AI auto-drafting, attachment extraction, and routing. | 389 |
 | [Calendar & Scheduling](./calendar-and-scheduling/README.md) | Google Calendar, Outlook Calendar, Cal.com reminders, daily briefings, and booking sync. | 188 |

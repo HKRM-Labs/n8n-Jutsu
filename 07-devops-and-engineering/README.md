@@ -2,13 +2,9 @@
 
 # DevOps, Security & Engineering
 
-GitHub/CI-CD automation, uptime/security monitoring, backups, database ETL, and API orchestration.
+GitHub/GitLab CI/CD, security/uptime monitoring, backups, database ETL, and API/webhook orchestration. (2,911 workflows)
 
-**Total Workflows in Category:** 2911
-
-## Subcategories
-
-| Subcategory | Description | Templates |
+| Subcategory | What's Inside | Workflows |
 |---|---|---:|
 | [GitHub, GitLab & CI/CD](./github-gitlab-and-cicd/README.md) | PR code reviews, issue triage, release notes, and repository automation. | 570 |
 | [Monitoring, Incidents & SecOps](./monitoring-and-secops/README.md) | Uptime checks, Sentry/PagerDuty alerts, vulnerability scanning, DMARC/SSL, and incident response. | 701 |

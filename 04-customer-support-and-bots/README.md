@@ -2,13 +2,9 @@
 
 # Customer Support & Messaging Bots
 
-AI support chatbots, WhatsApp/Telegram bots, helpdesk ticketing, and customer feedback pipelines.
+AI support chatbots, WhatsApp & Telegram bots, helpdesk ticketing/triage, and feedback surveys. (2,279 workflows)
 
-**Total Workflows in Category:** 2279
-
-## Subcategories
-
-| Subcategory | Description | Templates |
+| Subcategory | What's Inside | Workflows |
 |---|---|---:|
 | [AI Support Chatbots](./ai-support-chatbots/README.md) | Knowledge-grounded customer support chat assistants and website chat widgets. | 494 |
 | [WhatsApp & Telegram Bots](./whatsapp-and-telegram-bots/README.md) | Production WhatsApp Business, Evolution API, and Telegram bots for support, notifications, and ops. | 954 |

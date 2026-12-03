@@ -2,13 +2,9 @@
 
 # Finance, Accounting & Trading
 
-Invoicing, receipt OCR, payment webhooks, accounting ledger sync, and financial/crypto alerting.
+Invoicing & billing, receipt OCR, Stripe/PayPal payment webhooks, accounting sync, and market/crypto alerts. (1,494 workflows)
 
-**Total Workflows in Category:** 1494
-
-## Subcategories
-
-| Subcategory | Description | Templates |
+| Subcategory | What's Inside | Workflows |
 |---|---|---:|
 | [Invoicing & Billing](./invoicing-and-billing/README.md) | Automated invoice creation, PDF generation, and billing sync with QuickBooks, Xero, Zoho, and Stripe. | 616 |
 | [Expense & Receipt OCR](./expense-and-receipt-processing/README.md) | Automated receipt parsing, expense categorization, and accounting spreadsheet/ERP sync. | 99 |

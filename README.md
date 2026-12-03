@@ -1,6 +1,8 @@
+![n8n-Jutsu](./banner.jpg)
+
 # n8n-Jutsu
 
-> Anime-inspired open-source archive of **17,188** production-ready n8n workflow templates (*Jutsus*) — clean `.json` files only, organized across 11 folders.
+> Open-source archive of **17,188** production-ready n8n workflow templates — clean `.json` files only, organized across 11 folders.
 
 ## Folders (11 Categories)
 
@@ -24,4 +26,8 @@
 3. In n8n, open a workflow → **`...` Menu** → **Import from File**, add your credentials, and activate.
 
 ## License
-See [LICENSE](./LICENSE).
+See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+
+---
+
+Follow **[HKRM-Labs](https://github.com/HKRM-Labs)** for more open-source automation templates, tools, and releases.

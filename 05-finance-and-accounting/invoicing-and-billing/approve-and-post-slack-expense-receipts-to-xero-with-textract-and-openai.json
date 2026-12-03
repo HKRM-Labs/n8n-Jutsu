@@ -1,0 +1,958 @@
+{
+  "meta": {
+    "instanceId": "a5925672c1c1d5613a7bfd347269edc98458b5a7e08f0bf7445ee5349c8e0d91",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Approve and post Slack expense receipts to Xero with Textract and OpenAI",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "0838e065-c481-4f69-bd85-4350d7809865",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        448
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 896,
+        "content": "## Expense Receipt Approval (Slack -> Textract -> Manager Approval -> Xero)\n\n### How it works\n\nThis workflow starts when a receipt image is posted in Slack, verifies that it is an image, and uses AWS Textract plus GPT to extract, categorize, normalize, and validate the expense details. Valid receipts are routed to the employee’s manager for Slack approval, while unclear submissions receive a request for a better photo. Approved expenses are converted into either a Xero bill or expense claim, the receipt is attached to the Xero record, and the outcome is logged; rejected expenses are also notified and logged.\n\n### Setup steps\n\n- Configure the Slack Trigger with the correct workspace, app permissions, event subscription, and channel or file-upload source for receipt images.\n- Add AWS credentials with permission to run Textract AnalyzeExpense on uploaded receipt files.\n- Configure OpenAI credentials for the GPT categorization step and review the prompt/category mapping used by the node.\n- Connect Google Sheets credentials and prepare sheets for manager lookup plus approved/rejected audit logging with the expected columns.\n- Configure Xero API/OAuth access for the HTTP Request nodes, including tenant ID, authorization headers, account codes, tax rates, and endpoints for bills, expense claims, and attachments.\n- Verify the custom Code nodes preserve required fields such as employee, amount, date, merchant, category, Slack file binary data, and Xero record IDs across branches.\n\n### Customization\n\nAdjust the validation rules, GPT expense categories, manager lookup sheet, approval message format, and the switch logic that decides whether an approved item becomes a Xero bill or an expense claim."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "830300cb-18fd-48dd-8dc4-518c7ec2c0c6",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        528,
+        800
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Capture Slack receipt\n\nReceives new Slack activity and filters the incoming item so only receipt image uploads continue into processing."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8fde084d-54d4-45f1-9982-73ed8e503290",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        976,
+        800
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Extract receipt fields\n\nRuns AWS Textract AnalyzeExpense on the receipt image and parses the returned OCR expense fields into structured data."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "32312541-6821-4357-9d74-c68276bc3d75",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1424,
+        800
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Categorize and normalize\n\nUses GPT to classify the expense, then merges AI output with extracted receipt data into a normalized record for downstream checks."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f1a7803a-8bdc-4643-b24d-c50ad7f22140",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1872,
+        704
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 864,
+        "height": 528,
+        "content": "## Validate and request approval\n\nChecks whether the receipt data is complete enough to proceed, asks the submitter for a clearer photo when validation fails, or looks up the manager and sends a Slack approval request when valid."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4ae5b012-b0a7-497f-8f27-f9aec5aa11b2",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2768,
+        576
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 336,
+        "content": "## Prepare Xero routing\n\nLoads the approved expense context and decides whether the approved item should be handled as a Xero expense claim or a bill."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "bc11ff03-8d96-41c4-9205-17fe227da2e4",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3216,
+        448
+      ],
+      "parameters": {
+        "color": 7,
+        "height": 688,
+        "content": "## Create Xero record\n\nCreates the appropriate financial record in Xero, either an expense claim or a bill, based on the routing decision."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "1761c7ab-03cf-49b2-a801-6e2281783f9e",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3488,
+        624
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 640,
+        "height": 304,
+        "content": "## Attach receipt and log\n\nRestores the receipt binary, attaches the image to the created Xero record, and records the approved transaction in Google Sheets."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a30e803a-35ec-4f73-8589-912e4a8cc6b8",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2768,
+        1488
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 320,
+        "content": "## Handle rejected expenses\n\nSends a Slack rejection notification and logs the rejected expense in Google Sheets in a separate lower branch of the canvas."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "46a3c80b-a3f4-4e0b-959a-944bfbd3bfb8",
+      "name": "When Slack Message Received",
+      "type": "n8n-nodes-base.slackTrigger",
+      "position": [
+        576,
+        960
+      ],
+      "parameters": {
+        "options": {},
+        "trigger": [
+          "file_share"
+        ],
+        "downloadFiles": true,
+        "watchWorkspace": true
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a4a0d4f9-9c50-4edf-bb75-ae3708e85f8d",
+      "name": "Extract Textract Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1248,
+        960
+      ],
+      "parameters": {
+        "jsCode": "const doc = $input.first().json.ExpenseDocuments?.[0];\nconst fields = {};\nfor (const f of (doc?.SummaryFields || [])) {\n  const type = f.Type?.Text;\n  const value = f.ValueDetection?.Text;\n  const conf = f.ValueDetection?.Confidence;\n  if (!type) continue;\n  if (type === 'VENDOR_NAME') { fields.vendor = value; fields.vendorConfidence = conf; }\n  if (type === 'TOTAL') { fields.amount = value; fields.amountConfidence = conf; }\n  if (type === 'INVOICE_RECEIPT_DATE') { fields.date = value; }\n  if (type === 'CURRENCY') { fields.currency = value; }\n}\nreturn [{ json: fields }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "7f441232-e03f-4b43-9331-2c5ef5b4c3aa",
+      "name": "Normalize Expense Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1696,
+        960
+      ],
+      "parameters": {
+        "jsCode": "const extraction = $('Extract Textract Data').first().json;\nconst raw = $input.first().json;\nconst category = (\n  raw.message?.content ||\n  raw.choices?.[0]?.message?.content ||\n  raw.content?.[0]?.text ||\n  ''\n).toString().trim();\nconst amountNum = parseFloat((extraction.amount || '').replace(/[^0-9.]/g, ''));\nconst slack = $('When Slack Message Received').first().json;\nconst file = slack.files?.[0];\nconst confident = (extraction.vendorConfidence || 0) > 80 && (extraction.amountConfidence || 0) > 80 && !!amountNum;\nreturn [{ json: {\n  vendor: extraction.vendor || null,\n  amount: amountNum || null,\n  currency: extraction.currency || 'USD',\n  date: extraction.date || null,\n  category: category || 'Other',\n  confident,\n  slackUserId: slack.user,\n  channel: slack.channel,\n  fileId: file?.id || null,\n  fileUrl: file?.url_private || null,\n  fileName: file?.name || 'receipt.png'\n}}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "12490acb-1eba-422e-8ed0-11da77b61154",
+      "name": "Check Validation Confidence",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1920,
+        960
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              },
+              "leftValue": "={{$json.confident}}",
+              "rightValue": true
+            }
+          ]
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "6938f726-37e5-4272-bd36-7697139a87ba",
+      "name": "Request Clearer Photo in Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        2208,
+        1072
+      ],
+      "parameters": {
+        "text": "I couldn't read that receipt clearly (vendor or amount missing). Could you resend a clearer photo?",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "C0C0UEMPD5E",
+          "cachedResultName": "n8n-for-poc-purposes"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "2b44d902-ed57-42e1-9fb4-5f6fb1d565d1",
+      "name": "Read Manager from Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2144,
+        864
+      ],
+      "parameters": {
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1943823283,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w/edit#gid=1943823283",
+          "cachedResultName": "ExpenseAudit"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w/edit?usp=drivesdk",
+          "cachedResultName": "n8n poc"
+        }
+      },
+      "typeVersion": 4.5,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b2305f56-2ec7-4af0-9849-709510520969",
+      "name": "Request Approval via Slack",
+      "type": "n8n-nodes-base.slack",
+      "notes": "Uses n8n's built-in Slack 'Send and Wait for Approval' operation - handles the button callback and pause/resume automatically.",
+      "position": [
+        2368,
+        864
+      ],
+      "parameters": {
+        "select": "channel",
+        "message": "=New expense receipt from <@{{$('Normalize Expense Data').item.json.slackUserId}}>\nVendor: {{$('Normalize Expense Data').item.json.vendor}}\nAmount: {{$('Normalize Expense Data').item.json.amount}} {{$('Normalize Expense Data').item.json.currency}}\nCategory: {{$('Normalize Expense Data').item.json.category}}",
+        "options": {},
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "C0C0UEMPD5E",
+          "cachedResultName": "n8n-for-poc-purposes"
+        },
+        "operation": "sendAndWait",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "6b5731ed-ce4e-4a41-88ab-6d709c6f6d0e",
+      "name": "If Approval Granted",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2592,
+        864
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              },
+              "leftValue": "={{$json.data.approved}}",
+              "rightValue": true
+            }
+          ]
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "65f703b4-68a8-4a1d-a1d5-9c5d5009c51e",
+      "name": "Submit Expense Claim to Xero",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3264,
+        656
+      ],
+      "parameters": {
+        "url": "https://api.xero.com/api.xro/2.0/Invoices",
+        "method": "PUT",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({ Invoices: [{ Type: 'ACCPAY', Contact: { Name: $json.vendor }, Date: $now.toFormat('yyyy-MM-dd'), DueDate: $now.plus({ days: 14 }).toFormat('yyyy-MM-dd'), LineAmountTypes: 'Inclusive', LineItems: [{ Description: $json.vendor + ' - ' + $json.category, Quantity: 1, UnitAmount: $json.amount, AccountCode: $json.accountCode, TaxType: 'INPUT' }], Status: 'AUTHORISED', Reference: 'Slack expense ' + ($json.slackUserId || '') }] }) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Xero-Tenant-Id",
+              "value": "2456a90a-71ac-4df1-a5fb-fb0234672663"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "d545a385-1890-41a8-8aba-d01787e90bd1",
+      "name": "Link Receipt to Xero Invoice",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3760,
+        752
+      ],
+      "parameters": {
+        "url": "=https://api.xero.com/api.xro/2.0/Invoices/{{ $json.Invoices?.[0]?.InvoiceID || $json.InvoiceID }}/Attachments/{{ encodeURIComponent($('Load Approval Data').first().json.fileName || 'receipt.png') }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "binaryData",
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Xero-Tenant-Id",
+              "value": "2456a90a-71ac-4df1-a5fb-fb0234672663"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "inputDataFieldName": "file_0",
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "1322215b-757a-439a-9720-b5dd81832a0d",
+      "name": "Append Approved to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3984,
+        752
+      ],
+      "parameters": {
+        "columns": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1943823283,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w/edit#gid=1943823283",
+          "cachedResultName": "ExpenseAudit"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w/edit?usp=drivesdk",
+          "cachedResultName": "n8n poc"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "7a2199bb-f586-4809-b6b2-62d4ad449321",
+      "name": "Announce Rejection in Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        2816,
+        1648
+      ],
+      "parameters": {
+        "text": "=Your receipt from {{$('Normalize Expense Data').item.json.vendor}} ({{$('Normalize Expense Data').item.json.amount}}) was rejected. ",
+        "user": "={{$('Normalize Expense Data').item.json.slackUserId}}",
+        "select": "user",
+        "otherOptions": {},
+        "authentication": "oAuth2"
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "469626f6-c9fb-4dda-8081-998c54f31438",
+      "name": "Append Rejected to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        3040,
+        1648
+      ],
+      "parameters": {
+        "columns": {
+          "value": {},
+          "schema": [
+            {
+              "id": "Id",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ProviderName",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "ProviderName",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "DateTimeUTC",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "DateTimeUTC",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Attachments",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Attachments",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ok",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "ok",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "channel",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "channel",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "message",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message_timestamp",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "message_timestamp",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1943823283,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w/edit#gid=1943823283",
+          "cachedResultName": "ExpenseAudit"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yozEO983mOlmmCm0ujIVUsU46yop5D6HsN-VvL0dU2w/edit?usp=drivesdk",
+          "cachedResultName": "n8n poc"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "ca49b177-ca29-44f7-a3e1-3988e49f8c5e",
+      "name": "Filter Receipt Images",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        800,
+        960
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "has-files",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              },
+              "leftValue": "={{ $json.files?.[0]?.url_private }}",
+              "rightValue": ""
+            },
+            {
+              "id": "is-image",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              },
+              "leftValue": "={{ $json.files?.[0]?.mimetype }}",
+              "rightValue": "image/"
+            }
+          ]
+        },
+        "looseTypeValidation": true
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "45578705-b230-4e5c-9624-a08466fa951e",
+      "name": "Textract Expense Analysis",
+      "type": "n8n-nodes-base.awsTextract",
+      "notes": "Uses binary file_0 from Slack Trigger (downloadFiles enabled). Attach AWS credentials on this node.",
+      "position": [
+        1024,
+        960
+      ],
+      "parameters": {
+        "simple": false,
+        "binaryPropertyName": "file_0"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e8a5ad2b-c40b-4483-8746-1e916c03bac4",
+      "name": "AI Expense Categorization",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        1472,
+        960
+      ],
+      "parameters": {
+        "prompt": {
+          "messages": [
+            {
+              "content": "=Vendor: {{ $json.vendor }}.\nAmount: {{ $json.amount }}. \nPick exactly one category from [Travel, Meals, Office Supplies, Software, Client Entertainment, Other].\nReply with only the category name."
+            }
+          ]
+        },
+        "options": {
+          "maxTokens": 50,
+          "temperature": 0
+        },
+        "resource": "chat",
+        "requestOptions": {}
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "47298e1c-dc74-4a3a-98b6-fab1baa7dbf0",
+      "name": "Submit Bill to Xero",
+      "type": "n8n-nodes-base.httpRequest",
+      "notes": "ACCPAY bill via HTTP so Contact.Name works (native node needs Contact UUID). Uses INTUZ tenant.",
+      "position": [
+        3280,
+        976
+      ],
+      "parameters": {
+        "url": "https://api.xero.com/api.xro/2.0/Invoices",
+        "method": "PUT",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({ Invoices: [{ Type: 'ACCPAY', Contact: { Name: $json.vendor }, Date: $now.toFormat('yyyy-MM-dd'), DueDate: $now.plus({ days: 14 }).toFormat('yyyy-MM-dd'), LineAmountTypes: 'Inclusive', LineItems: [{ Description: $json.vendor + ' - ' + $json.category, Quantity: 1, UnitAmount: $json.amount, AccountCode: $json.accountCode, TaxType: 'INPUT' }], Status: 'AUTHORISED', Reference: 'Slack expense ' + ($json.slackUserId || '') }] }) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Xero-Tenant-Id",
+              "value": "2456a90a-71ac-4df1-a5fb-fb0234672663"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "nodeCredentialType": "xeroOAuth2Api"
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "9c140896-4f8c-4c91-926d-9149b992f9ba",
+      "name": "Rebuild Receipt Binary",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3536,
+        752
+      ],
+      "parameters": {
+        "jsCode": "const invoice = $input.first().json;\nconst slack = $('When Slack Message Received').first();\nreturn [{\n  json: invoice,\n  binary: slack.binary || {}\n}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "75e18856-9897-4b68-9198-db90508b22d0",
+      "name": "Load Approval Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2816,
+        752
+      ],
+      "parameters": {
+        "jsCode": "const approval = $input.first().json;\nconst expense = $('Normalize Expense Data').first().json;\nconst category = String(expense.category || 'Other')\n  .replace(/^[\"']+|[,\"']+$/g, '')\n  .trim();\nconst vendor = String(expense.vendor || 'Unknown vendor').replace(/\\n/g, ' ').trim();\nreturn [{ json: {\n  ...expense,\n  vendor,\n  category,\n  approval,\n  accountCode: category === 'Travel' ? '493'\n    : ['Meals', 'Client Entertainment'].includes(category) ? '420'\n    : category === 'Software' ? '485'\n    : category === 'Office Supplies' ? '453'\n    : '429',\n  route: ['Travel', 'Meals', 'Client Entertainment'].includes(category) ? 'expense' : 'bill'\n}}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "cbaf31a7-8363-4a52-8dec-7a925aabf6bb",
+      "name": "Route by Expense Type",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        3040,
+        736
+      ],
+      "parameters": {
+        "mode": "expression",
+        "output": "={{ $json.route === 'expense' ? 0 : 1 }}",
+        "numberOutputs": 2
+      },
+      "typeVersion": 3.2
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Load Approval Data": {
+      "main": [
+        [
+          {
+            "node": "Route by Expense Type",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Approval Granted": {
+      "main": [
+        [
+          {
+            "node": "Load Approval Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Announce Rejection in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Bill to Xero": {
+      "main": [
+        [
+          {
+            "node": "Rebuild Receipt Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Textract Data": {
+      "main": [
+        [
+          {
+            "node": "AI Expense Categorization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Receipt Images": {
+      "main": [
+        [
+          {
+            "node": "Textract Expense Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Expense Type": {
+      "main": [
+        [
+          {
+            "node": "Submit Expense Claim to Xero",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Submit Bill to Xero",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Expense Data": {
+      "main": [
+        [
+          {
+            "node": "Check Validation Confidence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rebuild Receipt Binary": {
+      "main": [
+        [
+          {
+            "node": "Link Receipt to Xero Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Manager from Sheets": {
+      "main": [
+        [
+          {
+            "node": "Request Approval via Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Expense Categorization": {
+      "main": [
+        [
+          {
+            "node": "Normalize Expense Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Textract Expense Analysis": {
+      "main": [
+        [
+          {
+            "node": "Extract Textract Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Approval via Slack": {
+      "main": [
+        [
+          {
+            "node": "If Approval Granted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Announce Rejection in Slack": {
+      "main": [
+        [
+          {
+            "node": "Append Rejected to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Validation Confidence": {
+      "main": [
+        [
+          {
+            "node": "Read Manager from Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Request Clearer Photo in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Slack Message Received": {
+      "main": [
+        [
+          {
+            "node": "Filter Receipt Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Receipt to Xero Invoice": {
+      "main": [
+        [
+          {
+            "node": "Append Approved to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submit Expense Claim to Xero": {
+      "main": [
+        [
+          {
+            "node": "Rebuild Receipt Binary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

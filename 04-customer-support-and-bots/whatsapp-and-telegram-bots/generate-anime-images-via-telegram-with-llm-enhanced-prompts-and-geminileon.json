@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "instanceId": "702596a9719c2ee1ff81772a5069e7af986ac325ce905b7dfad8a8c8c8c9c76c"
+  },
+  "nodes": [
+    {
+      "id": "0290ceba-fc2d-426b-bcb3-4caa37b4d690",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "disabled": true,
+      "position": [
+        0,
+        -240
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f9b5e427-a030-4323-b8fb-69928e2b44ae",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "position": [
+        64,
+        192
+      ],
+      "parameters": {},
+      "typeVersion": 1.2
+    },
+    {
+      "id": "f2edb1fd-dfd1-48d5-a20d-5c48a603c9b0",
+      "name": "HTTP- Gemini",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1424,
+        320
+      ],
+      "parameters": {},
+      "typeVersion": 4.2
+    },
+    {
+      "id": "f117d6fd-bcbd-4ce9-b10c-3810e603eacd",
+      "name": "Set base64",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1648,
+        320
+      ],
+      "parameters": {},
+      "typeVersion": 3.4
+    },
+    {
+      "id": "487b7016-35d2-459f-b1d3-5e16fcaa5681",
+      "name": "Wait 10s",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2080,
+        320
+      ],
+      "parameters": {},
+      "typeVersion": 1.1
+    },
+    {
+      "id": "226d63d1-6e09-46e8-abd4-ad6d9b63a939",
+      "name": "Image-count",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        304,
+        192
+      ],
+      "parameters": {},
+      "typeVersion": 3.4
+    },
+    {
+      "id": "376700cb-8da4-42b3-b5db-527a336040bd",
+      "name": "Loop Over Prompts",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        1104,
+        192
+      ],
+      "parameters": {},
+      "typeVersion": 3
+    },
+    {
+      "id": "41a30836-c00f-49ae-ade1-7ad04a4a7a96",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        1872,
+        320
+      ],
+      "parameters": {},
+      "typeVersion": 1.1
+    },
+    {
+      "id": "59590e2f-7150-4c12-988a-577b81f9c515",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1344,
+        224
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "117c00f6-14fd-4a78-ae8c-f71e15a6016b",
+      "name": "HTTP- Leonardo AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1360,
+        704
+      ],
+      "parameters": {},
+      "typeVersion": 4.2
+    },
+    {
+      "id": "cbc60c2f-5f6e-4ff7-8afd-69559c9746d6",
+      "name": "Split Out Prompts",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        880,
+        192
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "7b9caa6d-84e2-4014-8fac-ff8b9bb84a6f",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1264,
+        592
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "25e7606d-3adc-466a-861e-9b2640be6578",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        704,
+        400
+      ],
+      "parameters": {},
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0dd62df2-6ffe-4d20-a327-d0aaa383aad1",
+      "name": "Prompt generator (USER_Inspired)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        512,
+        192
+      ],
+      "parameters": {},
+      "typeVersion": 1.5
+    },
+    {
+      "id": "41523fb6-2de7-4123-9276-f12e906f94d1",
+      "name": "DeepSeek from OpenRouter",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "position": [
+        480,
+        400
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "bf7ec591-bba2-4f11-9139-311e5040acc6",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -640,
+        -224
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "b060f972-79f4-42dd-8def-2acc3b63eb47",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2016,
+        192
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "1c590870-8030-4b6f-85a8-7ccf5c78c8e9",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        16,
+        64
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "6b04e902-842e-4550-b6b0-e94decd4a859",
+      "name": "Send pics via Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "position": [
+        1504,
+        -48
+      ],
+      "parameters": {},
+      "typeVersion": 1.2
+    },
+    {
+      "id": "72ba948d-eb4c-4ee1-ba22-a441ddfcec4d",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1440,
+        -160
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e8584025-bf4d-44af-8680-00b28a39bda0",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        528,
+        128
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f417031a-195f-409c-9584-02f4e9844f11",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1200,
+        864
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Wait 10s": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image-count": {
+      "main": [
+        [
+          {
+            "node": "Prompt generator (USER_Inspired)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP- Gemini": {
+      "main": [
+        [
+          {
+            "node": "Set base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Wait 10s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Image-count",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Prompts": {
+      "main": [
+        [
+          {
+            "node": "Send pics via Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP- Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Prompts": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek from OpenRouter": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompt generator (USER_Inspired)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Prompt generator (USER_Inspired)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt generator (USER_Inspired)": {
+      "main": [
+        [
+          {
+            "node": "Split Out Prompts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "name": "generate anime images via telegram with llm enhanced prompts and geminileonardoa",
+  "active": false
+}

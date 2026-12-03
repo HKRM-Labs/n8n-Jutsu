@@ -1,0 +1,546 @@
+{
+  "meta": {
+    "instanceId": "9f24379abd1ca05a3f590fdaa874ca82fbc5e1188798d609d51d2a8f6bacb662"
+  },
+  "name": "Auto Document Generator from Forms with APITemplate, Google Drive, Gmail and Slack",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "da0576ec-fe29-4501-a421-e5550c060f2a",
+      "name": "PDF Generate From Template",
+      "type": "n8n-nodes-base.apiTemplateIo",
+      "position": [
+        2208,
+        464
+      ],
+      "parameters": {
+        "options": {},
+        "download": true,
+        "resource": "pdf",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "fullName",
+              "value": "={{ $json.form_data.fullName }}"
+            },
+            {
+              "key": "address_bill_to",
+              "value": "={{ $json.form_data.address_bill_to }}"
+            },
+            {
+              "key": "company",
+              "value": "={{ $json.form_data.company }}"
+            },
+            {
+              "key": "website",
+              "value": "={{ $json.form_data.website }}"
+            },
+            {
+              "key": "email",
+              "value": "={{ $json.form_data.email }}"
+            },
+            {
+              "key": "company_bill_to",
+              "value": "={{ $json.form_data.company_bill_to }}"
+            },
+            {
+              "key": "invoice_no",
+              "value": "={{ $json.form_data.invoice_no }}"
+            },
+            {
+              "key": "invoice_date",
+              "value": "={{ $json.form_data.invoice_date }}"
+            },
+            {
+              "key": "invoice_due_date",
+              "value": "={{ $json.form_data.invoice_due_date }}"
+            },
+            {
+              "key": "items",
+              "value": "={{ $json.items }}"
+            }
+          ]
+        },
+        "pdfTemplateId": "83a77b231ec22aae"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a0e31603-ce67-45eb-87ff-e00e5e764b44",
+      "name": "TRG – Invoice Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        912,
+        480
+      ],
+      "parameters": {
+        "options": {},
+        "formTitle": "Invoice Request Form",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "fullName"
+            },
+            {
+              "fieldType": "textarea",
+              "fieldLabel": "address_bill_to"
+            },
+            {
+              "fieldLabel": "company"
+            },
+            {
+              "fieldLabel": "website"
+            },
+            {
+              "fieldType": "email",
+              "fieldLabel": "email"
+            },
+            {
+              "fieldLabel": "company_bill_to"
+            },
+            {
+              "fieldLabel": "invoice_no"
+            },
+            {
+              "fieldType": "date",
+              "fieldLabel": "invoice_date"
+            },
+            {
+              "fieldType": "date",
+              "fieldLabel": "invoice_due_date"
+            }
+          ]
+        },
+        "formDescription": "Fill this form to generate an invoice PDF."
+      },
+      "typeVersion": 2.5
+    },
+    {
+      "id": "00930f65-13d2-4c23-9cc4-530b1c6f3400",
+      "name": "SET – Wrap Form Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1120,
+        480
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0eaf145-0403-4f9f-acec-2661dd743f24",
+              "name": "form_data",
+              "type": "object",
+              "value": "={{ $json }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "481fef29-a20f-4c1e-b368-a992ffd093ed",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        224
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 560,
+        "height": 448,
+        "content": "## Capture invoice request (Form Trigger)\n\nThis section shows a public invoice request form and captures all user inputs in a single form_data object. It keeps raw form values together so later nodes can easily read fields like form_data.fullName, form_data.email, and form_data.invoice_no without re‑mapping."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "cd450bcb-1d32-4e21-a885-52f5f37179a1",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1408,
+        224
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 640,
+        "height": 448,
+        "content": "## Validate data and prepare invoice metadata\nThis section validates that key fields (customer name, email, invoice number) are present. If valid, it builds a static items array, generates a unique document_id, and assembles everything into a clean payload with form_data, items, and outputFileName ready for the PDF template engine."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8efda0ea-9601-4e51-a208-d25a2ee18a1d",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2096,
+        224
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 560,
+        "height": 448,
+        "content": "## Generate invoice PDF\n\nThis section sends the prepared payload to APITemplate.io using your invoice template ID. The node replaces template placeholders with actual values and returns a PDF plus download URL. An IF node checks that binary data exists, confirming successful generation before moving to storage and notifications.\n\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "65191084-1597-4f6b-b2cc-f550eba79890",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2704,
+        224
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 832,
+        "height": 448,
+        "content": "## Store file and notify customer & team\n\nThis section uploads the generated PDF to a dedicated Google Drive folder using a clear invoice file name, then emails the customer with the invoice attached plus Drive and direct download links. It also posts a formatted Slack message summarizing invoice details and sharing both links so the internal team can quickly review and open the invoice."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "b6c5fda7-0c0f-4311-a24f-454227cd1e5d",
+      "name": "SET – Template Payload",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1904,
+        464
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2d17558-0334-4ded-a7ff-8836c6d912bc",
+              "name": "form_data",
+              "type": "object",
+              "value": "={{ $('SET – Wrap Form Data').item.json.form_data }}"
+            },
+            {
+              "id": "10ed734d-f50c-483d-89e8-13dd6abd1d2f",
+              "name": "items",
+              "type": "array",
+              "value": "={{ $json.items }}"
+            },
+            {
+              "id": "eb7b4996-6e87-4000-b053-f4a816501e5e",
+              "name": "outputFileName",
+              "type": "string",
+              "value": "={{ \"Invoice-\" + $('SET – Wrap Form Data').item.json.form_data.invoice_no + \"-\" + $('SET – Wrap Form Data').item.json.form_data.fullName.replace(/\\s+/g, \"_\") }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "df680b0f-e313-4c74-8b3c-0fe3e0dd1190",
+      "name": "SET – Items & Document ID",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1680,
+        464
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2dee998-80aa-42ab-8df0-394b57e61bf2",
+              "name": "items",
+              "type": "array",
+              "value": "=[\n  {\n    \"item_name\": \"Website Development\",\n    \"unit_price\": 20000,\n    \"unit\": 1,\n    \"total\": 20000\n  },\n  {\n    \"item_name\": \"Monthly Maintenance\",\n    \"unit_price\": 2500,\n    \"unit\": 2,\n    \"total\": 5000\n  }\n]"
+            },
+            {
+              "id": "87673805-6e62-4950-9d10-5a766bcabb05",
+              "name": "document_id",
+              "type": "string",
+              "value": "={{ \"INV-\" + $json.form_data.invoice_no + \"-\" + Date.now() }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "931aef62-6542-4d93-8080-2ea5b77fba3b",
+      "name": "IF – Check Required Fields",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1456,
+        480
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "02f60cca-2367-4421-8f9f-f97f4c96ad89",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.form_data.fullName }}",
+              "rightValue": ""
+            },
+            {
+              "id": "5134ab8b-514a-42bb-b000-5f9a3b0fbb85",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.form_data.email }}",
+              "rightValue": ""
+            },
+            {
+              "id": "e0438a90-43b9-4f9a-89f4-f4772a161b90",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.form_data.invoice_no }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "df04e606-d874-41cb-b371-92a0fc7f20bf",
+      "name": "IF – PDF Generation OK",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2448,
+        464
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f2721c25-00a4-44e0-b1b2-57fc42ead344",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "data",
+              "rightValue": ""
+            }
+          ]
+        },
+        "looseTypeValidation": true
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "b168c20c-e670-48cb-8288-a892fc4feefb",
+      "name": "GDrive – Upload Invoice",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        2800,
+        448
+      ],
+      "parameters": {
+        "name": "={{ $('SET – Template Payload').item.json.outputFileName }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1AAQeyvGIvMRsjfBu_woZ0BhzAiWPTB1K",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1AAQeyvGIvMRsjfBu_woZ0BhzAiWPTB1K",
+          "cachedResultName": "invoice_workflow_testing"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "140b76a5-8958-40c9-a7c8-e59b1c8631a4",
+      "name": "EMAIL – Send Invoice to Customer",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        3056,
+        448
+      ],
+      "parameters": {
+        "sendTo": "={{ $('SET – Template Payload').item.json.form_data.email }}",
+        "message": "=Hi {{ $('SET – Template Payload').item.json.form_data.fullName }},\n\nPlease find your invoice attached.\n\nDrive Link: {{ $json.webViewLink }}\nDownload Link: {{ $('PDF Generate From Template').item.json.download_url }}\n\nThanks,\n{{ $('SET – Template Payload').item.json.form_data.company }}",
+        "options": {},
+        "subject": "=Your Invoice {{ $('SET – Template Payload').item.json.form_data.invoice_no }}."
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "305cc8f8-ccfa-4e7f-8cd0-2482d1f1665a",
+      "name": "SLACK – Notify New Invoice",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        3312,
+        448
+      ],
+      "parameters": {
+        "text": "=* New Invoice Generated*\n\n*Customer:* {{ $('SET – Template Payload').item.json.form_data.fullName }}\n*Bill To Company:* {{ $('SET – Template Payload').item.json.form_data.company_bill_to }}\n*Billing Address:* {{ $('SET – Template Payload').item.json.form_data.address_bill_to }}\n\n*Invoice No:* {{ $('SET – Template Payload').item.json.form_data.invoice_no }}\n*Invoice Date:* {{ $('SET – Template Payload').item.json.form_data.invoice_date }}\n*Due Date:* {{ $('SET – Template Payload').item.json.form_data.invoice_due_date }}\n\n*Website:* {{ $('SET – Template Payload').item.json.form_data.website }}\n*Customer Email:* {{ $('SET – Template Payload').item.json.form_data.email }}\n*Document ID:* {{ $('SET – Items & Document ID').item.json.document_id }}\n\n*Invoice Drive Link:* {{ $('GDrive – Upload Invoice').item.json.webViewLink }}\n*Invoice Download Link:* {{ $('PDF Generate From Template').item.json.download_url }}\n\nThanks.",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "C0B1LNY15GW",
+          "cachedResultName": "n8n-workflow-testing"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.4
+    },
+    {
+      "id": "13898dde-9a36-4269-8351-71c359d05665",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -80
+      ],
+      "parameters": {
+        "width": 848,
+        "height": 752,
+        "content": "# Auto Document Generator from Forms Workflow\n## How it works:\nThis workflow converts n8n form submissions into professional PDF invoices. It captures form data, validates key fields, prepares invoice items and document ID, generates the PDF via APITemplate.io, uploads it to Google Drive, emails it to customers via Gmail, and notifies the team via Slack with all links. The complete process requires no manual document editing.\n\n## Setup Steps:\n1. Trigger Workflow Open the imported workflow and ensure it is inactive while configuring. The process is triggered by the TRG – Invoice Request Form node when someone submits the hosted form URL.\n2. Configure Form Fields In the form node, confirm fields exist for fullName, address_bill_to, company, website, email, company_bill_to, invoice_no, invoice_date, and invoice_due_date. Adjust labels if needed but keep the field names aligned with the rest of the workflow.\n3. Wrap and Validate Data The SET – Wrap Form Data node stores the entire incoming JSON as form_data. The IF – Check Required Fields node checks that form_data.fullName, form_data.email, and form_data.invoice_no are not empty. No configuration change is required unless you want to add more validation rules.\n4. Prepare Items and Document ID In SET – Items & Document ID, review or edit the hardcoded items array that represents invoice line items and the expression that generates document_id. You can update the sample items to match your typical services, while keeping property names item_name, unit_price, unit, and total.\n5. Build Template Payload and Generate PDF The SET – Template Payload node combines form_data, items, and a computed outputFileName. In PDF Generate From Template, attach your APITemplate.io credentials, confirm the template ID matches your invoice template, and ensure each property key has the correct value expression pointing to form_data or items.\n6. Store, Email, and Notify Verify PDF Status and upload to Google Drive. Configure Gmail to email invoice to customer and Slack to notify internal team with links and details. Activate and test end-to-end.\n"
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "SET – Wrap Form Data": {
+      "main": [
+        [
+          {
+            "node": "IF – Check Required Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF – PDF Generation OK": {
+      "main": [
+        [
+          {
+            "node": "GDrive – Upload Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET – Template Payload": {
+      "main": [
+        [
+          {
+            "node": "PDF Generate From Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GDrive – Upload Invoice": {
+      "main": [
+        [
+          {
+            "node": "EMAIL – Send Invoice to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Generate From Template": {
+      "main": [
+        [
+          {
+            "node": "IF – PDF Generation OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SET – Items & Document ID": {
+      "main": [
+        [
+          {
+            "node": "SET – Template Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF – Check Required Fields": {
+      "main": [
+        [
+          {
+            "node": "SET – Items & Document ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TRG – Invoice Request Form": {
+      "main": [
+        [
+          {
+            "node": "SET – Wrap Form Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EMAIL – Send Invoice to Customer": {
+      "main": [
+        [
+          {
+            "node": "SLACK – Notify New Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

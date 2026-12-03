@@ -1,0 +1,752 @@
+{
+  "name": "Curate n8n GitHub Releases into Blog Drafts with a Claude Relevance Check",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "sticky-overview",
+      "name": "Overview & Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2128,
+        -1008
+      ],
+      "parameters": {
+        "width": 780,
+        "height": 832,
+        "content": "## Curate n8n GitHub Releases into Blog Drafts (Claude-judged)\n\n### How it works\n1. Runs every morning and fetches the latest n8n GitHub releases\n2. Skips releases already processed, keeps the 3 newest\n3. Asks Claude whether each one is genuinely newsworthy (new features only)\n4. If yes, Claude writes a first-person blog post (no speculation, no fabricated hands-on experience) and saves it as a WordPress draft\n5. If no, logs it as skipped so it's never re-checked\n6. Sends a LINE notification with a direct edit link to the new draft\n\n### Setup steps\n- [ ] Add an Anthropic API key credential (Header Auth) on both Claude nodes\n- [ ] Add a GitHub credential, and point the URL at your own repo if different\n- [ ] Add a Google Sheets credential (two tracking sheets: processed / skipped)\n- [ ] Add a WordPress credential\n- [ ] (Optional) Add a LINE Messaging API credential (Header Auth) — or just delete the LINE node\n- [ ] Open the \"Config (edit me)\" node and fill in your blog name, persona, URL and WordPress category ID\n\n### Customization\nThe relevance-check and writing prompts (in the two Claude nodes) can be freely rewritten for a different tone, language or source repo."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "sticky-group-Fetch & dedu",
+      "name": "Group: Fetch & dedupe new releases",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2128,
+        -144
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1600,
+        "height": 320,
+        "content": "## Fetch & dedupe new releases\n\nRuns every morning, loads your editable settings, pulls the latest n8n GitHub releases, drops any already processed, and keeps the newest 3."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "sticky-group-AI relevance",
+      "name": "Group: AI relevance check",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -448,
+        -144
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 752,
+        "height": 320,
+        "content": "## AI relevance check\n\nAsks Claude whether each release note is worth turning into an article (new features only — skips internal/maintenance-only changes), then branches."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "sticky-group-Write & publ",
+      "name": "Group: Write & publish the article",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        384,
+        -144
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1312,
+        "height": 320,
+        "content": "## Write & publish the article\n\nHas Claude write a first-person, non-speculative blog post from the release notes, saves it as a WordPress draft, logs it as processed, and sends a LINE notification with the edit link."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "sticky-group-skip",
+      "name": "Group: Skip (not worth an article)",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        112,
+        304
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 260,
+        "height": 320,
+        "content": "## Skip (not worth an article)\n\nIf Claude judges the release not worth covering, it's logged here instead — so it won't be re-checked next time."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "251969ec-7a93-4506-bf4f-7e87e805ab22",
+      "name": "Schedule Trigger (8:00)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -2080,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 8 * * *"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "b144f50b-e3eb-4259-a09c-70430d963a9a",
+      "name": "処理済みtag_name一覧を取得",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -1520,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gid=0"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1LUwTu1uoIjzxWZxcagGo34hLvsZUZ3Ps-kaud5rnlkY"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "af2c9e33-cbb6-42f1-a3a4-cccc8449d8d8",
+      "name": "GitHub Releases取得",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1240,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.github.com/repos/n8n-io/n8n/releases",
+        "options": {},
+        "sendQuery": true,
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "per_page",
+              "value": "10"
+            }
+          ]
+        },
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            }
+          ]
+        },
+        "nodeCredentialType": "githubApi"
+      },
+      "credentials": {
+        "githubApi": {
+          "id": "",
+          "name": "GitHub account"
+        }
+      },
+      "executeOnce": true,
+      "typeVersion": 4.4
+    },
+    {
+      "id": "0cb9326b-3999-4dd9-80b1-01357faf67ce",
+      "name": "新着のみフィルタ(Sheets基準)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -960,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// 新着リリースから「### Features」部分だけを抜き出して後続に渡す\nconst releases = $('GitHub Releases取得').all();\nconst postedRows = $('処理済みtag_name一覧を取得').all();\n\nconst postedTags = new Set(\n  postedRows.map(row => row.json.tag_name).filter(Boolean)\n);\n\n// Features セクションだけ抽出し、issue/commitリンクを削って短くする\nconst extractFeatures = body => {\n  const text = (body || '').split('<!-- This is an auto-generated')[0];\n  const m = text.match(/### Features\\n([\\s\\S]*?)(?=\\n### |$)/);\n  if (!m) return '';\n  return m[1]\n    .replace(/\\s*\\(\\[#\\d+\\]\\([^)]*\\)\\)/g, '')\n    .replace(/\\s*\\(\\[[0-9a-f]{7,}\\]\\([^)]*\\)\\)/g, '')\n    .trim();\n};\n\nreturn releases\n  .filter(item => {\n    const r = item.json;\n    if (!r.tag_name) return false;\n    // stable / beta などの使い回しタグは除外し、n8n@x.y.z 形式のみ対象\n    if (!/^n8n@\\d+\\.\\d+\\.\\d+$/.test(r.tag_name)) return false;\n    if (postedTags.has(r.tag_name)) return false;\n    if (r.draft) return false; // prerelease(beta)は対象に含める\n    return true;\n  })\n  .map(item => {\n    const r = item.json;\n    const features = extractFeatures(r.body);\n    return {\n      json: {\n        tag_name: r.tag_name,\n        html_url: r.html_url,\n        is_beta: r.prerelease,\n        body: `${r.tag_name}${r.prerelease ? '（beta版）' : ''}\\n\\n### Features\\n${features}`,\n        has_features: features.length > 0\n      }\n    };\n  })\n  // 新機能がないリリースはClaudeに渡さない(コスト削減)\n  .filter(item => item.json.has_features);"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "a3d7f5c5-1db8-4092-9182-e8fb62b77fe3",
+      "name": "上位3件に絞る",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -680,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// 1回の実行で処理する件数を絞る(多すぎるとAPIコスト・記事乱発になるため)\nreturn items.slice(0, 3);"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "35b8027b-ace1-4dc7-a806-aadc1a37a4ad",
+      "name": "Claudeで価値判定",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -400,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({\n  model: \"claude-sonnet-4-6\",\n  max_tokens: 500,\n  messages: [{ role: \"user\", content: `以下はn8n(n8n-io/n8n)のGitHub Releaseノートから新機能(Features)部分を抜き出したものです。この内容を日本語記事として『海外情報』カテゴリーで紹介する価値があるか判定してください。\n\n【release_notes】\n${($json.body || '').slice(0, 4000)}\n\n【判定基準】\n- 価値あり: 新機能(feat)、新しいノード追加、既存ノードへの機能追加、UI/UXの大きな変更、既存機能の重要な仕様変更\n- 価値なし: 内部的・運用管理者向けの変更のみ、依存関係の更新、マイナーな改善のみ\n\n【注意事項】\n- 判断材料はrelease_notesに書かれている内容のみとすること\n- reason・headline_candidates・key_pointsには、release_notesに書かれていない仕様・経緯・背景・効果を推測で含めないこと\n- 「（beta版）」と記載がある場合は、headline_candidatesとkey_pointsにbeta版であることを明記すること\n\n【出力形式】\n以下のJSON形式のみで出力してください。コードブロック(\\`\\`\\`)も含め、他の文章は一切含めないこと。\n{\n  \"worth_article\": true または false,\n  \"reason\": \"判定理由を1文で\",\n  \"headline_candidates\": [\"記事化する場合のタイトル案を2つ\"],\n  \"key_points\": [\"release_notesに書かれている事実のみで要点を3つまで\"]\n}` }]\n}) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API Key (Header Auth)"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "fd84bf53-b7e5-4edf-8015-2b597768909b",
+      "name": "判定結果パース",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -120,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Claudeの応答テキストからJSONを抽出してパースする\nconst source = $('上位3件に絞る').item.json;\nconst raw = $json.content?.[0]?.text || '';\n\nlet parsed;\ntry {\n  const match = raw.match(/\\{[\\s\\S]*\\}/);\n  parsed = JSON.parse(match ? match[0] : raw);\n} catch (e) {\n  parsed = { worth_article: false, reason: 'JSON parse error', headline_candidates: [], key_points: [] };\n}\n\nreturn [{\n  json: {\n    tag_name: source.tag_name,\n    html_url: source.html_url,\n    body: source.body,\n    worth_article: !!parsed.worth_article,\n    reason: parsed.reason || '',\n    headline_candidates: parsed.headline_candidates || [],\n    key_points: parsed.key_points || []\n  }\n}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "61233efe-ea86-432f-9f54-d27700641aa8",
+      "name": "記事化する価値ありか",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        160,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "09a85981-b696-4772-8aa9-850401dfd0d9",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              },
+              "leftValue": "={{ $json.worth_article }}",
+              "rightValue": true
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "8589fdee-e4a3-4ad6-b094-8c51494571d2",
+      "name": "Claudeで記事生成",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.anthropic.com/v1/messages",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({\n  model: \"claude-sonnet-4-6\",\n  max_tokens: 4000,\n  messages: [{ role: \"user\", content: `あなたは『${ $('Config (edit me)').first().json.BLOG_NAME }』という個人ブログの運営者です。${ $('Config (edit me)').first().json.PERSONA }で、以下のGitHub Release内容をもとに日本語のブログ記事を書いてください。\n\n【タイトル案】${($json.headline_candidates || []).join(' / ')}\n【要点】${($json.key_points || []).join(' / ')}\n【release本文】\n${($json.body || '').slice(0, 4000)}\n\n【記事のトーン】\n- 専門コンサル的な解説ではなく、素人がリリースノートを読んで調べた目線で書く\n- 「英語のリリースノートだと分かりにくかった点」「自分のワークフローでこう使えそう」「次に試してみたいこと」など、素人目線の感想を一言以上含める\n- 実際に触って試したかのような体験談や、動作結果の描写は書かない（試していない内容を体験として書かない）\n- リリースノートに書かれていない仕様・経緯・背景・効果は推測で書かない。不明な点は「詳細は公式ドキュメントで確認中」などと書く\n- 「（beta版）」と記載がある場合は、冒頭でbeta版であることと、安定版への反映は今後であることを明記する\n- 原文の丸ごと翻訳や転載はしない、自分の言葉で要約する\n- 見出し(h2)を使ったブログ記事形式(HTML)で、リリースノートの情報量に応じて400〜1200字程度。情報が少ない場合は無理に長くしない\n- 末尾に原文リンク ${$json.html_url} を「参考: GitHub Release」としてaタグで入れる\n\n【出力形式】\n以下のJSON形式のみで出力してください。コードブロック記法も含め、他の文章は一切含めないこと。\n{\n  \"title\": \"記事タイトル\",\n  \"content_html\": \"本文のHTML\"\n}` }]\n}) }}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Anthropic API Key (Header Auth)"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "bbfc3388-4a24-470e-bc86-c4f5838cc76c",
+      "name": "記事本文組み立て",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Claudeの応答テキストからJSONを抽出してパースする\nconst source = $('判定結果パース').item.json;\nconst raw = $json.content?.[0]?.text || '';\n\nlet parsed;\ntry {\n  const match = raw.match(/\\{[\\s\\S]*\\}/);\n  parsed = JSON.parse(match ? match[0] : raw);\n} catch (e) {\n  parsed = { title: source.headline_candidates?.[0] || source.tag_name, content_html: '' };\n}\n\nif (!parsed.content_html) {\n  throw new Error('記事本文の生成に失敗しました: ' + source.tag_name);\n}\n\nreturn [{\n  json: {\n    tag_name: source.tag_name,\n    html_url: source.html_url,\n    title: parsed.title,\n    content_html: parsed.content_html\n  }\n}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "e2d00845-9209-4575-99da-68035846e62c",
+      "name": "処理済みとしてSheetsに追記",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1280,
+        0
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "title": "={{ $('記事本文組み立て').item.json.title }}",
+            "post_id": "={{ $json.id }}",
+            "postedAt": "={{ $now.toISO() }}",
+            "tag_name": "={{ $('記事本文組み立て').item.json.tag_name }}"
+          },
+          "schema": [
+            {
+              "id": "tag_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "tag_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "title",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "post_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "postedAt",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "postedAt",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gid=0"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1LUwTu1uoIjzxWZxcagGo34hLvsZUZ3Ps-kaud5rnlkY"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "774d260b-28ea-4144-9d36-d096fb235280",
+      "name": "見送りとしてSheetsに追記",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        160,
+        320
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "title": "={{ '(見送り) ' + $json.reason }}",
+            "post_id": "skip",
+            "postedAt": "={{ $now.toISO() }}",
+            "tag_name": "={{ $json.tag_name }}"
+          },
+          "schema": [
+            {
+              "id": "tag_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "tag_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "title",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "post_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "post_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "postedAt",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "postedAt",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gid=0"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1LUwTu1uoIjzxWZxcagGo34hLvsZUZ3Ps-kaud5rnlkY"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "b8b96d1b-a9a2-4ae4-a755-c0d75aa5d9da",
+      "name": "WordPress下書き保存",
+      "type": "n8n-nodes-base.wordpress",
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "title": "={{ $json.title }}",
+        "additionalFields": {
+          "status": "draft",
+          "content": "=   {{ $json.content_html }}",
+          "categories": "={{ [$('Config (edit me)').first().json.WP_CATEGORY_ID] }}"
+        }
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "WordPress account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "95f7886b-a599-4832-9ba0-cbf6cbb48273",
+      "name": "海外情報LINE",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1560,
+        0
+      ],
+      "parameters": {
+        "url": "https://api.line.me/v2/bot/message/broadcast",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={{ JSON.stringify({\n  messages: [{\n    type: \"text\",\n    text: `📝 海外情報の下書きを作成しました\n${$('記事本文組み立て').item.json.title}\n${ $('Config (edit me)').first().json.BLOG_URL }/wp-admin/post.php?post=${$('WordPress下書き保存').item.json.id}&action=edit`\n  }]\n}) }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "LINE Channel Access Token (Header Auth)"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "dd90410c-091b-427c-9828-23e916b733a5",
+      "name": "Config (edit me)",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1800,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24cb911d-237b-408b-86a4-9a9d5ddedfac",
+              "name": "BLOG_NAME",
+              "type": "string",
+              "value": "YOUR_BLOG_NAME"
+            },
+            {
+              "id": "46ffd56b-352d-4a5a-9e39-40d1d5ec6a93",
+              "name": "PERSONA",
+              "type": "string",
+              "value": "n8nを独学で学んでいる素人という立場"
+            },
+            {
+              "id": "e145ba64-4b33-405e-a018-4bc2710e835f",
+              "name": "BLOG_URL",
+              "type": "string",
+              "value": "https://your-wordpress-site.example"
+            },
+            {
+              "id": "8b537a42-c51d-4776-97c4-78632577fa0e",
+              "name": "WP_CATEGORY_ID",
+              "type": "number",
+              "value": 1
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "timezone": "Asia/Tokyo",
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedMode": "fixed",
+    "availableInMCP": false,
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Config (edit me)": {
+      "main": [
+        [
+          {
+            "node": "処理済みtag_name一覧を取得",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "上位3件に絞る": {
+      "main": [
+        [
+          {
+            "node": "Claudeで価値判定",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claudeで価値判定": {
+      "main": [
+        [
+          {
+            "node": "判定結果パース",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claudeで記事生成": {
+      "main": [
+        [
+          {
+            "node": "記事本文組み立て",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GitHub Releases取得": {
+      "main": [
+        [
+          {
+            "node": "新着のみフィルタ(Sheets基準)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "判定結果パース": {
+      "main": [
+        [
+          {
+            "node": "記事化する価値ありか",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger (8:00)": {
+      "main": [
+        [
+          {
+            "node": "Config (edit me)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WordPress下書き保存": {
+      "main": [
+        [
+          {
+            "node": "処理済みとしてSheetsに追記",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "記事本文組み立て": {
+      "main": [
+        [
+          {
+            "node": "WordPress下書き保存",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "記事化する価値ありか": {
+      "main": [
+        [
+          {
+            "node": "Claudeで記事生成",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "見送りとしてSheetsに追記",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "処理済みtag_name一覧を取得": {
+      "main": [
+        [
+          {
+            "node": "GitHub Releases取得",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "処理済みとしてSheetsに追記": {
+      "main": [
+        [
+          {
+            "node": "海外情報LINE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "新着のみフィルタ(Sheets基準)": {
+      "main": [
+        [
+          {
+            "node": "上位3件に絞る",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

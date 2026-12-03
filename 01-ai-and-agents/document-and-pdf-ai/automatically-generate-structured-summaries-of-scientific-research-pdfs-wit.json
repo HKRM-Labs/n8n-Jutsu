@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "instanceId": "d92ae4b43988b888be9e59a711908a679453e558f86530d2ed2c1c3491f22bf5",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Automatically Generate Structured Summaries of Scientific Research PDFs with GPT-4o",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "cdf76194-f7e3-4846-8d8b-cd13a3a0404b",
+      "name": "Local File Trigger",
+      "type": "n8n-nodes-base.localFileTrigger",
+      "position": [
+        -160,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "d376462c-b09c-4d35-b631-5fb3ecc73ceb",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        600,
+        160
+      ],
+      "parameters": {},
+      "typeVersion": 1.2
+    },
+    {
+      "id": "e759529e-fb21-4339-a981-a9cde3b9d63c",
+      "name": "Summarizer",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        640,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1.7
+    },
+    {
+      "id": "35c34c88-354b-4018-a66f-5cd2c3e8164a",
+      "name": "Converter",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        40,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 2
+    },
+    {
+      "id": "e357d953-e875-46f5-89a8-4c876c3bdd6e",
+      "name": "PDF Finder",
+      "type": "n8n-nodes-base.readWriteFile",
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "1905ff88-d54a-4435-9ad1-7c1597da57cb",
+      "name": "PDF Extractor",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "48726ce0-5978-47f6-9688-7ff675128153",
+      "name": "Publisher",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1.1
+    },
+    {
+      "id": "5cc8a81d-3c55-4e8e-bb8c-1dd41e124ce1",
+      "name": "Save to Folder",
+      "type": "n8n-nodes-base.readWriteFile",
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "be22bace-ec61-4494-8c88-8ef00b8624dd",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -80,
+        -840
+      ],
+      "parameters": {
+        "content": ""
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Converter": {
+      "main": [
+        [
+          {
+            "node": "PDF Finder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publisher": {
+      "main": [
+        [
+          {
+            "node": "Save to Folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Finder": {
+      "main": [
+        [
+          {
+            "node": "PDF Extractor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarizer": {
+      "main": [
+        [
+          {
+            "node": "Publisher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PDF Extractor": {
+      "main": [
+        [
+          {
+            "node": "Summarizer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Summarizer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Local File Trigger": {
+      "main": [
+        [
+          {
+            "node": "Converter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

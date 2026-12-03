@@ -1,0 +1,741 @@
+{
+  "meta": {
+    "instanceId": "081e380bfd0badbd125b3af5815ea2d60d4c8c7784de53ed55bb0c45c61272bb",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Donor Segmentation & Personalized Communication (JS)",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "a853a669-3b84-42c5-a13a-c328eb3ea313",
+      "name": "Merge Draft With Donor Data",
+      "type": "n8n-nodes-base.merge",
+      "notes": "FIX: Basic LLM Chain does not pass through input fields -- it only outputs its own result (text), dropping Email/Name/etc. This node recombines that text output with the original donor row from Build Prompt, matched by item position (both branches process the same 61 items in the same order, so position-based combining is safe here). Input 1 (index 0) = Basic LLM Chain; Input 2 (index 1) = Build Prompt. Combine mode/param names are a best-effort reconstruction -- verify 'Combine by Position' is selected in the node UI after import, since exact parameter keys can vary by n8n version.",
+      "position": [
+        -4096,
+        992
+      ],
+      "parameters": {
+        "mode": "combine",
+        "options": {},
+        "combineBy": "combineByPosition"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "cadcc52a-00a9-4242-80a2-b9909de993c3",
+      "name": "Basic LLM Chain2",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "notes": "ARCHITECTURE.md 2.11 (updated). No batching/retry/rate-limit -- items run one at a time via n8n's normal per-item execution against local Ollama.",
+      "position": [
+        -4336,
+        560
+      ],
+      "parameters": {
+        "text": "={{ $json._llm_prompt }}",
+        "promptType": "define"
+      },
+      "typeVersion": 1.5,
+      "continueOnFail": true
+    },
+    {
+      "id": "d9d8d447-04e6-411a-b244-e5a315473f3a",
+      "name": "Monthly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -6128,
+        1344
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.4
+    },
+    {
+      "id": "c175e8e6-1626-4a65-86bb-58f4cb4ddc94",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -5936,
+        1024
+      ],
+      "parameters": {
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1526360973,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aodXVkoHaGzllH8UWAAanJfw92MD6CpQHib2_KtnRrY/edit#gid=1526360973",
+          "cachedResultName": "Donor Data"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1aodXVkoHaGzllH8UWAAanJfw92MD6CpQHib2_KtnRrY"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.7,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e97eedc6-61e7-4cd3-910c-31c2d71c3274",
+      "name": "Validate & Clean",
+      "type": "n8n-nodes-base.code",
+      "notes": "ARCHITECTURE.md 2.3. Continue On Fail = true from here downstream. Duplicate detection is full-row (every field must match), not email-only.",
+      "position": [
+        -5712,
+        1024
+      ],
+      "parameters": {
+        "jsCode": "// Validate & Clean (ARCHITECTURE.md 2.3)\n// Confirms required fields, normalizes types, dedupes by full-row match\n// (every attribute identical, not just Email), tags each row with\n// _validation_status instead of dropping silently.\n\nconst REQUIRED_FIELDS = ['Name', 'Email'];\nconst EMAIL_RE = /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/;\n\nfunction parseDate(value) {\n  if (!value) return null;\n  const str = String(value).trim();\n  const formats = [\n    { re: /^(\\d{4})-(\\d{2})-(\\d{2})$/, order: ['y','m','d'] },\n    { re: /^(\\d{2})\\/(\\d{2})\\/(\\d{4})$/, order: ['m','d','y'] },\n    { re: /^(\\d{2})-(\\d{2})-(\\d{4})$/, order: ['m','d','y'] },\n    { re: /^(\\d{4})\\/(\\d{2})\\/(\\d{2})$/, order: ['y','m','d'] },\n  ];\n  for (const fmt of formats) {\n    const m = str.match(fmt.re);\n    if (m) {\n      const parts = {};\n      fmt.order.forEach((key, i) => { parts[key] = parseInt(m[i + 1], 10); });\n      const d = new Date(Date.UTC(parts.y, parts.m - 1, parts.d));\n      if (!isNaN(d.getTime())) return d;\n    }\n  }\n  return null;\n}\n\nfunction parseAmount(value) {\n  if (value === null || value === undefined || value === '') return null;\n  const cleaned = String(value).replace('$', '').replace(/,/g, '').trim();\n  const num = parseFloat(cleaned);\n  return isNaN(num) ? null : num;\n}\n\n// Builds a canonical signature from every attribute on the row so two rows\n// only count as duplicates when ALL fields match exactly — not just Email.\n// Uses normalized Email/amount/date (so formatting differences like\n// \"$50\" vs \"50.00\" or \"1/2/2025\" vs \"2025-01-02\" don't hide a true dup),\n// and trims/stringifies every other field for a stable comparison.\nfunction buildRowSignature(row, normalizedEmail, normalizedAmount, normalizedDate) {\n  const comparable = { ...row };\n  comparable.Email = normalizedEmail;\n  comparable['Donation amount'] = normalizedAmount;\n  comparable['Donation date'] = normalizedDate;\n\n  return Object.keys(comparable)\n    .sort()\n    .map((key) => `${key}=${String(comparable[key] ?? '').trim().toLowerCase()}`)\n    .join('|');\n}\n\nconst seenRowSignatures = new Set();\nconst output = [];\n\nfor (const item of $input.all()) {\n  const row = { ...item.json };\n  const reasons = [];\n\n  for (const field of REQUIRED_FIELDS) {\n    if (!row[field]) reasons.push(`missing_${field.toLowerCase()}`);\n  }\n\n  const emailRaw = String(row.Email || '').trim().toLowerCase();\n  if (emailRaw && !EMAIL_RE.test(emailRaw)) reasons.push('malformed_email');\n\n  const amount = parseAmount(row['Donation amount'] ?? row['DonationAmount']);\n  const date = parseDate(row['Donation date'] ?? row['DonationDate']);\n  if (amount === null) reasons.push('missing_or_invalid_donation_amount');\n  if (date === null) reasons.push('missing_or_invalid_donation_date');\n\n  const signature = buildRowSignature(row, emailRaw, amount, date ? date.toISOString() : null);\n  if (seenRowSignatures.has(signature)) {\n    reasons.push('duplicate_row');\n  } else {\n    seenRowSignatures.add(signature);\n  }\n\n  row.Email = emailRaw;\n  row._donation_amount = amount;\n  row._donation_date = date ? date.toISOString() : null;\n  row._validation_status = reasons.length ? 'invalid' : 'valid';\n  row._validation_reason = reasons.join(',');\n\n  output.push({ json: row });\n}\n\nreturn output;\n"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "3ce434f9-ed87-49ab-b28f-c2bf962342ae",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -5968,
+        816
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 624,
+        "height": 512,
+        "content": "# Get, Clean, Validate rows from Google Sheet \n* Confirms required fields, normalizes types, dedupes by full-row match, tags each row with validation_status instead of dropping silently\n\n* Valid rows are sent to RFM Scoring (Recency, Frequency, Monetary)\n\n* Invalid rows are recorded in a new sheet called \"Invalid Rows\" within the document\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "2a8bb1b0-bcdb-4d48-a427-dce0a17c95f2",
+      "name": "IF Valid / Invalid Rows",
+      "type": "n8n-nodes-base.if",
+      "notes": "ARCHITECTURE.md 2.4.",
+      "position": [
+        -5488,
+        1024
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 1,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{$json._validation_status}}",
+              "rightValue": "valid"
+            }
+          ]
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "e51371f0-a679-4d15-9561-4af56e6b04a0",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        -6128,
+        1024
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "a13b2765-6979-4ceb-b683-f9d80846b467",
+      "name": "Store Invalid Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -5216,
+        1216
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "row_number": 0
+          },
+          "schema": [
+            {
+              "id": "row_number",
+              "type": "number",
+              "display": true,
+              "removed": false,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "appendOrUpdate",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1379889855,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aodXVkoHaGzllH8UWAAanJfw92MD6CpQHib2_KtnRrY/edit#gid=1379889855",
+          "cachedResultName": "Invalid Rows"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1aodXVkoHaGzllH8UWAAanJfw92MD6CpQHib2_KtnRrY"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.7,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "8c69d98d-4926-4804-8127-6751e030d015",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -5264,
+        704
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 608,
+        "height": 368,
+        "content": "# Donor Segmentation  \n\n* Categorize donors with RFM and Behavioral Segmentation"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "cb167a29-ae1b-402b-9b79-e5d720e469b6",
+      "name": "Behavioral Segmentation",
+      "type": "n8n-nodes-base.code",
+      "notes": "ARCHITECTURE.md 2.6.",
+      "position": [
+        -5008,
+        864
+      ],
+      "parameters": {
+        "jsCode": "// Behavioral Segmentation (ARCHITECTURE.md 2.6)\n// Independent secondary signal, cross-tabbed with RFM rather than\n// folded into one score. Degrades gracefully if engagement fields are missing.\n\nconst output = [];\nfor (const item of $input.all()) {\n  const row = { ...item.json };\n\n  const events = row['Events attended'] || row['EventsAttended'] || '';\n  const comms = row['Communications leading up to the donation'] || row['Communications'] || '';\n\n  const eventsCount = events ? String(events).split(';').filter(e => e.trim()).length : 0;\n  const commsCount = comms ? String(comms).split(';').filter(c => c.trim()).length : 0;\n\n  let tag;\n  if (eventsCount === 0 && commsCount === 0) tag = 'insufficient_data';\n  else if (eventsCount > 0 && commsCount === 0) tag = 'event_driven';\n  else if (eventsCount === 0 && commsCount > 0) tag = 'email_only';\n  else tag = 'mixed_channel';\n\n  const frequency = row.rfm_frequency_score || 1;\n  const responsiveness = tag === 'insufficient_data'\n    ? 'unknown'\n    : (commsCount >= frequency ? 'campaign_responsive' : 'steady_giver');\n\n  row.behavioral_tag = tag;\n  row.responsiveness = responsiveness;\n  output.push({ json: row });\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "188edf70-5ad2-4f78-84bd-9efd6565ad14",
+      "name": "Segment to Treatment Mapping",
+      "type": "n8n-nodes-base.code",
+      "notes": "ARCHITECTURE.md 2.8. Edit TREATMENT_TABLE to match org voice.",
+      "position": [
+        -4800,
+        864
+      ],
+      "parameters": {
+        "jsCode": "// Segment -> Treatment Mapping (ARCHITECTURE.md 2.8)\n// Combines rfm_segment + behavioral_tag into a treatment spec.\n// This lookup table is the main thing an org edits to match its own voice.\n\nconst TREATMENT_TABLE = {\n  'Champions|event_driven':     { tone: 'warm, celebratory', ask_type: 'invite to next event / ambassador ask', channel: 'email+event invite', cadence_hint: 'quarterly' },\n  'Champions|email_only':       { tone: 'warm, personal thank-you', ask_type: 'impact story, soft upsell', channel: 'email', cadence_hint: 'quarterly' },\n  'Champions|mixed_channel':    { tone: 'warm, personal', ask_type: 'impact story + event invite', channel: 'email+event invite', cadence_hint: 'quarterly' },\n  'Loyal|email_only':           { tone: 'appreciative', ask_type: 'renewal reminder', channel: 'email', cadence_hint: 'semi-annual' },\n  'At-Risk|campaign_responsive':{ tone: 'concerned, re-engaging', ask_type: 'reactivation appeal tied to a specific campaign', channel: 'email', cadence_hint: 'immediate' },\n  'At-Risk|steady_giver':       { tone: 'gentle check-in', ask_type: 'impact update, no hard ask', channel: 'email', cadence_hint: 'immediate' },\n  'Lapsed|event_driven':        { tone: 'nostalgic, inviting', ask_type: 'invite back to an event', channel: 'email', cadence_hint: 'immediate' },\n  'New/First-Time|mixed_channel': { tone: 'welcoming', ask_type: 'onboarding / thank-you, no ask', channel: 'email', cadence_hint: 'within 1 week' },\n};\n\nconst DEFAULT_TREATMENT = { tone: 'appreciative, neutral', ask_type: 'general impact update', channel: 'email', cadence_hint: 'standard' };\n\nconst output = [];\nfor (const item of $input.all()) {\n  const row = { ...item.json };\n  const key = `${row.rfm_segment}|${row.behavioral_tag}`;\n  row.treatment = TREATMENT_TABLE[key] || DEFAULT_TREATMENT;\n  output.push({ json: row });\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "99a07ab5-61c1-45f6-8aaf-5893b1c823de",
+      "name": "RFM Segmentation",
+      "type": "n8n-nodes-base.code",
+      "notes": "ARCHITECTURE.md 2.5. Run Once for All Items.",
+      "position": [
+        -5216,
+        864
+      ],
+      "parameters": {
+        "jsCode": "// RFM Scoring (ARCHITECTURE.md 2.5)\n// Computes Recency / Frequency / Monetary per donor and assigns\n// an RFM segment label via quintile scoring.\n// NOTE: also tracks every original sheet row_number per donor (regardless\n// of the RFM lookback window) so the final personalized message can be\n// written back onto EVERY donation row for that donor later in the flow.\n\nconst items = $input.all();\nconst config = items.length ? (items[0].json.config || {}) : {};\nconst lookbackDays = config.lookback_days || 730;\nconst now = new Date();\nconst cutoff = new Date(now.getTime() - lookbackDays * 24 * 60 * 60 * 1000);\n\nconst byDonor = {};\nconst rowNumbersByEmail = {};\nconst rowTemplate = {};\n\nfor (const item of items) {\n  const row = item.json;\n  const email = row.Email;\n  if (!email) continue;\n  if (row.row_number !== undefined && row.row_number !== null) {\n    if (!rowNumbersByEmail[email]) rowNumbersByEmail[email] = [];\n    rowNumbersByEmail[email].push(row.row_number);\n  }\n  const dateStr = row._donation_date;\n  if (dateStr) {\n    const d = new Date(dateStr);\n    if (d >= cutoff) {\n      if (!byDonor[email]) byDonor[email] = [];\n      byDonor[email].push({ amount: row._donation_amount || 0, date: d });\n    }\n  }\n  rowTemplate[email] = row;\n}\n\nconst raw = {};\nfor (const [email, gifts] of Object.entries(byDonor)) {\n  if (!gifts.length) continue;\n  const mostRecent = new Date(Math.max(...gifts.map(g => g.date.getTime())));\n  const recencyDays = Math.floor((now - mostRecent) / (24 * 60 * 60 * 1000));\n  const frequency = gifts.length;\n  const monetary = gifts.reduce((sum, g) => sum + g.amount, 0);\n  raw[email] = { recencyDays, frequency, monetary };\n}\n\nfunction quintileScore(value, allValues, lowerIsBetter = false) {\n  if (!allValues.length) return 3;\n  const sorted = [...allValues].sort((a, b) => a - b);\n  const rank = sorted.filter(v => v <= value).length / sorted.length;\n  let score = Math.min(5, Math.max(1, Math.floor(rank * 5) + 1));\n  return lowerIsBetter ? 6 - score : score;\n}\n\nconst recencyVals = Object.values(raw).map(v => v.recencyDays);\nconst frequencyVals = Object.values(raw).map(v => v.frequency);\nconst monetaryVals = Object.values(raw).map(v => v.monetary);\n\n// --- RFM segment lookup — edit this to retune segment definitions ---\nfunction labelSegment(r, f, m) {\n  const combined = r + f + m;\n  if (r >= 4 && f >= 4 && m >= 4) return 'Champions';\n  if (f === 1 && r >= 4) return 'New/First-Time';\n  if (r <= 2 && f >= 3) return 'At-Risk';\n  if (r <= 2 && f <= 2) return 'Lapsed';\n  if (combined >= 9) return 'Loyal';\n  return 'Standard';\n}\n\nconst output = [];\nfor (const [email, scores] of Object.entries(raw)) {\n  const rScore = quintileScore(scores.recencyDays, recencyVals, true);\n  const fScore = quintileScore(scores.frequency, frequencyVals);\n  const mScore = quintileScore(scores.monetary, monetaryVals);\n  const row = { ...rowTemplate[email] };\n  row.rfm_recency_score = rScore;\n  row.rfm_frequency_score = fScore;\n  row.rfm_monetary_score = mScore;\n  row.rfm_segment = labelSegment(rScore, fScore, mScore);\n  row._row_numbers = rowNumbersByEmail[email] || [];\n  output.push({ json: row });\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "740e0318-76bd-408d-be5b-474a6b3b0e0e",
+      "name": "Build Prompt",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -4576,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// Build LLM prompt per donor\n// Injects segment, tone, ask type, and relevant donor facts into a template.\n\nconst output = [];\nfor (const item of $input.all()) {\n  const row = { ...item.json };\n  const treatment = row.treatment || {};\n  const firstName = (row.Name || 'there').split(' ')[0];\n  const prompt =\n    `Write a short, warm donor communication.\\n` +\n    `Donor first name: ${firstName}\\n` +\n    `Segment: ${row.rfm_segment} / ${row.behavioral_tag}\\n` +\n    `Tone: ${treatment.tone}\\n` +\n    `Ask type: ${treatment.ask_type}\\n` +\n    `Last donation amount: ${row._donation_amount}\\n` +\n    `Last donation date: ${row._donation_date}\\n` +\n    `Keep it under 150 words. Do not invent facts not given above. ` +\n    `Do not include placeholder tags like curly braces in the output.`;\n\n  row._llm_prompt = prompt;\n  output.push({ json: row });\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "5e2bfb1b-6e4c-41e0-a27e-1636875c7e9b",
+      "name": "Llama3.1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "notes": "Confirmed working: llama3.1:latest, numPredict=300 (uncapped -1 caused streaming errors). Verify exact parameter names against your installed node version.",
+      "position": [
+        -4256,
+        720
+      ],
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {
+          "numCtx": 2048,
+          "numBatch": 512,
+          "numPredict": 300,
+          "temperature": 0.5
+        }
+      },
+      "credentials": {
+        "ollamaApi": {
+          "id": "",
+          "name": "Ollama account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d793f88d-459d-45fa-97da-0211c464aa7d",
+      "name": "Validate LLM Output",
+      "type": "n8n-nodes-base.code",
+      "notes": "ARCHITECTURE.md 2.12. Reads the `text` field from Basic LLM Chain.",
+      "position": [
+        -3840,
+        992
+      ],
+      "parameters": {
+        "jsCode": "// Validate LLM Output (ARCHITECTURE.md 2.12 / 3.2)\n// Checks for empty/error responses, unfilled template tags, excessive length.\n// Flags items for retry vs. fallback-to-template.\n// NOTE: field changed from .response to .text -- Basic LLM Chain returns\n// its result under `text`, unlike the old raw HTTP Request call to Ollama.\n\nconst MAX_LEN = 1200;\n\nconst output = [];\nfor (const item of $input.all()) {\n  const row = { ...item.json };\n  const errorOccurred = Boolean(item.json.error);\n  const responseText = errorOccurred ? '' : String(row.text || '').trim();\n\n  const isEmpty = responseText.length === 0;\n  const hasPlaceholder = responseText.includes('{{') || responseText.includes('}}');\n  const tooLong = responseText.length > MAX_LEN;\n\n  const needsRetryOrFallback = errorOccurred || isEmpty || hasPlaceholder || tooLong;\n\n  row._llm_draft = responseText;\n  row._llm_failed = needsRetryOrFallback;\n  row._llm_fail_reason = errorOccurred ? 'http_error'\n    : isEmpty ? 'empty_response'\n    : hasPlaceholder ? 'placeholder_artifact'\n    : tooLong ? 'too_long'\n    : '';\n\n  output.push({ json: row });\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "12797da0-c57d-4662-9c4a-f715021244c2",
+      "name": "Fallback Template",
+      "type": "n8n-nodes-base.code",
+      "notes": "ARCHITECTURE.md 3.2 (no retry loop). Applies immediately for any item flagged _llm_failed; passes others through unchanged.",
+      "position": [
+        -3616,
+        992
+      ],
+      "parameters": {
+        "jsCode": "// Fallback to plain, non-personalized template (ARCHITECTURE.md 3.2)\n// Used when LLM output fails validation after exhausting retries,\n// or the LLM call/service is unreachable entirely.\n\nconst FALLBACK_TEMPLATES = {\n  'Champions': 'Dear {name}, your continued generosity means the world to our mission. Thank you for being one of our most dedicated supporters.',\n  'Loyal': 'Dear {name}, thank you for your ongoing support. Your consistent generosity helps us plan for the future with confidence.',\n  'At-Risk': \"Dear {name}, we've missed hearing from you. We wanted to share how much of an impact your past support has made.\",\n  'Lapsed': \"Dear {name}, it's been a while! We'd love to reconnect and show you the impact your past generosity has had.\",\n  'New/First-Time': 'Dear {name}, thank you for your first gift to our organization — welcome to our community of supporters.',\n  'Standard': 'Dear {name}, thank you for your support. It truly makes a difference.',\n};\n\nconst output = [];\nfor (const item of $input.all()) {\n  const row = { ...item.json };\n  if (row._llm_failed) {\n    const firstName = (row.Name || 'Friend').split(' ')[0];\n    const segment = row.rfm_segment || 'Standard';\n    const template = FALLBACK_TEMPLATES[segment] || FALLBACK_TEMPLATES['Standard'];\n    row._llm_draft = template.replace('{name}', firstName);\n    row._used_fallback = true;\n  } else {\n    row._used_fallback = false;\n  }\n  output.push({ json: row });\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "f396de04-aaec-4852-9ebc-a9325b90652f",
+      "name": "Shape Final Output",
+      "type": "n8n-nodes-base.code",
+      "notes": "Outputs Email + personalized_message (plus tracking fields) for write-back.",
+      "position": [
+        -3392,
+        992
+      ],
+      "parameters": {
+        "jsCode": "// Final shape-up before writing back to the source Google Sheet (ARCHITECTURE.md 2.14, updated)\n// Keeps row_number (needed to match the correct row on write-back) and renames\n// the drafted text to personalized_message to match the new sheet column.\n\nconst output = [];\nfor (const item of $input.all()) {\n  const row = item.json;\n  output.push({ json: {\n    row_number: row.row_number,\n    Name: row.Name,\n    Email: row.Email,\n    rfm_segment: row.rfm_segment,\n    behavioral_tag: row.behavioral_tag,\n    personalized_message: row._llm_draft,\n    used_fallback: row._used_fallback || false,\n    needs_review: Boolean(row._used_fallback) || Boolean(row._llm_fail_reason),\n  }});\n}\n\nreturn output;"
+      },
+      "typeVersion": 2,
+      "continueOnFail": true
+    },
+    {
+      "id": "69f3f5ab-e364-46a9-98ab-eec0fbd5ac5b",
+      "name": "Update rows with personalized messages",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -3168,
+        992
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Email": "={{ $json.Email }}",
+            "row_number": 0,
+            "Personalized Message": "={{ $json.personalized_message }}"
+          },
+          "schema": [
+            {
+              "id": "Name",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Email",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Phone",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Donation amount",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Donation amount",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Donation date",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Donation date",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Communications leading up to the donation",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Communications leading up to the donation",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Events attended",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Events attended",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Volunteer activity",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Volunteer activity",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Personalized Message",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Personalized Message",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "number",
+              "display": true,
+              "removed": false,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "Email"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "update",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1526360973,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aodXVkoHaGzllH8UWAAanJfw92MD6CpQHib2_KtnRrY/edit#gid=1526360973",
+          "cachedResultName": "Donor Data"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1aodXVkoHaGzllH8UWAAanJfw92MD6CpQHib2_KtnRrY"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account 2"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.7,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "42d9b29f-2ab3-4658-b278-4604258fb19c",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -4624,
+        384
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 576,
+        "height": 464,
+        "content": "# Construct prompt for AI model to generate personalized messages\n\n* Build LLM prompt per donor by Injecting segment, tone, ask type, and relevant donor facts into a template"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ad76cf48-eb32-4a42-be17-5a8cb533e229",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3888,
+        800
+      ],
+      "parameters": {
+        "color": "#1F1939",
+        "width": 640,
+        "height": 416,
+        "content": "# Validate LLM output & Fallback template\n\n* Checks for empty/error responses, unfilled template tags, excessive length\n* Flags items for retry vs. fallback-to-template"
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Llama3.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Prompt": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Draft With Donor Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain2": {
+      "main": [
+        [
+          {
+            "node": "Merge Draft With Donor Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RFM Segmentation": {
+      "main": [
+        [
+          {
+            "node": "Behavioral Segmentation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Clean": {
+      "main": [
+        [
+          {
+            "node": "IF Valid / Invalid Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fallback Template": {
+      "main": [
+        [
+          {
+            "node": "Shape Final Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shape Final Output": {
+      "main": [
+        [
+          {
+            "node": "Update rows with personalized messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Invalid Rows": {
+      "main": [
+        []
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Validate & Clean",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate LLM Output": {
+      "main": [
+        [
+          {
+            "node": "Fallback Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Behavioral Segmentation": {
+      "main": [
+        [
+          {
+            "node": "Segment to Treatment Mapping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Valid / Invalid Rows": {
+      "main": [
+        [
+          {
+            "node": "RFM Segmentation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Store Invalid Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monthly Schedule Trigger": {
+      "main": [
+        []
+      ]
+    },
+    "Merge Draft With Donor Data": {
+      "main": [
+        [
+          {
+            "node": "Validate LLM Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Segment to Treatment Mapping": {
+      "main": [
+        [
+          {
+            "node": "Build Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

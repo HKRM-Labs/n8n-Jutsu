@@ -1,0 +1,742 @@
+{
+  "meta": {
+    "instanceId": "ee36698cb8dc467692b62a39485eae423049e39741fb9b3cb39c2d8b71dbcb83",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Publicar no LinkedIn",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "f4676968-13f8-4bdb-81a2-c52e7021abe4",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -736,
+        -912
+      ],
+      "parameters": {
+        "width": 656,
+        "height": 592,
+        "content": "### Como funciona\n\nEste workflow publica no LinkedIn um conteúdo armazenado como resultado no Notion, a partir de uma tarefa recebida por webhook.\n\nPrimeiro, busca um resultado com as taxonomias Post e LinkedIn na tarefa e, se necessário, em seus ancestrais, priorizando os mais próximos. Também procura a conta do LinkedIn nos clientes dos projetos relacionados à tarefa.\n\nSe não encontrar resultado nessa etapa, busca nos conhecimentos dos projetos e em seus subitens o primeiro resultado compatível com status diferente de Concluído, sem URL e sem data. Essa busca alternativa interrompe a execução se não encontrar resultado ou se o conteúdo estiver vazio.\n\nQuando há anexos, utiliza o primeiro arquivo como imagem. Sem anexos, publica somente o texto. Se houver um ID de organização, publica na página correspondente; caso contrário, utiliza o perfil pessoal configurado.\n\nApós a publicação, registra a URL e a data no resultado do Notion e altera seu status para Concluído.\n\n### Configuração\n\n- Configure as credenciais do Notion e do LinkedIn e os acessos necessários às páginas utilizadas.\n- Disponibilize o subworkflow “Enriquecer Página do Notion” e selecione-o nos dois módulos de carregamento.\n- Defina a variável `Notion_Version`.\n- Confira os nomes das propriedades e taxonomias, o perfil pessoal e o ID da organização na conta cadastrada.\n- Quando houver anexo, utilize uma imagem no primeiro arquivo da propriedade `Arquivos`.\n- Envie ao webhook uma requisição POST com a página da tarefa no campo `tarefa` do corpo JSON."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "2d2b9c67-21d8-4167-b046-34007dfd0066",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -64,
+        -912
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 672,
+        "height": 592,
+        "content": "## Localizar resultado e conta\n\nCarrega os resultados da tarefa e de seus ancestrais, além das contas dos clientes dos projetos. Busca o primeiro resultado classificado como Post e LinkedIn, priorizando a tarefa e os ancestrais mais próximos, e identifica o ID da organização."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ca6dfb8f-070c-476f-8556-a8cae5f3356e",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        624,
+        -912
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 864,
+        "height": 592,
+        "content": "## Buscar uma alternativa e preparar os dados\n\nSe nenhum resultado foi encontrado, busca nos conhecimentos dos projetos e seus subitens o primeiro Post para LinkedIn com status diferente de Concluído, sem URL e sem data. Ao final, padroniza resultado, conteúdo e ID da organização."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "9df02c5a-7dd9-4beb-b9f2-2e070f840659",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1504,
+        -912
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 656,
+        "height": 592,
+        "content": "## Preparar a imagem da publicação\n\nVerifica se o resultado possui arquivos anexados. Quando possui, baixa o primeiro e o prepara como imagem para publicação. Sem anexos, segue diretamente para a publicação somente com texto."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "dbd208e9-cc61-42f9-a383-e3af5391d898",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2176,
+        -912
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 432,
+        "height": 592,
+        "content": "## Publicar no LinkedIn\n\nDireciona a publicação conforme o ID da organização: quando ausente ou vazio, utiliza o perfil pessoal configurado; quando preenchido, utiliza a página da organização correspondente. Publica o conteúdo com a imagem preparada, quando houver."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "94a7b740-a9ae-4b33-b976-dd6ea0823c41",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2624,
+        -912
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 496,
+        "height": 592,
+        "content": "## Registrar a publicação no Notion\n\nPadroniza o identificador retornado pela publicação no perfil ou na página. Usa esse identificador para montar a URL do post e atualizar o resultado no Notion, registrando a data e definindo o status como Concluído."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "bbaad4f0-bb74-4e0c-8872-6660be7f6a1d",
+      "name": "Receber tarefa",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        0,
+        -608
+      ],
+      "parameters": {
+        "path": "934cbfca-606f-4c8b-9719-64c5c1ea4bb9",
+        "options": {},
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "07f76222-3e92-4056-9194-fcef018d3fec",
+      "name": "Carregar resultados, tarefas-pai e contas",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        224,
+        -608
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $json.body.tarefa }}",
+            "Properties": "={{ [\n    {\n      \"nome\": \"📦 Resultados\",\n      \"propriedades\": [\n        {\n          \"nome\": \"🏷️ Taxonomias\"\n        }\n      ]\n    },\n    {\n      \"nome\": \"Item pai\",\n      \"recursivo\": true,\n      \"propriedades\": [\n        {\n          \"nome\": \"📦 Resultados\",\n          \"propriedades\": [\n            {\n              \"nome\": \"🏷️ Taxonomias\"\n            }\n          ]\n        }\n      ]\n    },\n    {\n      \"nome\": \"🎯 Projetos\",\n      \"propriedades\": [\n        {\n          \"nome\": \"👥 Clientes\",\n          \"propriedades\": [\n            {\n              \"nome\": \"📇 Contas e Contatos\",\n              \"propriedades\": [\n                {\n                  \"nome\": \"🏷️ Taxonomias\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}}"
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "501691ef-c76e-48a9-8c24-31796ee24e8c",
+      "name": "Buscar resultado na tarefa e nos ancestrais e identificar conta",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        448,
+        -608
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfunction obterTexto(textos) {\n  return (textos ?? [])\n    .map(texto => texto.plain_text ?? texto.text?.content ?? '')\n    .join('')\n    .trim();\n}\n\nfunction possuiTaxonomia(pagina, nome) {\n  return (pagina['🏷️ Taxonomias'] ?? []).some(taxonomia => {\n    const nomeTaxonomia = obterTexto(\n      taxonomia.properties?.Name?.title\n    ).toLocaleLowerCase('pt-BR');\n\n    return nomeTaxonomia === nome.toLocaleLowerCase('pt-BR');\n  });\n}\n\nlet resultadoEncontrado = null;\nlet tarefaEncontrada = items[0]?.json ?? {};\n\n// Primeiro verifica as tarefas recebidas.\n// Depois percorre os pais por nível de proximidade.\nconst fila = items.map(item => ({\n  pagina: item.json,\n  tarefaOriginal: item.json,\n  visitados: new Set()\n}));\n\nfor (let indice = 0; indice < fila.length; indice++) {\n  const { pagina, tarefaOriginal, visitados } = fila[indice];\n\n  if (!pagina) continue;\n\n  const chave = pagina.id ?? pagina;\n\n  if (visitados.has(chave)) continue;\n  visitados.add(chave);\n\n  const resultados = pagina['📦 Resultados'] ?? [];\n\n  resultadoEncontrado = resultados.find(resultado =>\n    possuiTaxonomia(resultado, 'post') &&\n    possuiTaxonomia(resultado, 'linkedin')\n  ) ?? null;\n\n  if (resultadoEncontrado) {\n    tarefaEncontrada = tarefaOriginal;\n    break;\n  }\n\n  for (const pai of pagina['Item pai'] ?? []) {\n    fila.push({\n      pagina: pai,\n      tarefaOriginal,\n      visitados\n    });\n  }\n}\n\n// Fica vazio quando não houver Resultado.\nconst conteudo = obterTexto(\n  resultadoEncontrado?.properties?.['Conteúdo']?.rich_text\n);\n\n// Busca a conta mesmo quando não houver Resultado.\nconst projetos = tarefaEncontrada['🎯 Projetos'] ?? [];\n\nlet contaLinkedIn = null;\n\nfor (const projeto of projetos) {\n  const clientes = projeto['👥 Clientes'] ?? [];\n\n  for (const cliente of clientes) {\n    contaLinkedIn = (\n      cliente['📇 Contas e Contatos'] ?? []\n    ).find(conta =>\n      possuiTaxonomia(conta, 'linkedin')\n    ) ?? null;\n\n    if (contaLinkedIn) break;\n  }\n\n  if (contaLinkedIn) break;\n}\n\nconst organizationId = obterTexto(\n  contaLinkedIn?.properties?.ID?.rich_text\n) || null;\n\nreturn [\n  {\n    json: {\n      resultado: resultadoEncontrado,\n      conteudo,\n      organizationId\n    }\n  }\n];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "0983f06d-8864-4d2f-a4b5-088abbc594d4",
+      "name": "Resultado não encontrado?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        672,
+        -608
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "169d3aa6-5481-47ea-9a2a-e2f6c524a800",
+              "operator": {
+                "type": "object",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.resultado }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "ea52068b-771f-4356-92c9-81d15f293829",
+      "name": "Carregar conhecimentos dos projetos e seus resultados",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        896,
+        -672
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $('Receber tarefa').item.json.body.tarefa }}",
+            "Properties": "={{ [\n    {\n      \"nome\": \"🎯 Projetos\",\n      \"propriedades\": [\n        {\n          \"nome\": \"📚 Conhecimentos\",\n          \"propriedades\": [\n            {\n              \"nome\": \"Subitem\",\n              \"recursivo\": true,\n              \"propriedades\": [\n                {\n                  \"nome\": \"📦 Resultados\",\n                  \"propriedades\": [\n                    {\n                      \"nome\": \"🏷️ Taxonomias\"\n                    }\n                  ]\n                }\n              ]\n            },\n            {\n              \"nome\": \"📦 Resultados\",\n              \"propriedades\": [\n                {\n                  \"nome\": \"🏷️ Taxonomias\"\n                }\n              ]\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}}"
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "54e73578-2e00-4f6d-80bc-443b41291d53",
+      "name": "Selecionar primeiro resultado pendente para LinkedIn",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1120,
+        -672
+      ],
+      "parameters": {
+        "jsCode": "\nconst items = $input.all();\n\nfunction obterTexto(textos) {\n  return (textos ?? [])\n    .map(texto => texto.plain_text ?? texto.text?.content ?? '')\n    .join('')\n    .trim();\n}\n\nfunction possuiTaxonomia(pagina, nome) {\n  const nomeNormalizado = nome.toLocaleLowerCase('pt-BR');\n\n  return (pagina['🏷️ Taxonomias'] ?? []).some(taxonomia => {\n    const nomeTaxonomia = obterTexto(\n      taxonomia.properties?.Name?.title\n    ).toLocaleLowerCase('pt-BR');\n\n    return nomeTaxonomia === nomeNormalizado;\n  });\n}\n\n// Verifica se o resultado ainda não foi publicado.\nfunction naoPublicado(resultado) {\n  const propriedades = resultado.properties ?? {};\n\n  const status = propriedades.Status?.status?.name ?? null;\n  const url = propriedades.URL?.url ?? null;\n  const data = propriedades.Data?.date ?? null;\n\n  return (\n    status !== 'Concluído' &&\n    !url?.trim() &&\n    !data\n  );\n}\n\n// Verifica o conhecimento atual e seus descendentes.\nfunction buscarResultado(conhecimentos, visitados = new Set()) {\n  for (const conhecimento of conhecimentos) {\n    if (!conhecimento) continue;\n\n    const chave = conhecimento.id ?? conhecimento;\n\n    if (visitados.has(chave)) continue;\n    visitados.add(chave);\n\n    const resultado = (\n      conhecimento['📦 Resultados'] ?? []\n    ).find(resultado =>\n      possuiTaxonomia(resultado, 'post') &&\n      possuiTaxonomia(resultado, 'linkedin') &&\n      naoPublicado(resultado)\n    );\n\n    if (resultado) return resultado;\n\n    const resultadoFilho = buscarResultado(\n      conhecimento.Subitem ?? [],\n      visitados\n    );\n\n    if (resultadoFilho) return resultadoFilho;\n  }\n\n  return null;\n}\n\nlet resultadoEncontrado = null;\n\n// Busca nos conhecimentos de cada projeto e seus subitens.\nfor (const item of items) {\n  const projetos = item.json['🎯 Projetos'] ?? [];\n\n  for (const projeto of projetos) {\n    resultadoEncontrado = buscarResultado(\n      projeto['📚 Conhecimentos'] ?? []\n    );\n\n    if (resultadoEncontrado) break;\n  }\n\n  if (resultadoEncontrado) break;\n}\n\nif (!resultadoEncontrado) {\n  throw new Error(\n    'Nenhum resultado pendente com as taxonomias \"Post\" e \"LinkedIn\" foi encontrado.'\n  );\n}\n\n// Conteúdo obrigatório da publicação.\nconst conteudo = obterTexto(\n  resultadoEncontrado.properties?.['Conteúdo']?.rich_text\n);\n\nif (!conteudo) {\n  throw new Error(\n    `O resultado \"${resultadoEncontrado.id}\" foi encontrado, mas a propriedade \"Conteúdo\" está vazia ou não foi recebida.`\n  );\n}\n\nconst organizationId =\n  $('Buscar resultado na tarefa e nos ancestrais e identificar conta').first().json.organizationId || null;\n\nreturn [\n  {\n    json: {\n      resultado: resultadoEncontrado,\n      conteudo,\n      organizationId\n    }\n  }\n];\n"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "7aa03516-8135-48fb-9c64-c2653183b5ed",
+      "name": "Normalizar dados da publicação",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1344,
+        -608
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "44e3f7a0-c5c6-4780-a742-41fb6febbc52",
+              "name": "resultado",
+              "type": "object",
+              "value": "={{ $json.resultado }}"
+            },
+            {
+              "id": "9e0819c9-552c-4cf2-8e26-2ef6c37d1601",
+              "name": "conteudo",
+              "type": "string",
+              "value": "={{ $json.conteudo }}"
+            },
+            {
+              "id": "483eb101-e59c-4378-8ba7-da5e106cd60a",
+              "name": "organizationId",
+              "type": "string",
+              "value": "={{ $json.organizationId }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "edf1eae2-4f72-4fc3-9d68-27f3152093f0",
+      "name": "Resultado tem arquivo anexado?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1568,
+        -608
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ddad1985-4144-4875-9240-6a3d57b4840c",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.resultado.properties.Arquivos.files }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "b2996b3b-d14f-4eee-9de0-d67027f12c70",
+      "name": "Baixar primeiro arquivo do resultado",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1792,
+        -672
+      ],
+      "parameters": {
+        "url": "={{ $json.resultado.properties.Arquivos.files[0].file.url }}",
+        "options": {}
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "7f405e8c-3993-4b13-856b-9fa715b67c62",
+      "name": "Preparar imagem para publicação",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2016,
+        -672
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "95587a88-8039-447f-be15-e745cbe1a434",
+              "name": "data",
+              "type": "binary",
+              "value": "={{ $('Baixar primeiro arquivo do resultado').item.binary?.data }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "09cb6a5f-49c4-4bcd-9efa-ba9325d64bb0",
+      "name": "Publicar no perfil pessoal?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2240,
+        -608
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "6e321c32-8503-4987-9583-3f48a2b862b2",
+              "operator": {
+                "type": "string",
+                "operation": "notExists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Normalizar dados da publicação').item.json.organizationId }}",
+              "rightValue": ""
+            },
+            {
+              "id": "77200340-e220-480a-994c-e641cbfef552",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Normalizar dados da publicação').item.json.organizationId }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "3c6e7251-871d-483b-9da5-97a7b20fad12",
+      "name": "Publicar no perfil pessoal do LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "position": [
+        2464,
+        -704
+      ],
+      "parameters": {
+        "text": "={{ $('Normalizar dados da publicação').item.json.conteudo }}",
+        "person": "gEDcQUx6Jx",
+        "additionalFields": {},
+        "shareMediaCategory": "={{ $('Normalizar dados da publicação').item.json.resultado.properties.Arquivos.files.some(item => item) ? \"IMAGE\" : \"NONE\" }}"
+      },
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "",
+          "name": "LinkedIn account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f4c602ef-a798-43b9-93a6-7d1aa567417e",
+      "name": "Publicar na página da organização no LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "position": [
+        2464,
+        -512
+      ],
+      "parameters": {
+        "text": "={{ $('Normalizar dados da publicação').item.json.conteudo }}",
+        "postAs": "organization",
+        "organization": "={{ $('Normalizar dados da publicação').item.json.organizationId }}",
+        "additionalFields": {},
+        "shareMediaCategory": "={{ $('Normalizar dados da publicação').item.json.resultado.properties.Arquivos.files.some(item => item) ? \"IMAGE\" : \"NONE\" }}"
+      },
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "",
+          "name": "LinkedIn account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "124602bb-fc20-40e7-8cf5-dd6e100f50e4",
+      "name": "Normalizar identificador da publicação",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2688,
+        -608
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f2b060dd-4f9a-4fbf-acc0-f8ff05a52a89",
+              "name": "urn",
+              "type": "string",
+              "value": "={{\n  $('Publicar no perfil pessoal do LinkedIn').isExecuted\n    ? $('Publicar no perfil pessoal do LinkedIn').item.json.urn\n    : $('Publicar na página da organização no LinkedIn').item.json.urn\n}}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "b67a452f-2735-42e3-9614-1b8c464a5cf6",
+      "name": "Registrar publicação e concluir resultado no Notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2912,
+        -608
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $('Normalizar dados da publicação').item.json.resultado.id }}",
+        "method": "PATCH",
+        "options": {},
+        "jsonBody": "={\n  \"properties\": {\n    \"URL\": {\n      \"url\": \"https://www.linkedin.com/feed/update/{{ $json.urn }}\"\n    },\n    \"Status\": {\n      \"status\": {\n        \"name\": \"Concluído\"\n      }\n    },\n    \"Data\": {\n      \"date\": {\n        \"start\": \"{{ $now.toISO() }}\"\n      }\n    }\n  }\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "={{ $vars.Notion_Version }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Receber tarefa": {
+      "main": [
+        [
+          {
+            "node": "Carregar resultados, tarefas-pai e contas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado não encontrado?": {
+      "main": [
+        [
+          {
+            "node": "Carregar conhecimentos dos projetos e seus resultados",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Normalizar dados da publicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar no perfil pessoal?": {
+      "main": [
+        [
+          {
+            "node": "Publicar no perfil pessoal do LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Publicar na página da organização no LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resultado tem arquivo anexado?": {
+      "main": [
+        [
+          {
+            "node": "Baixar primeiro arquivo do resultado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Publicar no perfil pessoal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar dados da publicação": {
+      "main": [
+        [
+          {
+            "node": "Resultado tem arquivo anexado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar imagem para publicação": {
+      "main": [
+        [
+          {
+            "node": "Publicar no perfil pessoal?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar primeiro arquivo do resultado": {
+      "main": [
+        [
+          {
+            "node": "Preparar imagem para publicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar no perfil pessoal do LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Normalizar identificador da publicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar identificador da publicação": {
+      "main": [
+        [
+          {
+            "node": "Registrar publicação e concluir resultado no Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar resultados, tarefas-pai e contas": {
+      "main": [
+        [
+          {
+            "node": "Buscar resultado na tarefa e nos ancestrais e identificar conta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar na página da organização no LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Normalizar identificador da publicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selecionar primeiro resultado pendente para LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Normalizar dados da publicação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar conhecimentos dos projetos e seus resultados": {
+      "main": [
+        [
+          {
+            "node": "Selecionar primeiro resultado pendente para LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar resultado na tarefa e nos ancestrais e identificar conta": {
+      "main": [
+        [
+          {
+            "node": "Resultado não encontrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

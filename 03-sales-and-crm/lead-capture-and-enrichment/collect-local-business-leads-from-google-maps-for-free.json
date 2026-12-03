@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "instanceId": "7d2fb25132ba2c10e05e560ecc936342e3867c180ecf86fabe9a2275789f7617",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Collect local business leads from Google Maps for Free",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "00c32abf-5078-4dbf-891d-df228f815b4e",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -112,
+        576
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 896,
+        "content": "## Collect local business leads from Google Maps for Free\n\n### How it works\n\nThis workflow collects local business leads from Google Maps based on a submitted form, compares them against existing records in Google Sheets, and only saves new leads. It first loads and caches current leads, fetches fresh results through the Google Maps lead source, splits the returned list into individual items, then routes each item through a deduplication check. Matching duplicates are ignored while unique leads are appended to the sheet.\n\n### Setup steps\n\n- Configure the form trigger with the fields needed for the lead search, such as business type, location, and any limits or filters.\n- Connect the Google Sheets credentials and select the spreadsheet/range used to read existing leads in \"Check Existing Leads\".\n- Configure the Figranium/Google Maps lead-fetching node with the required account/API access and map the form fields into its search parameters.\n- Set the \"Save New Lead\" Google Sheets node to append rows to the correct lead database sheet, with columns mapped to the fetched lead fields.\n- Verify the deduplication condition uses a stable unique value, such as business name plus address, phone number, website, or Google Maps place ID.\n\n### Customization\n\nAdjust the form fields, Google Maps search criteria, deduplication rules, and Google Sheets column mappings to match the type of local businesses and lead details you want to collect."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a00c496c-3526-483e-ab09-2c2f97603a24",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        448,
+        688
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 640,
+        "height": 320,
+        "content": "## Start and cache leads\n\nReceives the search request from the form, reads the existing lead database from Google Sheets, and aggregates those records so later nodes can compare against them."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "2f2988cf-49ef-45cc-9e0b-23cb1e5d74df",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1120,
+        672
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 336,
+        "content": "## Fetch and split results\n\nFetches local business leads from Google Maps through the lead source node, then splits the returned collection into individual lead items for processing."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "5fd98fa3-7dec-43c8-a284-73666eebb29d",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1568,
+        576
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 528,
+        "content": "## Deduplicate and save\n\nChecks each fetched lead against the cached existing leads, appends unique records to Google Sheets, and sends duplicates to a no-operation endpoint."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "23133472-4cb5-487f-8956-0b7375da4a0f",
+      "name": "When Form Submitted",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        496,
+        848
+      ],
+      "parameters": {
+        "options": {},
+        "formTitle": "Leads Finder",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Category"
+            },
+            {
+              "fieldLabel": "Location"
+            }
+          ]
+        },
+        "formDescription": "Enter a category and location to find relevant business leads."
+      },
+      "typeVersion": 2.6
+    },
+    {
+      "id": "6ce4c7be-0f0a-45f2-94c8-f72b2380c6f8",
+      "name": "Split Business Data",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1392,
+        848
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "49b5d8be-d020-4c6d-a1d1-b8693aaa4089",
+      "name": "Read Leads from Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        720,
+        848
+      ],
+      "parameters": {
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1523558955,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hxh31DlHZBT314PMwXqV85jdwsTrKtSYRuSWlGWWuDY/edit#gid=1523558955",
+          "cachedResultName": "Leads"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1hxh31DlHZBT314PMwXqV85jdwsTrKtSYRuSWlGWWuDY",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hxh31DlHZBT314PMwXqV85jdwsTrKtSYRuSWlGWWuDY/edit?usp=drivesdk",
+          "cachedResultName": "Collected Leads"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.7
+    },
+    {
+      "id": "6330c3c8-c1bf-4690-a7f7-dc2752c62df8",
+      "name": "Retrieve Google Maps Leads",
+      "type": "n8n-nodes-figranium.figranium",
+      "position": [
+        1168,
+        848
+      ],
+      "parameters": {
+        "taskId": "task_1786108110870",
+        "variables": {
+          "values": [
+            {
+              "name": "category",
+              "value": "={{ $('When Form Submitted').item.json.Category }}"
+            },
+            {
+              "name": "location",
+              "value": "={{ $('When Form Submitted').item.json.Location }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "figraniumApi": {
+          "id": "",
+          "name": "Figranium account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7f043197-08bb-4a38-b370-9e02171cf4fc",
+      "name": "Skip If Not New Lead",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        1840,
+        944
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "f1a279dc-adc2-4c66-a2de-cb23e4b20669",
+      "name": "If Lead is New",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1616,
+        848
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "3dea3e8b-11d2-402d-ad02-6781b443506d",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ !$('Aggregate Existing Leads').first().json.data.some(\n  lead => lead.Name?.trim().toLowerCase() === $json.Name?.trim().toLowerCase()\n) }}",
+              "rightValue": 0
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "0e4441a3-4e9f-4907-a140-7897b9c7b226",
+      "name": "Aggregate Existing Leads",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        944,
+        848
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "12bbeedb-b1b4-4f36-a288-8ab68d5afa33",
+      "name": "Append Lead to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1840,
+        752
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Name": "={{ $('Split Business Data').item.json.Name }}",
+            "Phone": "={{ $('Split Business Data').item.json.Phone }}",
+            "Rating": "={{ $('Split Business Data').item.json.Rating }}",
+            "Address": "={{ $('Split Business Data').item.json.Address }}",
+            "Website": "={{ $('Split Business Data').item.json.Website }}"
+          },
+          "schema": [
+            {
+              "id": "Name",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Rating",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Rating",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Address",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Phone",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Website",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1523558955,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hxh31DlHZBT314PMwXqV85jdwsTrKtSYRuSWlGWWuDY/edit#gid=1523558955",
+          "cachedResultName": "Leads"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1hxh31DlHZBT314PMwXqV85jdwsTrKtSYRuSWlGWWuDY",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1hxh31DlHZBT314PMwXqV85jdwsTrKtSYRuSWlGWWuDY/edit?usp=drivesdk",
+          "cachedResultName": "Collected Leads"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.7
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "If Lead is New": {
+      "main": [
+        [
+          {
+            "node": "Append Lead to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip If Not New Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Business Data": {
+      "main": [
+        [
+          {
+            "node": "If Lead is New",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Form Submitted": {
+      "main": [
+        [
+          {
+            "node": "Read Leads from Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Leads from Sheets": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Existing Leads": {
+      "main": [
+        [
+          {
+            "node": "Retrieve Google Maps Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Google Maps Leads": {
+      "main": [
+        [
+          {
+            "node": "Split Business Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

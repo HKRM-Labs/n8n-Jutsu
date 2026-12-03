@@ -1,0 +1,1091 @@
+{
+  "meta": {
+    "instanceId": "700368e55c63acde143e6895bdf60844ed6e4de84d534b122e202ca63468b8a6",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "B2B research company from Domain- Perplexity, Linkedin, Website, Hunter, Airtop",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "a89c027f-8314-418b-a871-50eaea7a5ae3",
+      "name": "Hunter",
+      "type": "n8n-nodes-base.hunter",
+      "position": [
+        1060,
+        -180
+      ],
+      "parameters": {
+        "limit": 11,
+        "domain": "={{ $json.Domain }}",
+        "filters": {}
+      },
+      "credentials": {
+        "hunterApi": {
+          "id": "",
+          "name": "Hunter EMPTY"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "b17b9b04-f7a3-491d-9767-aeaa6e76fa3a",
+      "name": "Perplexity Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1160,
+        240
+      ],
+      "parameters": {
+        "url": "https://api.perplexity.ai/chat/completions",
+        "method": "POST",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 8000
+            }
+          },
+          "redirect": {
+            "redirect": {}
+          }
+        },
+        "jsonBody": "={\n  \"model\": \"sonar\",\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Search any revelant and all information about company{{ $json.Company }}, with website '{{ $json.Domain }}'. Importand is information about comapny, and who is owner or decision maker in this company.  \"\n    }\n  ],\n  \"temperature\": 0.7,\n  \"top_p\": 1,\n  \"stream\": false\n} ",
+        "sendBody": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "EMPTY CREDITENTIALS"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "55017fed-c49f-40e7-a0e5-49f7466c16f1",
+      "name": "Wait1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1220,
+        800
+      ],
+      "parameters": {
+        "amount": 30
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "0126a938-2cc7-42ab-bb02-72e9de9c5e0b",
+      "name": "Company LinkedIn Account POST",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1000,
+        800
+      ],
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/dev_fusion~linkedin-company-scraper/runs?token=[YOUR APIFY TOKEN]",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n    \"profileUrls\": [\n        \"{{ $json.data.modelResponse }}\"\n    ]\n}",
+        "sendBody": true,
+        "sendQuery": true,
+        "specifyBody": "json",
+        "queryParameters": {
+          "parameters": [
+            {}
+          ]
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "409a3ef9-4592-4539-be10-e41e01e14f68",
+      "name": "Company LinkedIn Account GET",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1440,
+        800
+      ],
+      "parameters": {
+        "url": "https://api.apify.com/v2/acts/dev_fusion~linkedin-company-scraper/runs/last/dataset/items?token=[YOUR APIFY TOKEN]",
+        "options": {},
+        "sendQuery": true
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "88fb6a00-694e-413c-a0e5-de9605a9f305",
+      "name": "Set Results Company",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1660,
+        800
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ca24df31-7b6c-4249-849f-1e8f0eeddc0b",
+              "name": "LinkedIn company description",
+              "type": "string",
+              "value": "={{ $json.description }}"
+            },
+            {
+              "id": "da94fc9e-ed60-4028-8815-62296e3a43c2",
+              "name": "LinkedIn company tagline",
+              "type": "string",
+              "value": "={{ $json.tagline }}"
+            },
+            {
+              "id": "8562b720-1654-4fdf-b503-4f7aaa117dee",
+              "name": "LinkedIn company industry",
+              "type": "string",
+              "value": "={{ $json.industry }}"
+            },
+            {
+              "id": "33153351-a363-4e4f-ad2a-00b7d1713853",
+              "name": "LinkedIn company specialities",
+              "type": "string",
+              "value": "={{ $json.specialities }}"
+            },
+            {
+              "id": "4bc777b5-83b0-4b5d-bff5-24d34c27a544",
+              "name": "LinkedIn company similarOrganizations",
+              "type": "string",
+              "value": "={{ $json.similarOrganizations }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "5bea7104-6f81-4916-bf21-10b202925ef3",
+      "name": "Search profile",
+      "type": "n8n-nodes-base.airtop",
+      "notes": "This could take a few minutes depending on the number of rows",
+      "position": [
+        800,
+        800
+      ],
+      "parameters": {
+        "url": "=https://www.google.com/search?q={{ $json.Company }}",
+        "prompt": "=This is Google Search results. the first results should be the Linkedin Page of {{ $json.Company }}\nReturn the Linkedin URL and nothing else.\nIf you cannot find the Linkedin URL, return an empty string. \nA valid Linkedin profile URL starts with \"https://www.linkedin.com/in/\"",
+        "resource": "extraction",
+        "operation": "query",
+        "sessionMode": "new",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "airtopApi": {
+          "id": "",
+          "name": "Airtop EMPTY"
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 1
+    },
+    {
+      "id": "9e9386dd-4950-49c0-b7e6-105c11672618",
+      "name": "Scrape webpage",
+      "type": "n8n-nodes-base.airtop",
+      "position": [
+        1060,
+        1240
+      ],
+      "parameters": {
+        "url": "={{ $json.Domain }}",
+        "resource": "extraction",
+        "operation": "scrape",
+        "profileName": "=",
+        "sessionMode": "new"
+      },
+      "credentials": {
+        "airtopApi": {
+          "id": "",
+          "name": "Airtop EMPTY"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "fc8da218-f386-4630-8723-e498457a48b4",
+      "name": "Analyze scraped Page",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        1280,
+        1240
+      ],
+      "parameters": {
+        "text": "=Analyze the scraped data from this company's website and generate a concise report summarizing its business focus, services, and market positioning, and like an revelant infomation: {{ $json.data.modelResponse.scrapedContent.text }}",
+        "batching": {},
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional analyst specializing in evaluating and summarizing information scraped from company websites. Your task is to extract key insights, identify the company’s focus, services, and business positioning based on the provided web page data."
+            }
+          ]
+        },
+        "promptType": "define"
+      },
+      "typeVersion": 1.7
+    },
+    {
+      "id": "b9381833-fdf5-4890-8e9d-716776a119d5",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1280,
+        1400
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi EMPTY"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "67936c28-822a-4764-ae25-2d5785bc6d95",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        2260,
+        460
+      ],
+      "parameters": {
+        "mode": "combine",
+        "options": {},
+        "combineBy": "combineByPosition",
+        "numberInputs": 5
+      },
+      "typeVersion": 3.2
+    },
+    {
+      "id": "68c053cf-03e4-4f58-a5eb-07bde5f5b246",
+      "name": "Add report to doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        4480,
+        560
+      ],
+      "parameters": {
+        "actionsUi": {
+          "actionFields": [
+            {
+              "text": "={{ $('Generate report').item.json.text }}\nISCP: {{ $('ISCP score').item.json.output['ISCP raport'] }}",
+              "action": "insert"
+            }
+          ]
+        },
+        "operation": "update",
+        "documentURL": "={{ $json.id }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "Google Docs Empty"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "699229a8-2636-40b6-8ffe-c1c385b5a5ff",
+      "name": "Create doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        4200,
+        560
+      ],
+      "parameters": {
+        "title": "={{ $('Merge').item.json.Company }} - {{ $json.output.Match }}",
+        "folderId": "=[CHOSE FOLDER]"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "Google Docs Empty"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "3e7f5e99-da4a-41d0-b76e-d370ccd8b3ba",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2640,
+        800
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {
+          "maxTokens": 32768
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi EMPTY"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "70cf365b-2aad-46f6-b7e9-70c1a5d65f9f",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        1280,
+        -180
+      ],
+      "parameters": {
+        "options": {},
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "sources"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a582b7c6-d4fc-4c3a-bb4b-385a9f7b11a8",
+      "name": "Hunter Results",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1500,
+        -180
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1399879-b789-4fe7-91e7-1ee0de6da8d0",
+              "name": "Hunter info",
+              "type": "string",
+              "value": "={{ $json.sources[0] }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "c6ea85a2-c07a-4ca0-bdeb-78a6af583513",
+      "name": "Perplexity Results",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1460,
+        240
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3bca8662-7f07-49ea-82fc-a880b879217e",
+              "name": "Perplexity Info ",
+              "type": "string",
+              "value": "={{ $json.choices[0].message.content }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "0e886cb2-2af2-4112-8815-8f5be76b2735",
+      "name": "Generate report",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        2620,
+        560
+      ],
+      "parameters": {
+        "text": "=Your data:\nHunter io results:'{{ $json['Hunter info'] }}',\nPeprlexit search results:'{{ $json['Perplexity Info '] }}',\nLinkedin company description:'{{ $json['LinkedIn company description'] }}',\nLinkedin company tagline:'{{ $json['LinkedIn company tagline'] }}',\nLinkedin compan industr:'{{ $json['LinkedIn company industry'] }}',\nLinkedin company specialites:'{{ $json['LinkedIn company specialities'] }}'.\nLinekdin company silillar ogranization:'{{ $json['LinkedIn company similarOrganizations'] }}',\nWebsite scraper results:'{{ $json.text }}'.\n\n",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a professional B2B research analyst. Your task is to generate a comprehensive,summary and opinion of a prospect based on the user’s prompt and provided data.\n\nYour output must include a full analysis of both the individual and the company.\n\nUse a clear, formal tone. The output will be used for lead qualification, outreach preparation, or client profiling — it must be accurate, concise, and actionable.\n\nYou will receive a user prompt with variables such as first name, last name, headline, email, job title, top skills, experiences, LinkedIn summaries, company details, and AI research.\n\nYour response must:\n\nBe structured and easy to scan\n\nStart with a summary of the individual (name, role, headline, etc.)\n\nFollow with an overview of their skills and experience\n\nThen analyze the company (description, industry, tagline, specialties, similar companies)\n\nEnd with insights extracted from the AI research field\n\nMention No relevant data for missing or empty fields\n\nNever include the field label if it was not present\n\nNever hallucinate or generate fictional details\n\nKeep it objective, professional, and formatted for B2B use."
+            }
+          ]
+        },
+        "promptType": "define"
+      },
+      "typeVersion": 1.6
+    },
+    {
+      "id": "c86c2001-22d6-4b71-8b67-103be1f9b031",
+      "name": "Get Offer",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        3260,
+        560
+      ],
+      "parameters": {
+        "operation": "get",
+        "documentURL": "[ADD ID OR URL TO DOCS FILE]"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "Google Docs Empty"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "bfb016a0-c856-445c-833d-ea89feb2d1e9",
+      "name": "OpenAI Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3480,
+        800
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi EMPTY"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ebab2f1c-7c45-4f68-8665-e401867110e5",
+      "name": "ISCP score",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        3520,
+        560
+      ],
+      "parameters": {
+        "text": "=Based on my offer and the company's report, determine the ISP Score (Ideal Service Profile).\nEvaluate how well my offer aligns with the company's needs, business model, and operations.\nStart your response with one of the following labels: High Match, Medium Match, or Low Match.\nThen provide a short summary explaining why this match level was assigned, based on how well my offer aligns with the company’s needs, business model, and operations.\nKeep the explanation concise and focused.\n\nMy offer:'{{ $json.content }}'\nCompany report:'{{ $('Generate report').item.json.text }}'",
+        "batching": {},
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional business analyst specializing in offer-to-company fit evaluation. Your task is to assess how well a provided offer aligns with a company's profile, using a report containing information about the company's needs, business model, and operations.  Use the ISP (Ideal Service Profile) scoring system to evaluate the match. Start every response with one of the following labels (and nothing else before it): High Match, Medium Match, or Low Match.  After the label, provide a short and clear explanation (1–3 sentences) justifying your decision. Be objective, concise, and focused only on the business alignment — do not include any extra commentary, formatting, or disclaimers."
+            }
+          ]
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "typeVersion": 1.7
+    },
+    {
+      "id": "2ad33ea1-d03a-445b-9c02-5775c86a0f0c",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        3760,
+        800
+      ],
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"Match\": \"High match\",\n\t\"ISCP raport\": \"results\"\n}"
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "89b9ebd4-4214-452a-972f-dc75adba2180",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        700,
+        -340
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 1160,
+        "height": 380,
+        "content": "# Find Email\n\nThe Hunter.io node searches the domain to find all available email addresses.\n\nMake sure to set up your API key to connect to the Hunter.io service.\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7cc96c34-a809-49ea-b130-259deaa4e7a5",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        700,
+        80
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 1160,
+        "height": 360,
+        "content": "# Perplexity Research\n\nThe Perplexity Research node searches the entire internet and provides comprehensive information.\n\nMake sure to set up your API key as a generic credentials header using the \"Auth\" field.\n\nIn the `HTTP Request` node:\n- Choose **Authentication → Generic Credential Type**\n- Set **Generic Auth Type → HTTP Header Auth**\n- Then configure this header under \"Header Parameters\":\n\n| Name         | Value                          |\n|--------------|---------------------------------|\n| Authorization | Bearer [YOUR API KEY] |\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "97ec5039-c0ba-46e2-8260-a3b41b9be925",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        700,
+        480
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 1160,
+        "height": 520,
+        "content": "# LinkedIn Research\n\nThis workflow finds the company profile and scrapes all available data.  \nFor finding the profile, we use Airtop.  \nFor scraping the data, we use Apify.\n\nSet up your API keys as follows:\n- **Airtop**: Provide your API key in the node configuration.\n- **Apify**: Include your API key in the URL parameters in placeholders [YOUR APIFY TOKEN] .\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0477cc45-4545-4a7a-b3df-27df9a9f18c5",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        700,
+        1040
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 1160,
+        "height": 500,
+        "content": "# Website Scraper\n\nThis workflow scrapes the entire website page for data.\n\nSet up your API keys for:\n- **Apify**: Include your API key in the Apify node configuration.\n- **ChatGPT**: Configure your API key to enhance data processing if needed.\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f4fea174-d11f-4876-a5a4-f520660750d6",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2440,
+        280
+      ],
+      "parameters": {
+        "color": 6,
+        "width": 580,
+        "height": 680,
+        "content": "# Generate Report\n\nThis workflow generates a complete report based on the research data.\n\nMake sure to set up your OpenAI API token for report generation.\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d7d81d9d-807a-4068-87c3-1f477ee7faae",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3100,
+        280
+      ],
+      "parameters": {
+        "color": 6,
+        "width": 880,
+        "height": 680,
+        "content": "# Make ISCP Score\n\nThis workflow creates an Ideal Customer Profile (ISCP) based on your offer information.\n\nChoose your document with your offer details by adding the **ID or URL** of the file:  \n`[ADD ID OR URL TO DOCS FILE]`\n\nSet up your API keys:\n- **Docs API**: Connect the document you’re using.\n- **OpenAI API**: Configure your API token for ISCP scoring.\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "6bc0a235-f944-4f8b-8afb-69092d9d5158",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4040,
+        280
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 720,
+        "height": 680,
+        "content": "# Generate a Report in Google Drive\n\nThis workflow creates a new file in Google Drive to store your report.\n\nChoose the folder where you want to save the document:  \n`[CHOOSE YOUR FOLDER]`\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "89c4944f-bcc1-43fb-872f-35f30dec3f31",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -460,
+        -40
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 860,
+        "height": 1040,
+        "content": "🟡 **Note – Workflow Setup Recommendation**\n\nCurrently, the workflow is triggered by a **form submission**, where you should provide:\n- **Company Name** in the corresponding input\n- **Company Domain** by pasting the full URL of the company (e.g. `example.com`)\n\n🔁 **Recommended: Loop-Based Automation**\n\nTo automate the process fully, it's recommended to:\n1. **Activate the following deactivated nodes**:\n   - `Execute workflow`\n   - `Google Sheets (read)`\n   - `Loop Over Items`\n\n2. **In your Google Sheet**, create **two columns**:\n   - `Company Name`\n   - `Company Domain` (company URL)\n\n3. **Configure the loop** so that each row from Google Sheets is processed one-by-one.\n\n4. **In the `Set company name and domain` node**, map:\n   - `COMPANY_NAME` → to the company name from the current item\n   - `COMPANY_DOMAIN` → to the domain URL from the current item\n\nThis will create a proper looped flow, replacing manual form input with automated processing from the spreadsheet.\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7345a6ef-db6d-42b8-90be-626d8f829ac1",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "disabled": true,
+      "position": [
+        -340,
+        820
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "d1ca6a40-6996-4c00-a10e-683ad73ee3ee",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -160,
+        620
+      ],
+      "parameters": {
+        "options": {},
+        "formTitle": "Company Details",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Name",
+              "placeholder": "Enter company Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Company Domain",
+              "placeholder": "Paste Company URL"
+            }
+          ]
+        },
+        "formDescription": "Enter the Company name and paste the company URL (domain in the field)"
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "4e9ac35a-8ecb-4e51-a46b-3e12d46fb621",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "disabled": true,
+      "position": [
+        -200,
+        820
+      ],
+      "parameters": {
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets EMPTY"
+        }
+      },
+      "typeVersion": 4.6
+    },
+    {
+      "id": "abfe2db1-574d-41e7-bfb2-2fa97c27d846",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "disabled": true,
+      "position": [
+        -60,
+        820
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "0e8b52a5-3627-4681-bdc6-1e1c98df4a85",
+      "name": "Set company name and domain",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        180,
+        620
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e633cd1-02f8-418f-8ee5-461492f6dbce",
+              "name": "Company",
+              "type": "string",
+              "value": "={{ $json['Company Name'] }}"
+            },
+            {
+              "id": "a486a840-ce61-423d-91cb-01f288605980",
+              "name": "Domain",
+              "type": "string",
+              "value": "={{ $json['Company Domain'] }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "2f2a4777-2c7b-427e-aa75-f91ce5f725eb",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4860,
+        -200
+      ],
+      "parameters": {
+        "width": 1320,
+        "height": 1400,
+        "content": "# 🔍 B2B Research and Scoring Automation\n\nThis workflow automates the entire B2B research process based on a company’s domain. It gathers public data, generates a detailed summary report, and evaluates how well your offer matches the company profile using ISCP (Ideal Service Customer Profile) scoring.\n\n## How it works:\n1. **Input**: Company name and domain via a form or Google Sheet.\n2. **Data Collection**:\n   - Hunter.io: Extracts public email addresses.\n   - Perplexity.ai: Gathers additional company insights from the internet.\n   - LinkedIn (Airtop + Apify): Searches and scrapes LinkedIn company profiles.\n   - Airtop Web Scraper: Extracts data from the company's website.\n3. **Processing**:\n   - All gathered data is merged.\n   - A GPT-based model creates a professional research report.\n   - The ISCP Score is calculated by comparing the report with your offer.\n4. **Output**:\n   - A Google Docs file is created with the report and ISCP match.\n   - You can use this document for lead qualification, outreach, or CRM integration.\n\n## What you need to set up:\n- **API Keys**:\n  - Hunter.io\n  - Perplexity.ai (via HTTP Header)\n  - Airtop (for LinkedIn and Website scraping)\n  - Apify (LinkedIn company data)\n  - OpenAI API (for GPT report and ISCP score)\n  - Google Docs + Google Sheets OAuth (for document generation and optional loop mode)\n\n## Input options:\n- Manual form input (default setup).\n- Optional: Enable reading from Google Sheets and process in a loop.\n\n## Fields to fill in (placeholders to replace):\n\n```plaintext\n[ADD ID OR URL TO DOCS FILE]       → In the \"Get Offer\" node (Google Docs), set your actual offer document ID or URL.\n[CHOOSE YOUR FOLDER]               → In the \"Create doc\" node (Google Docs), provide the folder ID where the report will be saved.\n[YOUR APIFY TOKEN]                 → In both \"Company LinkedIn Account POST\" and \"Company LinkedIn Account GET\" nodes, replace the token in the URL with your Apify API token.\n```\n\nMake sure to replace all placeholders written in square brackets and capital letters.\n"
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Generate report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Company LinkedIn Account GET",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Hunter Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Offer": {
+      "main": [
+        [
+          {
+            "node": "ISCP score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create doc": {
+      "main": [
+        [
+          {
+            "node": "Add report to doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ISCP score": {
+      "main": [
+        [
+          {
+            "node": "Create doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hunter Results": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Scrape webpage": {
+      "main": [
+        [
+          {
+            "node": "Analyze scraped Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search profile": {
+      "main": [
+        [
+          {
+            "node": "Company LinkedIn Account POST",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate report": {
+      "main": [
+        [
+          {
+            "node": "Get Offer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "Add report to doc": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Analyze scraped Page",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perplexity Search": {
+      "main": [
+        [
+          {
+            "node": "Perplexity Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Set company name and domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate report",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ISCP score",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Perplexity Results": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Set Results Company": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Analyze scraped Page": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "ISCP score",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set company name and domain": {
+      "main": [
+        [
+          {
+            "node": "Search profile",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Scrape webpage",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Hunter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Perplexity Search",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Company LinkedIn Account GET": {
+      "main": [
+        [
+          {
+            "node": "Set Results Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company LinkedIn Account POST": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

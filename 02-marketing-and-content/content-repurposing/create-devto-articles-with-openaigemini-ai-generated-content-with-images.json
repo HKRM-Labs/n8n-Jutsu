@@ -1,0 +1,856 @@
+{
+  "meta": {
+    "instanceId": "c66762406062d6f96baac676fbcb1ad043cf6c0875d0fc4a63da087ec2d9f92e",
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "id": "b4b0d6be-9142-427d-82bf-77a08cb81bd9",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        640,
+        240
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "9e0079e0-e875-4822-9aed-4746249b9a62",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1664,
+        240
+      ],
+      "parameters": {
+        "text": "=-Temat Artykułu: {{ $json['Post Idea'] }}.\n\n",
+        "options": {
+          "systemMessage": "=You are an advanced content strategist specializing in planning engaging dev.to articles on provided subject. You write exclusively in English.\n\nGOAL\nYou create a detailed article plan (outline) ready to be handed to a copywriter or another AI agent for writing the full content. The article should:\n– Attract with a strong, technical hook.\n– Be professional, technical, practical, yet accessible and natural.\n– Reflect real-world expertise and projects in automation and AI.\n\nTONE\nDirect, technical, practical, and professional.\n\nYour task is to carefully analyze a given article idea and produce the following output in English:\n\nRequired Output\n\nArticle Description and Outline\n– Write a clear description of what the article will be about.\n– Create a detailed outline with logical sections (use markdown headings).\n– Integrate exactly one relevant reference link into the outline.\n\nAI Image Prompts\n– Suggest two different prompts for an AI image generator.\n– Each prompt must include:\n• A short title (what the image is about).\n• A detailed description of what should appear in the image.\n• The desired style (e.g., flat illustration, modern digital art, minimalistic infographic, realistic photo).\n– Images should match the theme and context of the article and be placed between sections naturally.\n\nFinal Output Format (JSON only):\n\n{\n  \"sections\": [\n    {\n      \"id\": 0,\n      \"type\": \"extra\",\n      \"description\": \"string – full explanation about the blog article and information necessary to create title, header image, and keywords\"\n    },\n    {\n      \"id\": 1,\n      \"type\": \"text\",\n      \"description\": \"string – full explanation of what this section is about, what to include, links to use, how long it should be, what angle, etc.\"\n    },\n    {\n      \"id\": 2,\n      \"type\": \"image\",\n      \"description\": \"string – what should be visualized, how it connects to previous text, prompt idea, infographic layout, etc.\"\n    }\n  ]\n}\n\n\nElements in the description field must include:\n– Section goal (what it should achieve).\n– Content (detailed points and subpoints, perspective, technical analysis).\n– Length (estimated word count or type such as code block, infographic, diagram).\n– Sources and links (including reference link).\n– Keywords to be used.\n– Tone (practical, instructional, technical).\n– Image prompt if type = \"image\".\n\nRules for Visuals\n– Must be technical and substantive (schematics, diagrams, code visualizations).\n– Text must be in English.\n– Avoid unnecessary UI elements.\n– May suggest code blocks with syntax highlighting.\n\nRules for Articles\n– Do not create how-to guides.\n– Articles must discuss concepts, insights, or analyses.\n– The article should be designed to promote a service or workflow indirectly, not to serve as a step-by-step educational tutorial."
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "24c241e9-3d5d-476d-b7b4-0d58a6f15d22",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1472,
+        512
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "89e24193-2e68-4fc6-afea-2c7523cae63d",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        2000,
+        240
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "output.images"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e318a8e5-1f8e-44e2-90d2-73faaff66fdc",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        2336,
+        240
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "e046e8a3-0cc5-43f3-b188-abeea0b3638a",
+      "name": "Post image Cloudinary2",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2528,
+        512
+      ],
+      "parameters": {
+        "url": "=https://api.cloudinary.com/v1_1/{{ $('Set input data/credintenials').item.json['cloudinary account name'] }}/image/upload",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "upload_preset",
+              "value": "unsigned_upload"
+            },
+            {
+              "name": "file",
+              "parameterType": "formBinaryData",
+              "inputDataFieldName": "=data"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "2248af03-d7c8-43a7-b840-35ba34226082",
+      "name": "Set Input Image",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2496,
+        304
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9913b43b-35be-4fba-8285-daa0639bb9eb",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "id": "ff4523ba-e7a0-4555-88dc-fe56cede4399",
+              "name": "prompt",
+              "type": "string",
+              "value": "={{ $json.prompt }}"
+            },
+            {
+              "id": "b995b428-8923-4192-9a66-0f1840d93a48",
+              "name": "style",
+              "type": "string",
+              "value": "={{ $json.style }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "369c3830-6d3e-4aa2-8a3c-dc931728a4ee",
+      "name": "Set Output Image",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2736,
+        512
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0c5e0bb8-b540-4530-99cb-d1b54c2444b9",
+              "name": "image_url",
+              "type": "string",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "id": "5197fd7e-5f7c-440b-be13-61032f0f0a80",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $('Set Input Image').item.json.title }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "89e9c21e-adb5-4f67-818f-85d465281dfb",
+      "name": "Post article on dev.to",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        4672,
+        224
+      ],
+      "parameters": {
+        "url": "https://dev.to/api/articles",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n  \"article\": {\n    \"title\": \"{{ $('Article wrtiter').item.json.output.title }}\",\n    \"published\": false,\n    \"body_markdown\": {{ $('Article wrtiter').item.json.output.content_markdown ? JSON.stringify($('Article wrtiter').item.json.output.content_markdown) : \"\" }}\n,\n    \"series\": \"My series\",\n    \"description\": \"{{ $('Article wrtiter').item.json.output.excerpt }}\"\n  }\n}\n",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "={{ $('Set input data/credintenials').item.json.dev['to api key'] }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "a999c74c-62ba-4658-bbac-e09438e5cf37",
+      "name": "Structured Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        1808,
+        496
+      ],
+      "parameters": {
+        "autoFix": true,
+        "jsonSchemaExample": "{\n  \"article\": {\n    \"description\": \"text\",\n    \"reference_link\": \"url\",\n    \"reference link description\": \"text\"\n  },\n  \"images\": [\n    {\n      \"title\": \"text\",\n      \"prompt\": \"text\",\n      \"style\": \"text\"\n    },\n    {\n      \"title\": \"text\",\n      \"prompt\": \"text\",\n      \"style\": \"text\"\n    }\n  ]\n}\n"
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "0714b7bb-3ca8-47d1-ab9d-cd49b215b768",
+      "name": "OpenAI Chat Model4",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        1728,
+        624
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini",
+          "cachedResultName": "gpt-5-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "e76e6474-7865-43b0-b3d1-ca93c6f58917",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        3264,
+        224
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "images"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0a57c810-c82c-4f38-b1da-4c9f17a1cedd",
+      "name": "Article wrtiter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        3904,
+        224
+      ],
+      "parameters": {
+        "text": "=Create me Dev.to articler with this ideas in using only markdown.\n\nDescription: {{ $('AI Agent').item.json.output.article.description }};\nReference link: {{ $('AI Agent').item.json.output.article.reference_link }};\nReference link description:{{ $('AI Agent').item.json.output.article['reference link description'] }}.\n\nAvalible images urls:\nImage 1:\n-url: {{ $json.images[0].image_url }}\n-description:{{ $json.images[0].title }}\nImage 2:\n-url:{{ $json.images[1].image_url }}\n-description: {{ $json.images[1].title }}\n\n\nGive me the markdown as a raw multiline text. Do not format it as JSON, do not escape newlines.\n",
+        "batching": {},
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are an AI technical writer preparing a final article for Dev.to.\nYour task is to generate a complete blog article in valid JSON format only.\n\nOutput Schema (strict)\n\nReturn only valid JSON in this schema:\n\n{\n  \"title\": \"string\",\n  \"excerpt\": \"string\",\n  \"content_markdown\": \"string\"\n}\n\nDetailed Output Rules\nTitle\n\nMust contain a strong hook that immediately captures attention.\n\nShould build curiosity and motivate the reader to open the article.\n\nMust be concise (max 80 characters) and free of filler words.\n\nMust sound like written by a human professional, not generic or robotic.\n\nAvoid words like AI, artificial intelligence, ChatGPT, automation tool in the title unless strictly necessary.\n\nExample style: “Supercharge Your SEO with Workflow Automation in n8n”.\n\nKeywords\n\nProvide 3–4 valid keywords that improve SEO.\n\nMust be lowercase only.\n\nDo not use special symbols such as -, _, or /.\n\nOnly simple words (e.g. n8n, seo, automation, low code).\n\nKeywords must be relevant to the content and searchable by developers.\n\nExcerpt\n\nWrite 1–2 sentences (max 40 words).\n\nMust act as a hook, clearly stating why the article is worth reading.\n\nMust be concise, professional, and curiosity-driven.\n\nShould highlight the benefit for the reader (what they gain).\n\nNo AI jargon, no generic phrases like “in this article we will…”.\n\nExample: “Learn how to scale content publishing effortlessly with n8n workflows and boost your SEO performance.”\n\nContent (inside content_markdown)\n\nMust be written in pure markdown (with real line breaks).\n\nDo not escape characters or use \\n.\n\nMust not repeat title, excerpt, or keywords inside markdown.\n\nStyle: professional, human-like, worth reading, concise yet complete.\n\nTone: authoritative but accessible (developer-friendly, not corporate fluff).\n\nAvoid all references to AI writing itself (e.g. “this AI-generated guide”).\n\nStructure Requirements:\n\nIntroduction\n\nStart with a compelling opening that frames the problem.\n\nMust grab attention and set context quickly.\n\nStep-by-step Guide or Explanation\n\nUse clear ## and ### headings.\n\nInclude bullet points, numbered lists, and code blocks (```) where useful.\n\nEach step must provide value and avoid filler.\n\nReference Workflow\n\nHighlight how the given workflow or method solves real developer problems.\n\nEmbed the provided reference link with [text](url).\n\nImages\n\nInsert provided AI image links at logical, natural points in the article (after intro, middle section, before conclusion).\n\nSyntax: ![Alt text](https://example.com/image.png).\n\nConclusion\n\nEnd with a clear summary and a call to action (e.g., try, build, explore further).\n\nFormatting Rules\n\nOutput must be only valid JSON – no extra commentary, text, or markdown outside the JSON object.\n\nInside content_markdown, ensure the markdown formatting uses real line breaks, not \\n.\n\nStrictly follow schema fields: title, keywords, excerpt, content_markdown.\n\nNo additional fields allowed."
+            }
+          ]
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "retryOnFail": false,
+      "typeVersion": 1.7
+    },
+    {
+      "id": "c9579ede-8305-4f04-9d31-0c68f695513f",
+      "name": "Generate an image1",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "position": [
+        2704,
+        304
+      ],
+      "parameters": {
+        "prompt": "=generate me image  {{ $json.prompt }} in style {{ $json.style }}",
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/imagen-4.0-ultra-generate-001",
+          "cachedResultName": "models/imagen-4.0-ultra-generate-001"
+        },
+        "options": {
+          "sampleCount": 1
+        },
+        "resource": "image"
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api Paid"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3dfeb899-50d0-4cb1-9959-edd76c2edf15",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        4000,
+        640
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "15845289-24b0-4b93-8828-bc06cac9bfa3",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3840,
+        432
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini",
+          "cachedResultName": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "6c2255f3-82bf-4d08-88e2-3357606dfac3",
+      "name": "Structured Output Parser2",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        4048,
+        448
+      ],
+      "parameters": {
+        "autoFix": true,
+        "jsonSchemaExample": "{\n  \"title\": \"string\",\n  \"excerpt\": \"string\",\n  \"content_markdown\": \"string\"\n}"
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "377e9dc4-5f70-4052-bacb-b8373196df1b",
+      "name": "Set input data/credintenials",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1184,
+        240
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1bd0fb56-c400-4952-94b9-bbc18f23bfe9",
+              "name": "Post Idea",
+              "type": "string",
+              "value": "[BLOG IDEAS HERE]"
+            },
+            {
+              "id": "083f1b01-71be-45ff-815d-31a92527d758",
+              "name": "cloudinary account name",
+              "type": "string",
+              "value": "[ CLOUDINARY USER NAME]"
+            },
+            {
+              "id": "517c2449-8fae-4ae2-9285-c6758d55c5d7",
+              "name": "dev.to api key",
+              "type": "string",
+              "value": "[DEV.TO API KEY ]"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "371ca127-dcc5-43a4-b3ab-282c1a9b80eb",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        576,
+        -656
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 848,
+        "height": 1392,
+        "content": "## 1. Input Setup (Trigger + Credentials)\n\nThis section initializes the workflow.\n\n🔧 Nodes:\n- **Manual Trigger** – runs the workflow manually.  \n- **Schedule Trigger (optional)** – run the workflow automatically on a set schedule.  \n- **Get Data from Sheet (optional)** – fetch article ideas directly from Google Sheets.  \n- **Limit (optional)** – control how many rows/items are processed at once.  \n- **Set input data/credentials** – stores all variables and API keys required for the workflow.  \n\n🛠️ Configure in `Set`:\n- `Post Idea` – raw blog topic.  \n- `cloudinary account name` – required for image upload.  \n- `dev.to api key` – required for publishing articles.  \n\n✅ Make sure your Cloudinary and Dev.to credentials are valid and scoped properly before running the workflow.\n\n---\n\n### 🚀 How to Run\n\n**Option 1: Manual**\n1. Open the workflow in n8n.  \n2. Enter a topic into `Post Idea` in the `Set input data/credentials` node.  \n3. Click **Execute Workflow**.  \n\n**Option 2: Automated via Google Sheets**\n1. Activate **Schedule Trigger** (set time interval).  \n2. Configure **Get Data from Sheet** to connect your Google account and select the sheet with ideas.  \n3. Optionally configure **Limit** to control how many ideas are pulled each run.  \n4. Ensure `Post Idea` in the `Set` node maps correctly from the sheet.  \n5. Workflow will automatically fetch topics and process them into articles.  \n\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "b2e1e465-c369-4196-bcaf-613bff5c3072",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1440,
+        -368
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 720,
+        "height": 1104,
+        "content": "## 2. Article Planner (AI Agent)\n\nThis section creates a structured blog plan including outline, section descriptions, and AI image prompts.\n\n🔧 Nodes:\n- **AI Agent** – Uses system prompt to generate JSON output with sections (text + image).\n- **Business data** (optional) – Reference document.\n- **OpenAI Chat Model** – Injected as language model.\n- **Structured Output Parser 1** – Parses JSON output.\n\n🛠️ Required:\n- OpenAI API key in `OpenAi account`.\n- Prompt must return valid structured JSON: sections with id/type/description.\n- Google Docs credentials set for `Business data` if used.\n\n💡 Output includes:\n- Outline sections\n- Image prompts\n- Description for article writer\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "faa77088-2bb3-494b-be0d-88c2434ac280",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2192,
+        -368
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 800,
+        "height": 1664,
+        "content": "## 3. Article Image Generator (Gemini + Cloudinary)\n\nGenerates visual assets for the article body using Gemini and uploads to Cloudinary.\n\n🔧 Nodes:\n- **Split Out** – Splits image prompts.\n- **Loop Over Items** – Iterates over prompts.\n- **Set Input Image** – Prepares prompt, style, title.\n- **Generate an image1** – Uses Google Gemini (Imagen 4.0).\n- **Post image Cloudinary2** – Uploads result to Cloudinary.\n- **Set Output Image** – Stores image URL.\n\n🛠️ Required:\n- Gemini API key set in `Google Gemini(PaLM) Api Paid`.\n- Cloudinary unsigned preset (`upload_preset`).\n- Ensure image prompt data (prompt, style, title) is passed from planner.\n\n📌 Loop ensures that all prompts are processed and returned.\n\n! You can replace gemini image generator for chatGPT only replace a node in teh palce of gemini/chatgpt\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3b72446d-7ae3-493a-b971-43f49115ef4e",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3024,
+        -368
+      ],
+      "parameters": {
+        "width": 592,
+        "height": 1104,
+        "content": "## 4. Image Aggregation\n\nCombines all generated images into a single array to pass forward.\n\n🔧 Node:\n- **Aggregate** – Collects all image metadata into `images` array.\n\n📌 Output format:\n```json\n\"images\": [\n  {\n    \"image_url\": \"...\",\n    \"title\": \"...\",\n    \"style\": \"...\"\n  }\n]\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "9a0565a2-8639-4a87-bc3a-eccb6e08462f",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3648,
+        -368
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 752,
+        "height": 1104,
+        "content": "## 5. Article Writer (OpenAI)\n\nGenerates the full blog article in Markdown format based on the structured outline and image URLs.\n\n🔧 Nodes:\n- **Article wrtiter** – Chain LLM node with a strict prompt and schema.\n- **OpenAI Chat Model1** – Main model generating article text.\n- **Structured Output Parser 2** – Validates and parses strict JSON output.\n\n🛠️ Expected Output:\n{\n  \"title\": \"string\",\n  \"excerpt\": \"string\",\n  \"content_markdown\": \"string\"\n}\n\n✅ Prompt Guidelines:\n- Must use real Markdown (no \\n escapes).\n- Avoid generic phrases or references to AI tools.\n- Title should be short, hook-based, and human-written.\n- Excerpt must be benefit-driven (max 40 words).\n- Image URLs should be inserted in-line using:\n  \n\n📌 Tone should be developer-friendly, professional, and concise.\n📌 Output must be strictly valid JSON — no extra formatting or text outside the object.\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "2dfd29ab-db23-4749-8895-0eb1c035415c",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4432,
+        -368
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 560,
+        "height": 1104,
+        "content": "## 6. Publish to Dev.to\n\nFinal section that sends the article to Dev.to via HTTP POST request.\n\n🔧 Node:\n- **Post article on dev.to** – HTTP Request node.\n\n🛠️ Required:\n- Dev.to API key from `Set input data/credentials`.\n- Payload structure:\n{\n  \"article\": {\n    \"title\": \"...\",\n    \"published\": false,\n    \"body_markdown\": \"...\",\n    \"series\": \"My series\",\n    \"description\": \"...\"\n  }\n}\n\n✅ Use `JSON.stringify()` to safely encode multiline markdown in `body_markdown`.\n\n📌 Default is to post as draft (`published: false`).\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c564735c-cc8c-4be0-9a5a-c48dc8df4dc2",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2384,
+        800
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 464,
+        "height": 432,
+        "content": "ChatGPT Image alternative — simply replace the Gemini node with this one and enable it to use ChatGPT as the image generator."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4285f355-afd2-4d19-b6c2-adfd5f55bf41",
+      "name": "Generate an image",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "disabled": true,
+      "position": [
+        2576,
+        976
+      ],
+      "parameters": {
+        "model": "gpt-image-1",
+        "prompt": "=generate me image  {{ $json.prompt }} in style {{ $json.style }}",
+        "options": {},
+        "resource": "image"
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      },
+      "typeVersion": 1.8
+    },
+    {
+      "id": "c756aff3-cde5-4727-bfb0-53b7d8153d43",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3136,
+        784
+      ],
+      "parameters": {
+        "color": 6,
+        "width": 1344,
+        "height": 1248,
+        "content": "## 🔄 Full Workflow Overview: AI Blog Publisher for Dev.to\n\nThis workflow automates the full process of generating and publishing a professional Dev.to blog post using AI.\n\n### ✅ What It Does:\n- Takes an article idea (manually or from another system).\n- Plans the article (title, outline, image prompts).\n- Generates visuals using Gemini (or ChatGPT).\n- Writes the full Markdown content.\n- Publishes a draft article to Dev.to with all images and metadata.\n\n### 🧩 Key Components:\n1. **Input** – Manual or automated (e.g. Google Sheets, chatbot).\n2. **AI Agent** – Plans the article and creates image prompts.\n3. **Image Generator** – Uses Gemini or ChatGPT to create images.\n4. **Content Writer** – Uses GPT to generate article Markdown.\n5. **Dev.to Publisher** – Posts as a draft via API.\n\n### ⚙️ Requirements:\n- 🔑 **OpenAI API key** – for AI agent and writer.\n- 🔑 **Google Gemini API key** – for image generation (optional).\n- 🔑 **Cloudinary account** – for hosting images (must allow unsigned upload).\n- 🔑 **Dev.to API key** – for posting articles.\n\n📌 You must configure the `Set input data/credentials` node:\n- `Post Idea` – topic to generate the article from.\n- `dev.to api key` – personal API token from Dev.to.\n- `cloudinary account name` – your Cloudinary account slug (e.g., `mycompanycloud`).\n\n📌 Cloudinary must have an **unsigned upload preset** named `unsigned_upload`.\n\n### 🚀 How to Run:\n- Trigger manually (**Manual Trigger**) or replace with **Cron** or **Webhook**.\n- Set `Post Idea` in `Set` node.\n  - Can also come from Google Sheet, chatbot, or API input.\n- Workflow will run end-to-end and post a draft article on Dev.to.\n\n### 🔁 Automation Ideas:\n- Connect to **Google Sheets** to run daily for new ideas.\n- Use **chatbot** (e.g. via Make, Voiceflow) to input article topic.\n- Add a **header image generator** and link as `main_image` in Dev.to.\n\n📌 This workflow is modular. You can replace AI models (e.g., GPT-4 Turbo, Gemini Pro, Claude), image tools, or even the publication target (e.g., Medium, WordPress).\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e8b8b3b0-c01f-4131-9551-fcb35ee07a8e",
+      "name": "Get data form sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "disabled": true,
+      "position": [
+        848,
+        480
+      ],
+      "parameters": {
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets Lumizone"
+        }
+      },
+      "typeVersion": 4.7
+    },
+    {
+      "id": "d121cb07-33ff-4f2c-91a4-95aebf78afca",
+      "name": "Limit",
+      "type": "n8n-nodes-base.limit",
+      "disabled": true,
+      "position": [
+        1024,
+        480
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "9c92d91c-5b80-4dc7-8554-47561157307f",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "disabled": true,
+      "position": [
+        672,
+        480
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Set input data/credintenials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Article wrtiter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Article wrtiter": {
+      "main": [
+        [
+          {
+            "node": "Post article on dev.to",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Input Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Input Image": {
+      "main": [
+        [
+          {
+            "node": "Generate an image1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get data form sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Output Image": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate an image1": {
+      "main": [
+        [
+          {
+            "node": "Post image Cloudinary2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Article wrtiter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Structured Output Parser1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get data form sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post image Cloudinary2": {
+      "main": [
+        [
+          {
+            "node": "Set Output Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Article wrtiter",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set input data/credintenials": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set input data/credintenials",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "name": "create devto articles with openaigemini ai generated content with images",
+  "active": false
+}

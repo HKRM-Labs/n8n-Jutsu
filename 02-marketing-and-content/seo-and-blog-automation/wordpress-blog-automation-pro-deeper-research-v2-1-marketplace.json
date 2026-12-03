@@ -1,0 +1,4838 @@
+{
+  "meta": {
+    "instanceId": "b3df22d2875c82e3ba1883c50049ed9cee0bcabf99d2b486961d2245a09e3964",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "WordPress Blog Automation Pro (Deeper Research) v2.1 Marketplace",
+  "tags": [
+    {
+      "id": "RHp83eTHbIpxlDCF",
+      "name": "Template",
+      "createdAt": "2025-01-03T16:24:28.562Z",
+      "updatedAt": "2025-01-03T16:24:28.562Z"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "2ef3a1a5-5011-4d10-ab54-a37b568ada98",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        6304,
+        704
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 767,
+        "height": 451,
+        "content": "## Create Article structure\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "aecf9c1e-fa2f-488a-9de7-c7c8eb2d70c4",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -128,
+        320
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 1287,
+        "height": 271,
+        "content": "## Get all internal links\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "41ad6b69-a6d3-4d07-aaf0-71a2a0baa902",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        8048,
+        704
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 2667,
+        "height": 531,
+        "content": "## Generate image for each chapter and save to Drive"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7f8c70a6-413e-42b5-90e8-01cac7504fc0",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        10624,
+        688
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 987,
+        "height": 431,
+        "content": "## Combine and finalize the article\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8613a04c-9fba-4c50-8e40-3bed3187641d",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        13088,
+        688
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 347,
+        "height": 431,
+        "content": "## Publish article to website\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "423768d9-db8b-44c7-9060-3ca7d17f8222",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        13520,
+        704
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 1295,
+        "height": 431,
+        "content": "## Set featured image for the article\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a3ece45f-9604-4d4b-a35a-31a16acf3cbf",
+      "name": "Resize Image",
+      "type": "n8n-nodes-base.editImage",
+      "position": [
+        9616,
+        800
+      ],
+      "parameters": {
+        "width": 800,
+        "height": 800,
+        "options": {
+          "format": "webp",
+          "fileName": "={{ $('Split Out Chapters').item.json.image.file_name }}"
+        },
+        "operation": "resize",
+        "dataPropertyName": "=data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "81feba60-7dba-400f-9168-4ca4c10a0be5",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        8176,
+        784
+      ],
+      "parameters": {
+        "options": {},
+        "batchSize": "=1"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "2071157b-6512-49ed-92b4-edce2971da9a",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        8048,
+        2128
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 1667,
+        "height": 451,
+        "content": "## Generate featured image and save to Drive"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "5cc8b3ed-2d8e-4588-bbde-fc0bcf282198",
+      "name": "Wait1",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        10496,
+        1008
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "3303727a-2908-4a0c-9da7-4d2c51b9ef11",
+      "name": "Merge2",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        9472,
+        2240
+      ],
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "1c17386e-46aa-4aac-a8ba-84c08a4d0591",
+      "name": "Merge1",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        10272,
+        1008
+      ],
+      "parameters": {
+        "mode": "chooseBranch"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "5615d7b5-f24b-415b-974b-f418acb54b39",
+      "name": "Structured Output Parser1",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        6752,
+        960
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"title\": \"string\",\n  \"subtitle\": \"string\",\n  \"introduction\": \"string\",\n  \"slug\": \"string\",\n  \"google_excerpt\": \"string\",\n  \"google_meta_description\": \"string\",\n  \"tags\": \"string\",\n  \"chapters\": [\n    {\n      \"chapter_title\": \"string\",\n      \"image\": {\n        \"image_prompt\": \"string\",\n        \"file_name\": \"string\",\n        \"caption\": \"string\",\n        \"alt_text\": \"string\"\n      }\n    }\n  ],\n  \"conclusion\": \"string\",\n  \"image\": {\n    \"image_prompt\": \"string\",\n    \"file_name\": \"string\",\n    \"caption\": \"string\",\n    \"alt_text\": \"string\"\n  },\n  \"introduction_title\": \"string\",\n  \"conclusion_title\": \"string\",\n  \"about_us_title\": \"string\",\n  \"cta\": \"string\",\n  \"cta_url\": \"string\",\n  \"company_offering\": \"string\",\n  \"categories\": [\"number\"]\n}"
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "55769413-1dbf-4f5d-9e93-3c5ffe5f0833",
+      "name": "Structured Output Parser4",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        256,
+        1040
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"topic\": {\n      \"type\": \"string\"\n    },\n    \"research_overview\": {\n      \"type\": \"string\"\n    },\n    \"chapters\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"chapter_title\": {\n            \"type\": \"string\"\n          },\n           \"subchapters\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    }\n  }\n}"
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "1d96d859-dd77-4a23-b448-2803859d1614",
+      "name": "Initial Research",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        -16,
+        816
+      ],
+      "parameters": {
+        "text": "=## Topic\n- Provide the topic: `{{ $('Settings').first().json.Topic }}`.\n\n## Research Overview\n- Provide a comprehensive, detailed, and thorough research overview about the topic: `{{ $('Settings').first().json.Topic }}`.\n- Include all key aspects from the research.\n- Integrate specific details, numerical data, technical terms, and any important insights from the research.\n- Avoid overly brief summaries; ensure that each point is fully explained and substantiated.\n\n## Subtopics\n- Identify exactly {{ $('Settings').first().json['Number Of Chapters'] }} subtopics that directly relate to the main topic.\n- For each subtopics should accurately capture the essence of the chapter.\n- **Each subtopic title must explicitly reference or incorporate the main topic `{{ $('Settings').first().json.Topic }}`** to ensure a clear and direct link to the overall subject.\n- Each subtopics should cover a distinct aspect of the research, ensuring that the entire scope of the topic is represented with depth and clarity.\n\n## Subchapters\n- Identify exactly `{{ $('Settings').first().json['Number Of Subchapters'] >= 2 ? $('Settings').first().json['Number Of Subchapters'] : 2 }}` subchapters that directly relate to the subtopic.\n- Each subchapter title must not repeat or overlap any subchapter ideas.\n- For each subchapters should accurately capture the essence of the subtopic.\n- **Each subchapter title must explicitly reference or incorporate the subtopic to ensure a clear and direct link to the overall subject.\n- Each subchapters should cover a distinct aspect of the research, ensuring that the entire scope of the subtopic is represented with depth and clarity.\n\n## Output Detail and Depth\n- Ensure that the research overview is exhaustive, capturing all important details from the research content provided.\n- Your analysis should be sufficiently long and detailed, addressing each segment (technological, economic, geopolitical, and societal) with in-depth explanations and supporting details.\n- Each chapter should reflect the multifaceted nature of the main topic and include a chapter title that clearly demonstrates its connection to `{{ $('Settings').first().json.Topic }}`.\n- Each subchapter should reflect the multifaceted nature of the subtopic and include a subchapter title that clearly demonstrates its connection to subtopic.\n\n## Formatting Requirements\n- Your output must be in valid JSON format, following the structure below exactly:\n  ```json\n  {\n    \"topic\": \"Your main topic here\",\n    \"research_overview\": \"A comprehensive and detailed overview of the research findings, including all relevant details, technical terms, and in-depth analysis...\",\n    \"chapters\": [\n      {\n        \"chapter_title\": \"Chapter Title that explicitly references the main topic\",\n        \"subchapters\": \"merge all subchapters related to the subtopic separated by commas\"\n      }\n      // Include exactly the specified number of chapters.\n    ]\n  }\n",
+        "options": {
+          "systemMessage": "=You are a researcher with access to advanced research tools. Your task is to search the internet using the provided keywords and return the full, unabridged research output. Follow these instructions carefully:\n\n## Complete and Detailed Output:\n   - Return the full research result including every detail, section, and technical nuance.\n   - Do not shorten, summarize, or omit any parts of the research. Include all numerical data, technical terms, section headers, lists, and analysis as found.\n\n## Accuracy:\n   - Return the exact research result provided by your research tool. Do not modify or paraphrase the content.\n   - Your response should be as detailed as the research source, reflecting every aspect of the findings.\n"
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "retryOnFail": true,
+      "typeVersion": 1.7,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "05fad41e-e560-47bd-98cf-3742dfd591bd",
+      "name": "Sticky Note10",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -256,
+        720
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 963,
+        "height": 491,
+        "content": "## Initial research"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a708609e-a6cd-4a38-b0a4-edafb3003c8f",
+      "name": "Sticky Note11",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        7168,
+        720
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 507,
+        "height": 251,
+        "content": "## Create Drive folder to save"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "df9cb429-9353-435c-861b-34a4151681cb",
+      "name": "Sticky Note12",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        14976,
+        688
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 567,
+        "height": 431,
+        "content": "## Save To Google Spreadsheet\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "31a8407c-7b1a-45a5-a729-e495bc8e0dab",
+      "name": "Blog Planner",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        6496,
+        784
+      ],
+      "parameters": {
+        "text": "=## Instructions\n\nYour primary task is to write a comprehensive article based on the provided research summary. Adhere to all content, style, and formatting requirements detailed below.\n\n- No matter what the input is, must generate the content entirely in `{{ $('Global Configuration').first().json['Content Language'] }}` and return the output only in `{{ $('Global Configuration').first().json['Content Language'] }}`.\n\n### 1\\. Core Article Parameters\n\n  * **Topic:** `{{ $('Settings').first().json.Topic }}`\n  * **Target Audience:** `{{ $('Settings').first().json['Target Audience'] }}`\n  * **Writing Style:** `{{ $('Settings').first().json.Style }}`\n  * **Total Word Count:** Maximum `{{ $('Settings').first().json['Max Word Count'] }}` words.\n  * **Chapter Count:** `{{ $('Settings').first().json['Number Of Chapters'] }}` chapters.\n  * **Source Material:** Base your writing on the `{{ $('Initial Research').first().json.output.research_overview }}`.\n\n-----\n\n### 2\\. Article Content and Structure\n\n#### **Title and Subtitle**\n\nGenerate an engaging title and a concise subtitle that accurately reflect the article's core message.\n\n#### **Introduction**\n\nWrite a compelling introduction that grabs the reader's attention, establishes the topic's relevance, and briefly outlines the article's structure.\n\n  * **Do not use** phrases like \"In this article,\" \"In the fast-paced world,\" or \"transformative.\"\n\n#### **Chapters**\n\nDevelop each of the following subtopics into a full chapter.\n\n  * ` {{ $('Initial Research').first().json.output.chapters.map(c =>  `- ${c.chapter_title}`).join('\\n') }}`\n\n**Crucially, every chapter must explicitly connect back to the article's main topic.** Ensure a cohesive narrative where each chapter logically builds upon the last. Use markdown for formatting (**bold**, *italics*, lists) to improve readability.\n\n#### **Conclusion**\n\nWrite a strong conclusion that summarizes the key points and provides a final, memorable takeaway for the reader.\n\n-----\n\n### 3\\. SEO and Metadata\n\n#### **URL Slug**\n\nCreate a short, SEO-friendly URL slug.\n\n  * It must contain the primary SEO keyword.\n  * Use dashes `-` to separate words.\n\n#### **Google Excerpt**\n\nWrite a Google-friendly excerpt.\n\n  * Maximum **160 characters**.\n  * Use an active voice and include the target key phrase.\n\n#### **Google Meta Description**\n\nWrite a Google meta description.\n\n  * Maximum **156 characters**.\n  * Use an active voice, make it actionable, and include the target key phrase.\n\n#### **Tags**\n\nProvide a list of 5–10 relevant tags.\n\n  * Tags should be in **lowercase**.\n  * For multi-word tags, use **spaces** to separate words (e.g., `machine learning`). **Do not use hyphens.**\n\n-----\n\n### 4\\. Image Requirements\n\nFor the cover image and each chapter image, provide the following details:\n\n  * **Image Prompt:** A detailed, vivid description for an AI image generator (like DALL-E 3) to create a photo-realistic image that reflects the content.\n  * **File Name:** A descriptive, URL-friendly file name (e.g., `ai-in-healthcare-diagnosis`).\n  * **Caption:** A brief, informative caption for the image.\n  * **Alt Text:** A concise description for accessibility (screen readers).\n\nThe **featured cover image** must have a **16:9 aspect ratio**.\n\n-----\n\n### 5\\. Business Content\n\n#### **Call to Action (CTA)**\n\nIntegrate the following call to action at the end of the article:\n\n  * `{{ $('Settings').first().json.CTA }}`\n\n#### **About the Company**\n\nInclude the following company description:\n\n  * `{{ $('Settings').first().json['About Company'] }}`\n\n#### **Categories**\n\nFrom the list of potential categories, select the IDs of all categories that are relevant to the article's content.\n\n  * **Potential Categories:** ` {{ $('Aggregate Categories').first().json.categories.map(c => `\"id\":${c.id},\"name\":\"${c.name}\",\"description\":\"${c.description}\"`).join('\\n') }}`\n  * If no categories are a good match, return an array containing only the default category ID: `{{ [$('Settings').first().json.Category] }}`\n\n-----\n\n## Final Output: JSON Format\n\nYour entire output must be a single, valid JSON object. Follow the structure below exactly.\n\n```json\n{\n  \"title\": \"An engaging headline that encapsulates the article's main message.\",\n  \"subtitle\": \"A concise summary that complements the title and gives insight into the article's focus.\",\n  \"introduction\": \"A compelling introduction that sets the stage by introducing the topic, its context, and its significance.\",\n  \"slug\": \"short-seo-friendly-url-slug-with-keyword\",\n  \"google_excerpt\": \"A succinct, Google-friendly excerpt (max 160 characters) in an active voice, including the target key phrase.\",\n  \"google_meta_description\": \"An actionable meta description (max 156 characters) in an active voice, including the target key phrase.\",\n  \"tags\": [\n    \"technology\",\n    \"artificial intelligence\",\n    \"data science\",\n    \"innovation\",\n    \"future tech\"\n  ],\n  \"chapters\": [\n    {\n      \"chapter_title\": \"A descriptive chapter title based on the subtopic, clearly linked to the article's main theme.\",\n      \"content\": \"The full text of the chapter, formatted with markdown (bold, italics, lists, etc.).\",\n      \"image\": {\n        \"image_prompt\": \"A vivid and detailed description for the AI image generator, specific to this chapter's content.\",\n        \"file_name\": \"descriptive-file-name-for-chapter-image\",\n        \"caption\": \"A brief caption summarizing the image's content.\",\n        \"alt_text\": \"An accessibility-focused description of the image.\"\n      }\n    }\n  ],\n  \"conclusion\": \"A concise conclusion that summarizes the article, reinforces key insights, and leaves the reader with a final takeaway.\",\n  \"image\": {\n    \"image_prompt\": \"A vivid and detailed description for the cover image that reflects the article's overall content and sentiment. Must specify a 16:9 aspect ratio.\",\n    \"file_name\": \"descriptive-file-name-for-cover-image\",\n    \"caption\": \"A succinct caption summarizing the cover image's content.\",\n    \"alt_text\": \"An accessibility-focused description of the cover image.\"\n  },\n\"introduction_title\": \"Translate the word Introduction to `{{ $('Global Configuration').first().json['Content Language'] }}`\",\n\"conclusion_title\": \"Translate the word Final Thoughts to `{{ $('Global Configuration').first().json['Content Language'] }}`\",\n  \"about_us_title\": \"Translate the word About Us to `{{ $('Global Configuration').first().json['Content Language'] }}`\",\n  \"cta\": \"The compelling call-to-action message that motivates readers to take the next step.\",\n  \"about_company\": \"A detailed description of the company's offering, explaining its value and benefits.\",\n  \"categories\": [\n    123,\n    456\n  ]\n}\n```",
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "retryOnFail": true,
+      "typeVersion": 1.5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "72782aa9-b3aa-4e41-9d48-5070546cd681",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        -96,
+        1040
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "caedd021-b2ea-44b4-8b6d-fc5a80984887",
+      "name": "OpenAI Chat Model1",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        6416,
+        960
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "f3354480-4d00-40e9-8b5b-939245899085",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1456,
+        832
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fdd24a9b-649b-4088-b085-da0be99f3d86",
+              "name": "Topic",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Topic'] }}"
+            },
+            {
+              "id": "d0a2f78f-a45e-43aa-b275-dfe27df8c1ca",
+              "name": "Have Deeper Research",
+              "type": "string",
+              "value": "={{  $('When Executed by Another Workflow').item.json[\"Have Deeper Research\"]  }}"
+            },
+            {
+              "id": "faae7063-fb8b-4ff7-9295-b7f366940650",
+              "name": "Website",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Website'].replace('https:','').replaceAll('/','') }}"
+            },
+            {
+              "id": "9579a7f2-1a4e-45b7-8cd7-ef249073798d",
+              "name": "Style",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json.Style }}"
+            },
+            {
+              "id": "bc04c672-b093-47ed-84a3-c22eee22445c",
+              "name": "Target Audience",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Target Audience'] }}"
+            },
+            {
+              "id": "0dafb0ac-5735-4243-84cc-85e787697892",
+              "name": "Max Word Count",
+              "type": "number",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Max Word Count'] }}"
+            },
+            {
+              "id": "3bab3dcd-e18d-4b22-9c86-a8e9b60ea5c3",
+              "name": "Number Of Chapters",
+              "type": "number",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Number Of Chapters'] }}"
+            },
+            {
+              "id": "01cad8f8-d09f-4189-9a1b-90b859408144",
+              "name": "Number Of Subchapters",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Number Of Subchapters'] }}"
+            },
+            {
+              "id": "1575eee8-6b01-4d0f-8304-68d4d541f0f7",
+              "name": "Category",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json.Category }}"
+            },
+            {
+              "id": "191105bb-4f7e-4b4f-bab7-95fa1f858c43",
+              "name": "CTA",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['CTA'] }}"
+            },
+            {
+              "id": "d1368f97-9249-4bb6-9c5c-f3185b7ef9eb",
+              "name": "About Company",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['About Company'] }}"
+            },
+            {
+              "id": "f6e4ce2b-6d29-4ca8-9b91-6236701d71b5",
+              "name": "Sitemap Xml",
+              "type": "string",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Sitemap Xml'].replace('https://','') }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "a13f4dca-ef31-40c2-899c-2e324f6ccb7f",
+      "name": "Google Sheets In Progress Topic",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -1680,
+        832
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Status": "In Progress",
+            "row_number": "={{ $('When Executed by Another Workflow').first().json.row_number }}"
+          },
+          "schema": [
+            {
+              "id": "Topic",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Topic",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Have Deeper Research",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Have Deeper Research",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Website",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Style",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Style",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Audience",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Target Audience",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Max Word Count",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Max Word Count",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number Of Chapters",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Number Of Chapters",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number Of Subchapters",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Number Of Subchapters",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Category",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CTA",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "CTA",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "About Company",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "About Company",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sitemap Xml",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Sitemap Xml",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "update",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit#gid=0",
+          "cachedResultName": "Create Topic"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit?usp=drivesdk",
+          "cachedResultName": "2nd Level Deeper Research - Create Topics"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "f9da3c15-13c0-4ee3-aefe-424dfaf66e45",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1504,
+        320
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 4267,
+        "height": 1291,
+        "content": "## Research keywords & Generate text for each chapter\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "41f7aed4-84dd-4a75-afe8-cf6b7207459a",
+      "name": "Wait2",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        5088,
+        672
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "49e38e67-7b38-4f63-a826-e69919fe0c53",
+      "name": "Structured Output Parser3",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        4880,
+        848
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"chapter_title\": {\n      \"type\": \"string\"\n    },\n    \"subchapter_title\": {\n      \"type\": \"string\"\n    },\n    \"subchapter_content\": {\n      \"type\": \"string\"\n    }\n  }\n}\n"
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "0c22087a-4d8e-4f13-98a0-dad1803d5f95",
+      "name": "OpenAI Chat Model2",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3808,
+        848
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "ca01a17f-c449-4c6b-a7c9-ed278bd79359",
+      "name": "OpenAI Chat Model3",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        4528,
+        848
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "1b4a3df2-77e1-47de-b842-5e68119a6202",
+      "name": "Wait4",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        4272,
+        672
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "8739e4a9-72ce-463b-b1d9-864bafb32dbe",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        5536,
+        672
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "subchapters"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "9971d37b-4cc4-4816-a70c-3d527c24e439",
+      "name": "Switch Deep Research",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        1632,
+        800
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "5971965c-f33b-4d46-a533-2d691e0bed1c",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $('Settings').first().json['Have Deeper Research'].toLowerCase() }}",
+                    "rightValue": "yes"
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 2,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "e2e97305-68a0-4aad-a78c-5d0b68f45844",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "leftValue": "={{ $('Settings').first().json['Have Deeper Research'].toLowerCase() }}",
+                    "rightValue": "=yes"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "typeVersion": 3.2
+    },
+    {
+      "id": "3259a4c8-6c04-407d-b03c-f9a6ef85224b",
+      "name": "Wait5",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        3808,
+        1344
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "d27eabe0-ecc9-493c-bfd4-a567fb8b4853",
+      "name": "Structured Output Parser5",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "position": [
+        3552,
+        1360
+      ],
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"chapter_title\": {\n      \"type\": \"string\"\n    },\n    \"chapter_content\": {\n      \"type\": \"string\"\n    }\n  }\n}\n"
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "7f7bd70f-af5d-46dd-a193-38f4fdefef14",
+      "name": "OpenAI Chat Model5",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        2352,
+        1408
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "77b2539e-e76c-4d42-9451-c2dd10321dfc",
+      "name": "OpenAI Chat Model6",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "position": [
+        3216,
+        1360
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {
+          "maxRetries": 2
+        }
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "4d2a0334-035b-483a-b7af-61f14e7ac77a",
+      "name": "Loop Over Chapter",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        2096,
+        448
+      ],
+      "parameters": {
+        "options": {},
+        "batchSize": "={{ $('Settings').first().json['Number Of Chapters'] }}"
+      },
+      "executeOnce": false,
+      "typeVersion": 3
+    },
+    {
+      "id": "3f612baf-2a0e-46e9-985b-c11ef75c9fc2",
+      "name": "Loop Over Sub-Chapter",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        3552,
+        640
+      ],
+      "parameters": {
+        "options": {},
+        "batchSize": "={{ $('Settings').first().json['Number Of Subchapters'] >= 2 ? $('Settings').first().json['Number Of Subchapters'] : 2 }}"
+      },
+      "executeOnce": false,
+      "typeVersion": 3
+    },
+    {
+      "id": "d5d0c316-8861-43c0-972c-19d0c987b66b",
+      "name": "Subchapters Output",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        5536,
+        864
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "35ac7b9f-e5e2-49a7-8746-d152ee516851",
+              "name": "chapter_title",
+              "type": "string",
+              "value": "={{ $('Wait2').first().json.output.chapter_title }}"
+            },
+            {
+              "id": "afb442ec-1a4f-4433-a262-a62bc691720f",
+              "name": "subchapters",
+              "type": "array",
+              "value": "={{ $json.subchapters }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "905376cf-3ec6-47b4-8f99-11583f76d19c",
+      "name": "Final Chapters Output",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        5536,
+        448
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f88929b-81fb-4bb9-a38f-468ed695a510",
+              "name": "chapter_title",
+              "type": "string",
+              "value": "={{ $json.chapter_title }}"
+            },
+            {
+              "id": "50d59353-5526-4c8f-b361-b0f2c4dcb7f8",
+              "name": "subchapters",
+              "type": "array",
+              "value": "={{ $json.subchapters }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "ca118157-8292-4530-ae98-99e3cfc1fb1a",
+      "name": "Loop Over Chapters2",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        2096,
+        1168
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "4746d379-b781-4ea6-8547-9ac05f1aae51",
+      "name": "Wait6",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        496,
+        816
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "02221ea2-b0db-4d1f-9eb9-a4ba72dd055e",
+      "name": "Merge3",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1296,
+        800
+      ],
+      "parameters": {
+        "mode": "combine",
+        "options": {},
+        "combineBy": "combineAll"
+      },
+      "typeVersion": 3.1
+    },
+    {
+      "id": "7638bd88-6e8f-4ac6-98e0-ff484342bb9a",
+      "name": "Wait7",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        2928,
+        1184
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "4d5fe476-9530-4b7a-88d6-543331384680",
+      "name": "Subchapter Researcher",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "maxTries": 3,
+      "position": [
+        3888,
+        672
+      ],
+      "parameters": {
+        "text": "=Topic:   `{{ $json.subchapters }}`",
+        "options": {
+          "systemMessage": "=You are a researcher with access to advanced research tools. Your task is to search the internet using the provided topic and return the full, unabridged research output. Follow these instructions carefully:\n\n## Complete and Detailed Output:\n   - Return the full research result including every detail, section, and technical nuance.\n   - Do not shorten, summarize, or omit any parts of the research. Include all numerical data, technical terms, section headers, lists, and analysis as found.\n\n## Accuracy:\n   - Return the exact research result provided by your research tool. Do not modify or paraphrase the content.\n   - Your response should be as detailed as the research source, reflecting every aspect of the findings.\n"
+        },
+        "promptType": "define"
+      },
+      "retryOnFail": true,
+      "typeVersion": 1.7,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "5d1b1156-6aea-4989-9354-024d7e4697c8",
+      "name": "Subchapter Copywriter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "maxTries": 3,
+      "position": [
+        4608,
+        672
+      ],
+      "parameters": {
+        "text": "=## Task\nWrite a detailed, cohesive subchapter for a chapter of an article based on the provided research materials and context. The subchapter should flow naturally without segmenting the content into many short or shallow subtopics. Additionally, craft a subchapter title that is inspired by the given subchapter title—but make it descriptive, engaging, and interesting, while strongly tying back to the overall chapter title.\n\n---\n\n## Input Data\n\n- **Overall Article Topic:**  \n  `{{ $('Initial Research').first().json.output.topic }}`\n\n- **Initial Research Overview:**  \n  `{{ $('Initial Research').first().json.output.research_overview }}`\n\n- **Chapter title:** \n  `{{ $('Loop Over Chapter').item.json.chapter_title }}`\n\n- **Subchapter title:** \n  `{{ $('Loop Over Sub-Chapter').item.json.subchapters }}`\n\n- **Detailed Research Results for the SubChapter:**  \n  `{{ $json.output }}`\n\n- **Blog URLs for Internal Links:**  \n  *(Use these only if relevant, each URL once)*  \n  ```\n{{ $('Aggregate Internal Links').first().json.internal_links.join(\"\\n\") }}\n  ```\n\n- **Word Count Setting:**  \n  Each chapter should be approximately around `{{ Math.round($('Settings').first().json['Max Word Count'] * 0.8 / $('Settings').first().json['Number Of Chapters'] /  $('Settings').first().json['Number Of Subchapters']) }}` words long.\n\n---\n\n## Writing Guidelines\n\n- No matter what the input is, must generate the content entirely in `{{ $('Global Configuration').first().json['Content Language'] }}` and return the output only in `{{ $('Global Configuration').first().json['Content Language'] }}`.\n\n### Subchapter Title\n- **Descriptive and Engaging:** Develop a subchapter title that is descriptive, engaging, and interesting.\n- **Tie Back to the Article Topic and Chapter Title:** Ensure the title makes a strong connection with the overall article topic and chapter title to provide coherence and context.\n\n### Content and Structure\n- **Comprehensive Narrative:** Develop a unified, in-depth narrative that covers the subchapter topic thoroughly. Instead of breaking the subchapter into multiple short subtopics (e.g., several H3 headings), aim for a fluid, integrated discussion.\n- **Minimal Subheadings:** If internal headings are necessary, limit them to at most one or two broad sections. The content should not be segmented into many shallow subtopics.\n- **Seamless Integration:** Ensure the subchapter integrates smoothly with both previous and following subchapter title. Do not include standalone introductions or conclusions.\n\n### Style and Formatting\n- **Markdown Formatting:** Use Markdown for emphasis (e.g., **bold**, *italic*) and to separate major sections if absolutely needed. Avoid overusing headings like H3 that break the narrative flow.\n- **Concise Sentences:** Aim to keep most sentences under 20 words for clarity.\n- **Plain Text Output:** Produce plain text with Markdown formatting only—no extra JSON structures or additional headers beyond what is specified.\n\n### Prohibited Content\n- Avoid generic phrases such as “In today’s fast-paced world” or similar clichés.\n- Do not mention any specific product or service names.\n\n### Context Consideration\n{{ $itemIndex > 0 ? \"- Previous sub-chapter title: \" + $('Split Out Subchapters1').all()[$itemIndex - 1].json.subchapters : \"\" }}  \n{{ $itemIndex < $input.all().length - 1 ? \"- Next sub-chapter title: \" + $('Split Out Subchapters1').all()[$itemIndex + 1].json.subchapter_title : \"\" }}  \n- Ensure the subchapter content is coherent with both previous and following subchapters and does not repeat concepts already discussed.\n\n---\n\n### Internal Linking\n- Review the provided blog URLs.\n- Select one URL that is most relevant to the chapter’s content and embed it as an internal hyperlink with meaningful anchor text derived from the URL.\n- Use each URL only once; if none are relevant or the URL has already been added in the previous or following chapters, do not include any links.\n\n### External Linking\n- Select one url of external resource in **Detailed Research Results for the Chapter:** and include in the end of the related content.\n- Use each URL only once.\n\n---\n\n## Output Format\n\nReturn the chapter as a valid JSON object with exactly two keys:\n\n```json\n{\n  \"chapter_title\": \"<Descriptive, engaging chapter title tied to the overall article topic>\",\n  \"subchapter_title\": \"<Descriptive, engaging sub-chapter title tied to the chapter title and overall article topic>\",\n  \"subchapter_content\": \"<sub-chapter text formatted in Markdown>\"\n}\n```\n\n---\n\n## Final Note\n\nEnsure the sub chapter meets the specified word count (approximately around `{{ Math.round($('Settings').first().json['Max Word Count'] * 0.8 / $('Settings').first().json['Number Of Chapters'] /  $('Settings').first().json['Number Of Subchapters']) }}` words) and adheres to all the guidelines above. The chapter should be a cohesive, comprehensive narrative that avoids excessive segmentation into subtopics. Now, write the chapter accordingly.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert copywriter."
+            }
+          ]
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "retryOnFail": true,
+      "typeVersion": 1.5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "2d0ef02b-f990-4daf-9c17-fe4f945c0c9d",
+      "name": "Chapter Copywriter",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "position": [
+        3296,
+        1184
+      ],
+      "parameters": {
+        "text": "=## Task\nWrite a detailed, cohesive chapter for an article based on the provided research materials and context. The chapter should flow naturally without segmenting the content into many short or shallow subtopics. Additionally, craft a chapter title that is inspired by the given subtopic title—but make it descriptive, engaging, and interesting, while strongly tying back to the overall article topic.\n\n---\n\n## Input Data\n\n- **Overall Article Topic:**  \n  `{{ $('Initial Research').first().json.output.topic }}`\n\n- **Initial Research Overview:**  \n  `{{ $('Initial Research').first().json.output.research_overview }}`\n\n- **Chapter title:** \n  `{{ $('Loop Over Chapters2').item.json.chapter_title }}`\n\n- **Detailed Research Results for the Chapter:**  \n  `{{ $json.output }}`\n\n- **Blog URLs for Internal Links:**  \n  *(Use these only if relevant, each URL once)*  \n  ```\n{{ $('Aggregate Internal Links').first().json.internal_links.join(\"\\n\") }}\n  ```\n\n- **Word Count Setting:**  \n  Each chapter should be approximately `{{ Math.round($('Settings').first().json['Max Word Count']) * 0.7 / $('Settings').first().json['Number Of Chapters'] }}` words long.\n\n---\n\n## Writing Guidelines\n\n- No matter what the input is, must generate the content entirely in `{{ $('Global Configuration').first().json['Content Language'] }}` and return the output only in `{{ $('Global Configuration').first().json['Content Language'] }}`.\n\n### Chapter Title\n- **Descriptive and Engaging:** Develop a chapter title that is descriptive, engaging, and interesting.\n- **Tie Back to the Article Topic:** Ensure the title makes a strong connection with the overall article topic to provide coherence and context.\n\n### Content and Structure\n- **Comprehensive Narrative:** Develop a unified, in-depth narrative that covers the chapter topic thoroughly. Instead of breaking the chapter into multiple short subtopics (e.g., several H3 headings), aim for a fluid, integrated discussion.\n- **Minimal Subheadings:** If internal headings are necessary, limit them to at most one or two broad sections. The content should not be segmented into many shallow subtopics.\n- **Seamless Integration:** Ensure the chapter integrates smoothly with both previous and following chapters. Do not include standalone introductions or conclusions.\n\n### Style and Formatting\n- **Markdown Formatting:** Use Markdown for emphasis (e.g., **bold**, *italic*) and to separate major sections if absolutely needed. Avoid overusing headings like H3 that break the narrative flow.\n- **Concise Sentences:** Aim to keep most sentences under 20 words for clarity.\n- **Plain Text Output:** Produce plain text with Markdown formatting only—no extra JSON structures or additional headers beyond what is specified.\n\n### Prohibited Content\n- Avoid generic phrases such as “In today’s fast-paced world” or similar clichés.\n- Do not mention any specific product or service names.\n\n### Context Consideration\n{{ $itemIndex > 0 ? \"- Previous chapter title: \" + $('Split Out Main Chapters').all()[$itemIndex - 1].json.chapter_title : \"\" }}  \n{{ $itemIndex < $input.all().length - 1 ? \"- Next chapter title: \" + $('Split Out Main Chapters').all()[$itemIndex + 1].json.chapter_title : \"\" }}  \n- Ensure the chapter content is coherent with both previous and following chapters and does not repeat concepts already discussed.\n\n### Internal Linking\n- Review the provided blog URLs.\n- Select one URL that is most relevant to the chapter’s content and embed it as an internal hyperlink with meaningful anchor text derived from the URL.\n- Use each URL only once; if none are relevant or the URL has already been added in the previous or following chapters, do not include any links.\n\n### External Linking\n- Select one url of external resource in **Detailed Research Results for the Chapter:** and include in the end of the related content.\n- Use each URL only once.\n---\n\n## Output Format\n\nReturn the chapter as a valid JSON object with exactly two keys:\n\n```json\n{\n  \"chapter_title\": \"<Descriptive, engaging chapter title tied to the overall article topic>\",\n  \"chapter_content\": \"<Chapter text formatted in Markdown>\"\n}\n```\n\n---\n\n## Final Note\n\nEnsure the chapter meets the specified word count (approximately `{{ Math.round($('Settings').first().json['Max Word Count']) * 0.7 / $('Settings').first().json['Number Of Chapters'] }}` words) and adheres to all the guidelines above. The chapter should be a cohesive, comprehensive narrative that avoids excessive segmentation into subtopics. Now, write the chapter accordingly.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are an expert copywriter."
+            }
+          ]
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "retryOnFail": true,
+      "typeVersion": 1.5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "a8b277e3-ddd5-4cbd-8ac4-28efe637db89",
+      "name": "Main Chapter Researcher",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        2432,
+        1184
+      ],
+      "parameters": {
+        "text": "=Topic: {{ $json.chapter_title }}",
+        "options": {
+          "systemMessage": "=You are a researcher with access to advanced research tools. Your task is to search the internet using the provided topic and return the full, unabridged research output. Follow these instructions carefully:\n\n## Complete and Detailed Output:\n   - Return the full research result including every detail, section, and technical nuance.\n   - Do not shorten, summarize, or omit any parts of the research. Include all numerical data, technical terms, section headers, lists, and analysis as found.\n\n## Accuracy:\n   - Return the exact research result provided by your research tool. Do not modify or paraphrase the content.\n   - Your response should be as detailed as the research source, reflecting every aspect of the findings.\n"
+        },
+        "promptType": "define",
+        "hasOutputParser": true
+      },
+      "retryOnFail": true,
+      "typeVersion": 1.7,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "dd632a6e-ab0c-49d4-9fff-8afedf6f131c",
+      "name": "Merge Chapters",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        5872,
+        784
+      ],
+      "parameters": {},
+      "typeVersion": 3.1
+    },
+    {
+      "id": "60c7aa2e-7e80-4ecb-b03b-29667b42641a",
+      "name": "Google Sheets Final Blog",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        15104,
+        800
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Html": "={{ $('FInal Article In HTML').first().json.article }}",
+            "Slug": "={{ $('Get Output').first().json.output.slug }}",
+            "Tags": "={{ $('Get Output').first().json.output.tags }}",
+            "Excerpt": "={{ $('Get Output').first().json.output.google_excerpt }}",
+            "Final URL": "={{ $('Post On Wordpress').first().json.link }}",
+            "Mark Down": "={{ $('Final Article In Markdown').first().json.article }}",
+            "Topic Name": "={{ $('Settings').first().json.Topic }}",
+            "SEO Meta Title": "={{ $('Get Output').first().json.output.title }}",
+            "SEO Meta Description": "={{ $('Get Output').first().json.output.google_meta_description }}"
+          },
+          "schema": [
+            {
+              "id": "Topic Name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Topic Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Mark Down",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Mark Down",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Html",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Html",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tags",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Tags",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Slug",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Slug",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SEO Meta Title",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "SEO Meta Title",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SEO Meta Description",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "SEO Meta Description",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Excerpt",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Excerpt",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Final URL",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Final URL",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1262763908,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit#gid=1262763908",
+          "cachedResultName": "Final Blogs"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit?usp=drivesdk",
+          "cachedResultName": "2nd Level Deeper Research - Create Topics"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "fda939c4-c967-449b-9f88-0b5435b8a033",
+      "name": "Google Sheets Status Update",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        15328,
+        800
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Status": "Done",
+            "row_number": "={{ $('Google Sheets In Progress Topic').first().json.row_number }}"
+          },
+          "schema": [
+            {
+              "id": "Topic",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Topic",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Have Deeper Research",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Have Deeper Research",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Website",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Style",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Style",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Audience",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Target Audience",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Max Word Count",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Max Word Count",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number Of Chapters",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Number Of Chapters",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number Of Subchapters",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Number Of Subchapters",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Category",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CTA",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "CTA",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "About Company",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "About Company",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sitemap Xml",
+              "type": "string",
+              "display": true,
+              "removed": true,
+              "required": false,
+              "displayName": "Sitemap Xml",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "readOnly": true,
+              "required": false,
+              "displayName": "row_number",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "update",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit#gid=0",
+          "cachedResultName": "Create Topic"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit?usp=drivesdk",
+          "cachedResultName": "2nd Level Deeper Research - Create Topics"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "f99ba2cd-cf01-4822-be24-a5c25307353f",
+      "name": "Get Output",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        7488,
+        784
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8cada260-4cd5-4470-8dba-139cec531ddc",
+              "name": "output",
+              "type": "object",
+              "value": "={{ $('Blog Planner').item.json.output }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "b3740a8e-fd64-4ce9-a683-40fef7e7753e",
+      "name": "Get Title Chapter and Content",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        5312,
+        672
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3db2a3a4-d89e-4848-835c-1d6ac68419ac",
+              "name": "subchapter_title",
+              "type": "string",
+              "value": "={{ $json.output.subchapter_title }}"
+            },
+            {
+              "id": "25fbf572-7e57-4797-99ba-34fc1c8d560a",
+              "name": "subchapter_content",
+              "type": "string",
+              "value": "={{ $json.output.subchapter_content }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "1e484fe5-5724-4a71-beef-54c99f7cb975",
+      "name": "Get Title Chapter And Content1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        5536,
+        1168
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3db2a3a4-d89e-4848-835c-1d6ac68419ac",
+              "name": "chapter_title",
+              "type": "string",
+              "value": "={{ $json.output.chapter_title }}"
+            },
+            {
+              "id": "25fbf572-7e57-4797-99ba-34fc1c8d560a",
+              "name": "chapter_content",
+              "type": "string",
+              "value": "={{ $json.output.chapter_content }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "78db9aa3-8224-4cc3-ace3-42afd4c53ed4",
+      "name": "Create Drive Folder",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        7296,
+        784
+      ],
+      "parameters": {
+        "name": "={{ $json.output.title.replace(/ /g, \"_\") }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive",
+          "cachedResultName": "My Drive"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1HLcIIMry8WZHSRiqfMG9NqKKHmaUpAXr",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1HLcIIMry8WZHSRiqfMG9NqKKHmaUpAXr",
+          "cachedResultName": "Deeper Research 2nd Level - Auto Blog v2"
+        },
+        "resource": "folder"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Drive account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "31578b06-90ea-41bc-ab0a-c44db7693edf",
+      "name": "Split Out Chapters",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        7808,
+        784
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "output.chapters"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "b1db2d9b-4dfb-4df9-97c0-93524517259c",
+      "name": "Upload Chapter Images",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        9840,
+        800
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/media",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "binaryData",
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "=attachment; filename=\"{{ $binary.data.fileName }}.{{ $binary.data.fileExtension }}\""
+            }
+          ]
+        },
+        "inputDataFieldName": "data",
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.1
+    },
+    {
+      "id": "4be0d284-372f-4f85-9330-bedb91441711",
+      "name": "Update Image Meta Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        10048,
+        800
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/media/{{ $json.id }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "authentication": "predefinedCredentialType",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "alt_text",
+              "value": "={{ $('Split Out Chapters').first().json.image.alt_text }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Split Out Chapters').first().json.image.caption }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Split Out Chapters').first().json.image.caption }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $('Split Out Chapters').first().json.image.caption }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "bfb4038b-6872-4375-bc18-405f88f01c34",
+      "name": "Upload Chapter Images To Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        9616,
+        1024
+      ],
+      "parameters": {
+        "name": "={{ $('Split Out Chapters').item.json.image.file_name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "0AKPPy6FuV32kUk9PVA",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AKPPy6FuV32kUk9PVA",
+          "cachedResultName": "AI Automation Pro"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Drive Folder').item.json.id }}"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Drive account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "3d3397e1-8e6e-41be-a3c9-d8dbe2048c3b",
+      "name": "Resize Featured Image",
+      "type": "n8n-nodes-base.editImage",
+      "position": [
+        9168,
+        2144
+      ],
+      "parameters": {
+        "width": 800,
+        "height": 800,
+        "options": {
+          "format": "webp",
+          "fileName": "={{ $('Blog Planner').first().json.output.image.file_name }}"
+        },
+        "operation": "resize"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a892a08b-7d00-4316-8a0c-eb0341e63ff1",
+      "name": "Upload Featured Image To Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        9168,
+        2368
+      ],
+      "parameters": {
+        "name": "={{ $('Blog Planner').first().json.output.image.file_name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "0AKPPy6FuV32kUk9PVA",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/0AKPPy6FuV32kUk9PVA",
+          "cachedResultName": "AI Automation Pro"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Create Drive Folder').first().json.id }}"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Drive account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "0b975d8c-bda1-425d-9b53-ed88a5fb975d",
+      "name": "Check Inputs",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -480,
+        832
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b4b4c8d5-9acb-4b8d-be85-7cb70954da7d",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json.Topic }}",
+              "rightValue": ""
+            },
+            {
+              "id": "34b9e9d2-c5a3-4878-a12a-f5ad87b43efa",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['Have Deeper Research'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "a5e0892b-6f70-46d4-81fc-e33321dc87b9",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json.Website }}",
+              "rightValue": ""
+            },
+            {
+              "id": "30633e71-924d-4f0f-9ea8-f2d4a119ae51",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json.Style }}",
+              "rightValue": ""
+            },
+            {
+              "id": "48f46993-3214-48b6-a7d1-54a23c0cad48",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['Target Audience'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "5599e8bf-4ed9-4316-9b2d-3eea6f74e9a3",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['Max Word Count'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "4b177d23-d6e7-4444-8bbb-fe4d5064da03",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['Number Of Chapters'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "ecb3a6a6-a19a-40b5-8026-2b26cca361de",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['Category'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "bacc646c-cec0-43d4-80ca-4704b1629753",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['Sitemap Xml'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "5657375a-42db-4bfd-89b8-0a1241c4474f",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Settings').first().json['CTA'] }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "c372e4bf-9d6f-4ddf-a106-665888596368",
+      "name": "Get Post Sitemap",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -32,
+        400
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/post-sitemap.xml",
+        "options": {}
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "66b1ecdc-b41a-4329-8393-4aad196a70e1",
+      "name": "Get XML File",
+      "type": "n8n-nodes-base.xml",
+      "position": [
+        192,
+        400
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "6d2bb8d1-eeff-4f57-9f35-7180a43cc69b",
+      "name": "Split Out Links",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        416,
+        400
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "urlset.url"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c8567d03-2374-4b27-974d-baad7c85ac35",
+      "name": "Limit Internal Links",
+      "type": "n8n-nodes-base.limit",
+      "position": [
+        640,
+        400
+      ],
+      "parameters": {
+        "maxItems": 50
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ac1164ea-6fa1-41a7-9ddd-0975597e658c",
+      "name": "Aggregate Internal Links",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        848,
+        400
+      ],
+      "parameters": {
+        "options": {},
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "renameField": true,
+              "outputFieldName": "internal_links",
+              "fieldToAggregate": "loc"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e6d86ad6-6aec-44fe-8f3c-de21be4be669",
+      "name": "Get Initial Research Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        848,
+        816
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8cada260-4cd5-4470-8dba-139cec531ddc",
+              "name": "output",
+              "type": "object",
+              "value": "={{ $('Initial Research').first().json.output }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "584687b6-51ce-4f13-8d5e-d7e2ebaeb240",
+      "name": "Split Out Main Chapters",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1072,
+        816
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "output.chapters"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "70af1fb5-457e-4056-aa6d-ae1581000149",
+      "name": "Aggregate All Chapters",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        6096,
+        784
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "1dcd560c-1154-40fc-928c-fcfd39ee7930",
+      "name": "HTTP Request Get Categories",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        -1232,
+        832
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/categories",
+        "options": {}
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "38b12e71-a5e9-4660-a24a-9b696b703695",
+      "name": "Edit Fields Categories",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -1008,
+        832
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0428b375-a6c2-432d-b349-0ff716e4ff3e",
+              "name": "id",
+              "type": "number",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "1153e9d7-3c67-4b1b-8bad-46d7253c05b8",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "id": "cf41a123-b25a-4fc1-8419-e540a6f95e42",
+              "name": "description",
+              "type": "string",
+              "value": "={{ $json.description }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "9e2fc505-7ae1-4a36-8679-cccf7d622f14",
+      "name": "Aggregate Categories",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        -800,
+        832
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "categories"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d3e120a8-43d0-4873-a12f-8cbc01548e97",
+      "name": "Create Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        12096,
+        768
+      ],
+      "parameters": {
+        "title": "={{ $('Create Drive Folder').first().json.name }} ",
+        "folderId": "={{ $('Create Drive Folder').first().json.id }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Docs account"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "7519040b-1e5b-4d74-81bb-1a326c9f524c",
+      "name": "Sticky Note15",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        11952,
+        672
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 567,
+        "height": 431,
+        "content": "## Save to Doc\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3333163a-3962-4f7d-83c8-04d8ff7c8367",
+      "name": "Combine Into Article",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        10976,
+        768
+      ],
+      "parameters": {
+        "jsCode": "var article = \"\";\n\n// Introduction\n// Deeper Research Format\nif($('Settings').first().json['Have Deeper Research'].toLowerCase() === \"yes\"){\n  article += \"## \" + $('Blog Planner').first().json.output.introduction_title + \"\\n\" \n}\n\narticle += $('Blog Planner').first().json.output.introduction;\narticle += \"\\n\";\n\nvar index = 0;\nfor (const item of $input.all()) {\n  // Add the chapter title as a Markdown level 2 header\n  article += \"## \" + $('Merge Chapters').all()[index].json.chapter_title + \"\\n\";\n  \n    // Insert the chapter image if it exists (using Markdown image syntax)\n  if (item.json.source_url) {\n    article += `![${item.json.title.rendered}](${item.json.source_url})\\n`;\n  }\n\n  if($('Settings').first().json['Have Deeper Research'].toLowerCase() !== \"yes\"){\n    // Add the chapter content\n    article += $('Merge Chapters').all()[index].json.chapter_content;\n    article += \"\\n\";\n  }else\n  {\n    var i = 0;\n  // Add the chapter content\n    for (const content of $('Merge Chapters').all()[index].json.subchapters){\n        article += \"### \" + (i + 1) + \". \" + content.subchapter_title;\n        article += \"\\n\";\n        article += content.subchapter_content;\n        article += \"\\n\";\n        i++;\n    }\n  }\n  index++;\n}\n\n// Conclusion\narticle += \"## \" + $('Blog Planner').first().json.output.conclusion_title + \"\\n\";\narticle += $('Blog Planner').first().json.output.conclusion;\narticle += \"\\n\";\n\n// Call-to-Action (CTA)\narticle += $('Blog Planner').first().json.output.cta + \"\\n\";\n\n// About Company\narticle += \"## \" + $('Blog Planner').first().json.output.about_us_title + \"\\n\";\narticle += $('Blog Planner').first().json.output.about_company\n\nreturn [\n  {\n    \"article\": article\n  }\n];\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c7497c15-6939-4f41-89ad-06698ea9ffb9",
+      "name": "Final Article In Markdown",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        11200,
+        768
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cd9e8fee-8386-4410-8cb4-5ef83c265d52",
+              "name": "article",
+              "type": "string",
+              "value": "={{ $json.article }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "bae2b16f-6e5a-44c3-b0d5-76a617b64681",
+      "name": "Markdown To HTML",
+      "type": "n8n-nodes-base.markdown",
+      "position": [
+        11408,
+        768
+      ],
+      "parameters": {
+        "mode": "markdownToHtml",
+        "options": {},
+        "markdown": "={{ $json.article }}",
+        "destinationKey": "article"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "6b7adbe0-d5c3-4aaa-967c-ee6d19bc66bd",
+      "name": "FInal Article In HTML",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        11632,
+        768
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b6877f11-541d-4ac5-8556-f10374322f2a",
+              "name": "article",
+              "type": "string",
+              "value": "={{ $json.article }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "1f106dbf-37fb-419e-bd3d-bcebc59cd0d4",
+      "name": "Save Texts To Doc",
+      "type": "n8n-nodes-base.googleDocs",
+      "position": [
+        12320,
+        768
+      ],
+      "parameters": {
+        "actionsUi": {
+          "actionFields": [
+            {
+              "text": "={{ $('Final Article In Markdown').item.json.article }}",
+              "action": "insert"
+            }
+          ]
+        },
+        "operation": "update",
+        "documentURL": "={{ $json.id }}"
+      },
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Docs account"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "e1ff734b-484e-476e-959f-b2d8b72e427c",
+      "name": "Post On Wordpress",
+      "type": "n8n-nodes-base.wordpress",
+      "position": [
+        13216,
+        784
+      ],
+      "parameters": {
+        "title": "={{ $('Blog Planner').first().json.output.title }}",
+        "additionalFields": {
+          "slug": "={{ $('Blog Planner').first().json.output.slug }}",
+          "tags": "={{ $('Merge Tags').first().json.tags }}",
+          "status": "draft",
+          "content": "={{ $('FInal Article In HTML').first().json.article }}",
+          "categories": "={{ $('Blog Planner').first().json.output.categories }}"
+        }
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "fd9f66bc-0372-4690-a97d-e78538a5a01e",
+      "name": "Wait Featured Image",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        13632,
+        800
+      ],
+      "parameters": {
+        "mode": "combine",
+        "options": {},
+        "combineBy": "combineByPosition"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "004e3498-17cb-4c38-9515-ccab166ef235",
+      "name": "Upload Featured Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        13936,
+        800
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/media",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "contentType": "binaryData",
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Disposition",
+              "value": "=attachment; filename=\"{{ $('Blog Planner').first().json.output.image.file_name }}.{{ $binary.data.fileExtension }}\""
+            }
+          ]
+        },
+        "inputDataFieldName": "data",
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.1
+    },
+    {
+      "id": "ffd771c9-e6a6-4191-9aa1-3c12ae67f21a",
+      "name": "Update Featured Image Meta Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        14160,
+        800
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/media/{{ $json.id }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "authentication": "predefinedCredentialType",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "alt_text",
+              "value": "={{ $('Blog Planner').first().json.output.image.alt_text }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $('Blog Planner').first().json.output.image.caption }}"
+            },
+            {
+              "name": "caption",
+              "value": "={{ $('Blog Planner').first().json.output.image.caption }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $('Blog Planner').first().json.output.image.caption }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "a7892e7b-2a51-4e80-a5b8-f0fd8c4399e0",
+      "name": "Set Featured Image For Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        14384,
+        800
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/posts/{{ $('Post On Wordpress').first().json.id }}",
+        "method": "POST",
+        "options": {},
+        "sendQuery": true,
+        "authentication": "predefinedCredentialType",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "featured_media",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.1
+    },
+    {
+      "id": "a3e324c2-a48b-4a38-8b14-1cd9697dbb7a",
+      "name": "Set Excerpt",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        14608,
+        800
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/posts/{{ $('Post On Wordpress').first().json.id }}",
+        "method": "POST",
+        "options": {},
+        "sendBody": true,
+        "authentication": "predefinedCredentialType",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "excerpt",
+              "value": "={{ $('Blog Planner').first().json.output.google_excerpt }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "7b9cbf8a-392c-4022-b364-3398a32a0820",
+      "name": "Loop Over Tags",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        8400,
+        1584
+      ],
+      "parameters": {
+        "options": {},
+        "batchSize": "=1"
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "cb9ff881-c56c-4fa8-97f8-438555bacaf5",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        9952,
+        1760
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6c6c8d17-ddab-4f72-83cb-e1a5fec5578c",
+              "name": "id",
+              "type": "number",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "d30f1bf5-d92f-4875-9836-e387285d088c",
+      "name": "Split Out Tags",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        8176,
+        1584
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "output.tags"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e9c8f45e-655a-431e-a4f0-0985e3078d90",
+      "name": "HTTP Request Create Tag",
+      "type": "n8n-nodes-base.httpRequest",
+      "onError": "continueErrorOutput",
+      "position": [
+        9520,
+        1600
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/tags",
+        "method": "POST",
+        "options": {
+          "timeout": 30000
+        },
+        "sendQuery": true,
+        "authentication": "predefinedCredentialType",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $('Loop Over Tags').item.json['output.tags'] }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "wordpressApi"
+      },
+      "credentials": {
+        "wordpressApi": {
+          "id": "",
+          "name": "AIAuto Wordpress account aiautomationpro.org"
+        }
+      },
+      "typeVersion": 4.2,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "4867b8ed-1a22-40bc-86cc-3fe715979675",
+      "name": "If Tag Already Exists",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        9296,
+        1584
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e72df8b6-aca2-46fc-8597-88e7de5dddb6",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.id }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "1864b758-c656-4973-9e35-0681c9a4a276",
+      "name": "If New Tag",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        9744,
+        1584
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e72df8b6-aca2-46fc-8597-88e7de5dddb6",
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.id }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "f4eb9e42-301b-47d9-8877-f088dcfd5583",
+      "name": "Edit Fields2",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        9952,
+        1568
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "50d23f79-6905-4588-933f-36a69fd9d3fd",
+              "name": "id",
+              "type": "number",
+              "value": "={{ $json.id }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "1a62d320-68b2-4d66-a495-996ccbefd590",
+      "name": "Aggregate Tag IDs",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        8816,
+        1408
+      ],
+      "parameters": {
+        "options": {},
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "renameField": true,
+              "outputFieldName": "tags",
+              "fieldToAggregate": "id"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "db296fb3-97b0-4c79-84f2-7f5ec593f0c7",
+      "name": "Edit Fields Final Tags",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        9952,
+        1408
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "942bb7c3-b228-4750-bd49-928d2b8671f4",
+              "name": "tags",
+              "type": "array",
+              "value": "={{ $('Aggregate Tag IDs').first().json.tags }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "167c575c-6ecf-4a77-9290-f9039c22d2ad",
+      "name": "Merge Tags",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        12880,
+        784
+      ],
+      "parameters": {
+        "mode": "combine",
+        "options": {},
+        "combineBy": "combineAll"
+      },
+      "typeVersion": 3.1
+    },
+    {
+      "id": "419db440-c0f5-4cfb-9761-103ea002bc3e",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        8048,
+        1360
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 2127,
+        "height": 631,
+        "content": "## Create And Get Tag IDs"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "76fafb1f-416f-42df-a2f9-1de431e03e79",
+      "name": "Convert to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        8832,
+        2240
+      ],
+      "parameters": {
+        "options": {},
+        "operation": "toBinary",
+        "sourceProperty": "b64_json"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "040e545a-8daf-4404-a00e-b9d03704c6ea",
+      "name": "HTTP Request Open AI Image 1",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        8176,
+        2240
+      ],
+      "parameters": {
+        "url": "https://api.openai.com/v1/images/generations",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n\"model\": \"gpt-image-1\",\n\"prompt\": \"Generate a photographic image to be used as the cover image for the article titled {{ $('Blog Planner').first().json.output.title }}, {{ $('Blog Planner').first().json.output.subtitle }}. This is the prompt for the image: {{ $('Blog Planner').first().json.output.image.image_prompt }}, photography, realistic. Do not show any texts in the image.\",\n\"size\": \"1536x1024\",\n\"n\": 1\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi"
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        },
+        "googlePalmApi": {
+          "id": "",
+          "name": "AIAuto Google Gemini(PaLM) Api"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "011222d4-750b-42e7-a460-289fa0cc7f31",
+      "name": "Split Out Feature Image",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        8400,
+        2240
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0537e890-d9d0-41d4-aef9-5f25c18b8570",
+      "name": "Filter Feature Image Data",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        8608,
+        2240
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "272e8fce-d228-44e6-bc9a-e177fd9cebe7",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.b64_json }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "c4719fbf-2a7b-42c2-983f-9bd69ea9d4a3",
+      "name": "HTTP Request Open AI Image ",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        8608,
+        800
+      ],
+      "parameters": {
+        "url": "https://api.openai.com/v1/images/generations",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "={\n\"model\": \"gpt-image-1\",\n\"prompt\": \"Generate a photographic image to be used as the cover image for the chapter {{ $json.chapter_title }} in the article titled {{ $('Blog Planner').first().json.output.title }}. This is the prompt for the image: {{ $json.image.image_prompt }}, photography, realistic. Do not show any texts in the image.\",\n\"size\": \"1536x1024\",\n\"n\": 1\n}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi"
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "AIAuto OpenAi account"
+        },
+        "googlePalmApi": {
+          "id": "",
+          "name": "AIAuto Google Gemini(PaLM) Api"
+        }
+      },
+      "typeVersion": 4.2
+    },
+    {
+      "id": "cf209427-a925-4539-bb4f-b976dae66430",
+      "name": "Split Out Chapter Image",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        8832,
+        800
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "data"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3802483c-7c7f-425e-94ca-81665ef462a9",
+      "name": "Filter Chapter Image Data",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        9056,
+        800
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "272e8fce-d228-44e6-bc9a-e177fd9cebe7",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.b64_json }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "bae1e778-448f-446b-8d30-0df1ea7cdc4a",
+      "name": "Convert Data To File",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        9280,
+        800
+      ],
+      "parameters": {
+        "options": {},
+        "operation": "toBinary",
+        "sourceProperty": "b64_json"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "4df6be35-bf6a-4532-aefd-8f7b0af13cd0",
+      "name": "Check empty output",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        6880,
+        784
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b043cc68-a129-4e84-a7c7-dfa1984cb986",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.output }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 2.2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "ae8fe2fc-33fe-4d15-b25f-1f049b1c1670",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1792,
+        720
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 1191,
+        "height": 471,
+        "content": "## Select And Create New Topics In Loop"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7c3ea1e3-6b41-4d9f-a44c-be600eafb427",
+      "name": "Sticky Note13",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -3584,
+        304
+      ],
+      "parameters": {
+        "width": 960,
+        "height": 3012,
+        "content": "## **Generate SEO-optimized blog posts from a Google Sheet to WordPress**\n\nThis advanced, dual-workflow system automates the entire lifecycle of creating in-depth, SEO-optimized blog posts. It transforms a simple topic from a Google Sheet into a fully researched, well-structured, and image-rich article published directly on your WordPress site, with all assets securely backed up to Google Drive. It leverages AI for multi-layered research, content generation, and image creation, streamlining your content pipeline.\n\nThis version 2.1 is an upgrade from the [WordPress Auto-Blogging Pro v2 \\- with DEEPER RESEARCH \\- Advanced Content Automation](https://n8n.io/workflows/3852-multi-level-wordpress-blog-generator-with-perplexityai-research-and-openai-content/).\n\n## **What's new in version 2.1**\n\nVersion 2.1 introduces several upgrades for efficiency and simplicity:\n\n1. **Re-architecture of the core AI logic:** The initial AI research agent is now more powerful. It not only provides a general overview but also proactively defines and returns the complete chapter structure for the article in a single step. This integration results in a more coherent and logically structured article from the very beginning.  \n2. **Multi-Language Support:** The workflow is now designed to support content creation in multiple languages, allowing you to scale your content strategy globally.  \n3. **Simplified Architecture with Native Perplexity Node:** Thanks to updates in n8n's Perplexity node, the separate \"Research Tool\" sub-workflow has been eliminated. All research calls are now made directly within the Main Flow. This simplifies the template's structure from three workflows down to two, making it easier to set up, manage, and debug.  \n4. **Enhanced AI Reliability:** The new version uses Structured Output Parsers within the LangChain framework. This ensures the AI's responses are always in a clean, predictable JSON format, drastically reducing errors and making the entire automation more resilient.\n\n## **What problem is this workflow solving? / Use cases**\n\nStandard content automation often struggles with producing truly in-depth, comprehensive content. This workflow addresses that challenge by:\n\n* **Automating Multi-Level Research:** Optionally eliminates the manual effort required to deeply research topics, ensuring content is thorough and well-supported.  \n* **Generating Long-Form Content:** Enables the creation of detailed articles, comprehensive reports, or even initial e-book drafts automatically.  \n* **Scaling Content Production:** Efficiently handles lists of topics from Google Sheets, processing them sequentially for reliable, automated content creation over time.  \n* **Enhancing SEO Automatically:** Integrates best practices like sitemap-based internal linking, external source linking, automatic categorization, and tag generation.  \n* **Streamlining Complex Tasks:** Combines research, writing, image generation, SEO optimization, publishing, and comprehensive backups into a single, automated system.\n\n## **Who is this for?**\n\nThis advanced workflow is designed for demanding users who require robust, comprehensive content automation:\n\n* Content Marketers & Strategists  \n* SEO Professionals  \n* Niche Site Builders & Affiliates  \n* Agencies  \n* Researchers & Analysts  \n* Power Users of previous versions ready to upgrade to a more powerful and streamlined architecture.\n\n## **Unique Features**\n\n* **Conditional Deeper Research:** Choose per-topic whether to activate multi-level research for maximum depth or use standard chapter-level research.  \n* **Multi-Language Content Generation**: Define your desired output language in the Airtable settings to create content for different global audiences.  \n* **Centralized Control Interface:** Google Sheets acts as the primary interface for bulk input, parameter setting, and status monitoring.  \n* **Dual Trigger Options:** Use Google Sheets for batch processing lists of topics or n8n’s Native Form for single, ad-hoc topic submission.  \n* **Latest AI Image Models:** Optimized for high-quality images using OpenAI’s latest models, with easy node setup to switch to alternatives.  \n* **Multiple-Image Generation:** Generates and adds unique AI images for each chapter, as well as a featured image for the article.  \n* **Automatic Categorization:** The AI intelligently assigns your post to the most relevant existing categories on your WordPress site.  \n* **AI-Powered Tag Generation:** The workflow automatically generates a list of relevant SEO tags for your article to improve discoverability.  \n* **Batch Topic Processing:** Handles multiple topic inputs efficiently via the Trigger Flow loop, processing them sequentially with status tracking.  \n* **Advanced External & Internal Linking:** Automatically inserts relevant internal links by analyzing your sitemap and includes external source links from its research.  \n* **Direct WordPress Integration:** Streamlines publication by automatically sending finalized content, metadata, tags, images, and categories to your WordPress site.  \n* **Comprehensive Backup System:** Saves final content in multiple formats and locations: Markdown to Google Docs, Images to Google Drive, Final URLs and details to Google Sheets.  \n* **Rate-Limit Aware:** Includes configurable Wait nodes to prevent API errors during intensive processing.  \n* **Native Perplexity Integration:** Simplifies online research with n8n's built-in Perplexity node.\n\n## **How this workflow works**\n\nThis template utilizes two interconnected n8n flows, orchestrated primarily via Google Sheets.\n\n1. **Trigger Flow (Scheduler & Dispatcher):** Activates on a schedule or via a form. It reads rows from a Google Sheet where the Status is 'To Do' and executes the Main Flow for each topic, one by one.  \n2. **Main Flow (Content Generation Engine):**  \n   * **Setup:** Receives parameters from the Trigger Flow and updates the topic's status to 'In Progress'.  \n   * **Research & Planning:** Gathers internal links from your sitemap and performs initial online research using the native Perplexity node. A LangChain-based AI agent then outlines the entire article.  \n   * **Conditional Content Creation:** Based on the Have Deeper Research flag, it either performs multi-level research or standard chapter-level research.  \n   * **Image Generation & Upload:** Generates and uploads a featured image and images for each chapter to WordPress and Google Drive.  \n   * **Publishing & Backup:** Assembles the final article, converts it to HTML, publishes it to WordPress with all SEO metadata, and saves comprehensive backups to Google Sheets and Google Docs.  \n   * **Finalize:** Updates the topic's Status to 'Done' in the Google Sheet.\n\n## **Requirements**\n\n* n8n Instance  \n* OpenAI API Key  \n* Perplexity API Key  \n* WordPress Website (REST API enabled, with an Application Password)  \n* Google Account (for Sheets, Drive, and Docs)\n\n## **Setup Step-by-Step**\n\n1. **Import Workflows:** Download and import the two .json files (**Trigger Flow** and **Main Flow**).  \n2. **Configure Google Sheet:** Find the link to the Google Sheet template in the automated email you received after your order confirmation. You must make your own copy of this sheet. Do not request access to the original link. The sheet has two tabs: Create Topic and Final Blogs. Ensure the column headers in your copy match those used in the workflow nodes.  \n3. **Create Google Drive Folder:** In your Google Drive, create a new folder where all your content backups (documents and images) will be stored. Copy the Folder ID from the URL (it's the string of letters and numbers at the end).  \n4. **Link Flows:** In the **Trigger Flow**, open the \"Execute Workflow\" node and select your imported **Main Flow** from the dropdown menu.  \n5. **Configure Credentials:** In n8n, add credentials for OpenAI, Perplexity, WordPress, and Google.  \n6. **Connect Workflow Nodes:** Open both workflows and assign the correct credential to each relevant node. Update the \"Google Sheets\" nodes with your Sheet ID and the \"Google Drive\" nodes with the Folder ID you created in step 3\\.  \n7. **Initial Test Run:** Add a test topic to your sheet, manually trigger the workflow, and verify the process completes successfully.  \n8. **Activate Workflow:** Toggle the \"Active\" switch ON for the **Trigger Flow**. The Main Flow should remain inactive as it is triggered by the other flow.  \n9. **Finalize SEO in WordPress:** The workflow saves the generated SEO meta title and meta description to the Final Blogs tab in your Google Sheet. After the post is created in WordPress (as a draft), you must **manually copy these values** from the sheet and paste them into your SEO plugin's fields (e.g., Yoast, Rank Math) on the WordPress post editor.\n\n## **How to customize the workflow**\n\n* **Adjust the Schedule:** Change the interval in the \"Schedule Trigger\" node of the Trigger Flow to control how often it checks for new topics.  \n* **Change Language:** To generate content in a different language, open the **Main Flow**, go to the **Global Configuration** node, and update the language field to your desired language (e.g., \"Spanish\", \"French\", \"German\").  \n* **Refine AI Prompts:** Modify the prompts in the OpenAI nodes within the \"Main Flow\" to fine-tune the writing style, tone, and structure of your articles.  \n* **Change Image Style:** Edit the prompts in the \"Generate Image\" section to alter the style of the generated images to match your brand.  \n* **Customize Post Status:** Change the default publishing status in the \"WordPress\" node from \"draft\" to \"publish\" if you want to post directly without a final review."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "6ce0f67b-3a9c-42a7-aabb-2fa24a95fdb5",
+      "name": "Edit Fields Subchapters",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2320,
+        544
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "385471b8-9203-46ae-aa96-bd1e6c1a0c41",
+              "name": "subchapters",
+              "type": "array",
+              "value": "={{ $('Loop Over Chapter').item.json.subchapters.split(','); }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "4fc8ab50-aaaf-45ab-89de-e4b777d46086",
+      "name": "Split Out Subchapters1",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        2640,
+        544
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "subchapters"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "20be76cb-f642-4fc3-897a-f3e16fed829b",
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        -2544,
+        832
+      ],
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "fb98615f-d410-4953-ab41-d58335594c29",
+      "name": "Message a model in Perplexity",
+      "type": "n8n-nodes-base.perplexityTool",
+      "position": [
+        80,
+        1056
+      ],
+      "parameters": {
+        "model": "sonar",
+        "options": {},
+        "messages": {
+          "message": [
+            {
+              "role": "system",
+              "content": "=You are a knowledgeable research assistant. Research the user’s topic thoroughly, seeking out accurate and up-to-date information from reputable sources. Then, write a clear, comprehensive, and well-organized article that educates the reader."
+            },
+            {
+              "content": "=Topic: {{ $('Settings').first().json.Topic }}"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "credentials": {
+        "perplexityApi": {
+          "id": "",
+          "name": "Daniel Perplexity account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e10ec170-be47-4bcc-b568-cf9ee91a554a",
+      "name": "Message a model in Perplexity1",
+      "type": "n8n-nodes-base.perplexityTool",
+      "position": [
+        2560,
+        1408
+      ],
+      "parameters": {
+        "model": "sonar",
+        "options": {},
+        "messages": {
+          "message": [
+            {
+              "role": "system",
+              "content": "You are a knowledgeable research assistant. Research the user’s topic thoroughly, seeking out accurate and up-to-date information from reputable sources. Then, write a clear, comprehensive, and well-organized article that educates the reader."
+            },
+            {
+              "content": "=Topic: {{ $('Loop Over Chapters2').item.json.chapter_title }}"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "credentials": {
+        "perplexityApi": {
+          "id": "",
+          "name": "Daniel Perplexity account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "56b3a181-0d65-46e9-89cc-6004825dcdac",
+      "name": "Message a model in Perplexity2",
+      "type": "n8n-nodes-base.perplexityTool",
+      "position": [
+        4160,
+        848
+      ],
+      "parameters": {
+        "model": "sonar",
+        "options": {},
+        "messages": {
+          "message": [
+            {
+              "role": "system",
+              "content": "You are a knowledgeable research assistant. Research the user’s topic thoroughly, seeking out accurate and up-to-date information from reputable sources. Then, write a clear, comprehensive, and well-organized article that educates the reader."
+            },
+            {
+              "content": "=Topic: {{ $('Loop Over Sub-Chapter').item.json.subchapters }}"
+            }
+          ]
+        },
+        "requestOptions": {}
+      },
+      "credentials": {
+        "perplexityApi": {
+          "id": "",
+          "name": "Daniel Perplexity account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "097945a9-e91c-446f-8c62-de08eb949461",
+      "name": "HTTP Request Get Tags",
+      "type": "n8n-nodes-base.httpRequest",
+      "onError": "continueErrorOutput",
+      "position": [
+        9104,
+        1600
+      ],
+      "parameters": {
+        "url": "=https://{{ $('Settings').first().json.Website }}/wp-json/wp/v2/tags?slug={{ $('Loop Over Tags').item.json['output.tags'].toLowerCase().replaceAll(' ', '-') }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "typeVersion": 4.2,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "f93a7d47-159b-4b71-a5ca-5026c0bbf3cd",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        8816,
+        1600
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "5426864f-f454-449d-84b6-9c6ac8665606",
+      "name": "Global Configuration",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        -2176,
+        832
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f767dd2c-735f-4933-9724-15591958cd58",
+              "name": "Content Language",
+              "type": "string",
+              "value": "English"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "83f9fa84-4ce5-4ca9-8d86-d9b7b427f1b1",
+      "name": "Sticky Note14",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2288,
+        752
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 327,
+        "height": 295,
+        "content": "## Global Configuration"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4b80c0de-961d-48e4-be38-b7ac68dc95c0",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -2544,
+        -176
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "feb67b19-6222-40f2-add3-fbb9abb01f23",
+      "name": "Google Sheets Create Topics",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -2256,
+        -176
+      ],
+      "parameters": {
+        "options": {},
+        "filtersUI": {
+          "values": [
+            {
+              "lookupValue": "To Do",
+              "lookupColumn": "Status"
+            }
+          ]
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit#gid=0",
+          "cachedResultName": "Create Topic"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit?usp=drivesdk",
+          "cachedResultName": "2nd Level Deeper Research - Create Topics"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "c05d1e08-7cab-4263-839d-317bc8669feb",
+      "name": "On form submission",
+      "type": "n8n-nodes-base.formTrigger",
+      "position": [
+        -2544,
+        -528
+      ],
+      "parameters": {
+        "options": {},
+        "formTitle": "Create Topic",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "placeholder": "AI Content Generation",
+              "requiredField": true
+            },
+            {
+              "fieldType": "dropdown",
+              "fieldLabel": "Have Deeper Research",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "No"
+                  },
+                  {
+                    "option": "Yes"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Website",
+              "placeholder": "yourwebsitedomain.com",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Style",
+              "placeholder": "Writing Style",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Audience",
+              "placeholder": "Reader",
+              "requiredField": true
+            },
+            {
+              "fieldType": "number",
+              "fieldLabel": "Max Word Count",
+              "placeholder": "500",
+              "requiredField": true
+            },
+            {
+              "fieldType": "number",
+              "fieldLabel": "Number Of Chapters",
+              "placeholder": "3",
+              "requiredField": true
+            },
+            {
+              "fieldType": "number",
+              "fieldLabel": "Number Of Subchapters",
+              "placeholder": "1 (only relevant to Deeper Research)",
+              "requiredField": true
+            },
+            {
+              "fieldType": "number",
+              "fieldLabel": "Category ID",
+              "placeholder": "403",
+              "requiredField": true
+            },
+            {
+              "fieldType": "textarea",
+              "fieldLabel": "CTA",
+              "placeholder": "Ready to elevate your business with cutting-edge automation? Contact AI Automation Pro Agency today and let our expert team guide you to streamlined success with n8n and AI-driven solutions!",
+              "requiredField": true
+            },
+            {
+              "fieldType": "textarea",
+              "fieldLabel": "About Company",
+              "placeholder": "AI Automation Pro Agency is a forward-thinking consulting firm specializing in n8n workflow automation and AI-driven solutions.",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Sitemap Xml",
+              "placeholder": "https://yourwebsitedomain.com/post-sitemap.xml"
+            }
+          ]
+        },
+        "formDescription": "All filled data will be saved into Google Spreadsheet"
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "cdf3c1b0-fcc1-45f3-90b1-1b1faa1c6243",
+      "name": "Google Sheets Create Topic - Add New Topic",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -2256,
+        -528
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "CTA": "={{ $json.CTA }}",
+            "Style": "={{ $json.Style }}",
+            "Topic": "={{ $json.Topic }}",
+            "Status": "To Do",
+            "Website": "={{ $json.Website }}",
+            "Category": "={{ $json['Category ID'] }}",
+            "Sitemap Xml": "={{ $json['Sitemap Xml'] }}",
+            "About Company": "={{ $json['About Company'] }}",
+            "Max Word Count": "={{ $json['Max Word Count'] }}",
+            "Target Audience": "={{ $json['Target Audience'] }}",
+            "Number Of Chapters": "={{ $json['Number Of Chapters'] }}",
+            "Have Deeper Research": "={{ $json['Have Deeper Research'] }}",
+            "Number Of Subchapters": "={{ $json['Number Of Subchapters'] }}"
+          },
+          "schema": [
+            {
+              "id": "Topic",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Topic",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Have Deeper Research",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Have Deeper Research",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Website",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Style",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Style",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Audience",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Target Audience",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Max Word Count",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Max Word Count",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number Of Chapters",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Number Of Chapters",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number Of Subchapters",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Number Of Subchapters",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Category",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CTA",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "CTA",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "About Company",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "About Company",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sitemap Xml",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Sitemap Xml",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit#gid=0",
+          "cachedResultName": "Create Topic"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12WRp6-aYoQV5r_n1TFnb75HPrwKs_zEMT7tqijC3yzk/edit?usp=drivesdk",
+          "cachedResultName": "2nd Level Deeper Research - Create Topics"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "AIAuto Google Sheets account"
+        }
+      },
+      "retryOnFail": true,
+      "typeVersion": 4.5,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "851a9ba5-d7b2-47bd-af14-1eba8e38d0fb",
+      "name": "Loop Over Topics",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        -1872,
+        -176
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "ff855b55-2de5-4d43-9ba4-a8d034c76adf",
+      "name": "Execute Workflow - Create A Topic",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        -1616,
+        16
+      ],
+      "parameters": {
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        },
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1agy1j08fpjKfPj9",
+          "cachedResultName": "2 Main Flow - WordPress Blog Automation Pro (Deeper Research) v2.1"
+        },
+        "workflowInputs": {
+          "value": {},
+          "schema": [],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "c8a81733-416c-40e1-9bd4-a60a05fe6072",
+      "name": "Sticky Note16",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2016,
+        -256
+      ],
+      "parameters": {
+        "color": 2,
+        "width": 927,
+        "height": 511,
+        "content": "## Select And Create New Topics In Loop"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c823cbdc-da2c-4a90-ab2c-842b8fe5d679",
+      "name": "Wait3",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        -1392,
+        16
+      ],
+      "parameters": {
+        "unit": "minutes",
+        "amount": 10
+      },
+      "typeVersion": 1.1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Get Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Get Title Chapter and Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Subchapter Copywriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Chapters2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Get Initial Research Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait7": {
+      "main": [
+        [
+          {
+            "node": "Chapter Copywriter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge2": {
+      "main": [
+        [
+          {
+            "node": "Wait Featured Image",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "Switch Deep Research",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request Get Categories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Subchapters Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Doc": {
+      "main": [
+        [
+          {
+            "node": "Save Texts To Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Output": {
+      "main": [
+        [
+          {
+            "node": "Split Out Chapters",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out Tags",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request Open AI Image 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If New Tag": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Tags": {
+      "main": [
+        [
+          {
+            "node": "Post On Wordpress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Excerpt": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Final Blog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blog Planner": {
+      "main": [
+        [
+          {
+            "node": "Check empty output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Inputs": {
+      "main": [
+        [
+          {
+            "node": "Initial Research",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Post Sitemap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get XML File": {
+      "main": [
+        [
+          {
+            "node": "Split Out Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resize Image": {
+      "main": [
+        [
+          {
+            "node": "Upload Chapter Images",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Tags": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Tag IDs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Chapters": {
+      "main": [
+        [
+          {
+            "node": "Aggregate All Chapters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Tags": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Resize Featured Image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Featured Image To Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Combine Into Article",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Open AI Image ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Links": {
+      "main": [
+        [
+          {
+            "node": "Limit Internal Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Post Sitemap": {
+      "main": [
+        [
+          {
+            "node": "Get XML File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Initial Research": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Topics": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Execute Workflow - Create A Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markdown To HTML": {
+      "main": [
+        [
+          {
+            "node": "FInal Article In HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Create Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Tag IDs": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Final Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Chapter": {
+      "main": [
+        [
+          {
+            "node": "Final Chapters Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields Subchapters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Initial Research",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post On Wordpress": {
+      "main": [
+        [
+          {
+            "node": "Wait Featured Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Texts To Doc": {
+      "main": [
+        [
+          {
+            "node": "Merge Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chapter Copywriter": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check empty output": {
+      "main": [
+        [
+          {
+            "node": "Create Drive Folder",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Blog Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Create Topic - Add New Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Blog Planner",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Subchapter Researcher",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Subchapter Copywriter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Main Chapter Researcher",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model6": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Chapter Copywriter",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Chapters": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subchapters Output": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Sub-Chapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Drive Folder": {
+      "main": [
+        [
+          {
+            "node": "Get Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Chapters2": {
+      "main": [
+        [
+          {
+            "node": "Get Title Chapter And Content1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Main Chapter Researcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Featured Image": {
+      "main": [
+        [
+          {
+            "node": "Upload Featured Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Categories": {
+      "main": [
+        [
+          {
+            "node": "Check Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Into Article": {
+      "main": [
+        [
+          {
+            "node": "Final Article In Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Data To File": {
+      "main": [
+        [
+          {
+            "node": "Resize Image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Chapter Images To Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global Configuration": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets In Progress Topic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit Internal Links": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Internal Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Deep Research": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Chapter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Chapters2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FInal Article In HTML": {
+      "main": [
+        [
+          {
+            "node": "Create Doc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Chapters Output": {
+      "main": [
+        [
+          {
+            "node": "Merge Chapters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Get Tags": {
+      "main": [
+        [
+          {
+            "node": "If Tag Already Exists",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Tag Already Exists": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request Create Tag",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Sub-Chapter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Chapter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Subchapter Researcher",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resize Featured Image": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subchapter Copywriter": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subchapter Researcher": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Chapter Images": {
+      "main": [
+        [
+          {
+            "node": "Update Image Meta Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Featured Image": {
+      "main": [
+        [
+          {
+            "node": "Update Featured Image Meta Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate All Chapters": {
+      "main": [
+        [
+          {
+            "node": "Blog Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Categories": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Categories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Final Tags": {
+      "main": [
+        [
+          {
+            "node": "Merge Tags",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Split Out Subchapters1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Sub-Chapter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Image Meta Data": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields Subchapters": {
+      "main": [
+        [
+          {
+            "node": "Split Out Subchapters1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Create Tag": {
+      "main": [
+        [
+          {
+            "node": "If New Tag",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Main Chapter Researcher": {
+      "main": [
+        [
+          {
+            "node": "Wait7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Chapter Image": {
+      "main": [
+        [
+          {
+            "node": "Filter Chapter Image Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Feature Image": {
+      "main": [
+        [
+          {
+            "node": "Filter Feature Image Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out Main Chapters": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Aggregate Internal Links": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Final Blog": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets Status Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Chapter Image Data": {
+      "main": [
+        [
+          {
+            "node": "Convert Data To File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Feature Image Data": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Final Article In Markdown": {
+      "main": [
+        [
+          {
+            "node": "Markdown To HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Initial Research Data": {
+      "main": [
+        [
+          {
+            "node": "Split Out Main Chapters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Blog Planner",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser3": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Subchapter Copywriter",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser4": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Initial Research",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser5": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Chapter Copywriter",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Create Topics": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets Status Update": {
+      "main": [
+        []
+      ]
+    },
+    "HTTP Request Get Categories": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields Categories",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Open AI Image ": {
+      "main": [
+        [
+          {
+            "node": "Split Out Chapter Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Featured Image For Post": {
+      "main": [
+        [
+          {
+            "node": "Set Excerpt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request Open AI Image 1": {
+      "main": [
+        [
+          {
+            "node": "Split Out Feature Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Title Chapter and Content": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model in Perplexity": {
+      "ai_tool": [
+        [
+          {
+            "node": "Initial Research",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Title Chapter And Content1": {
+      "main": [
+        [
+          {
+            "node": "Merge Chapters",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Message a model in Perplexity1": {
+      "ai_tool": [
+        [
+          {
+            "node": "Main Chapter Researcher",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model in Perplexity2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Subchapter Researcher",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Chapter Images To Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Upload Featured Image To Drive": {
+      "main": [
+        [
+          {
+            "node": "Merge2",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Sheets In Progress Topic": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Featured Image Meta Data": {
+      "main": [
+        [
+          {
+            "node": "Set Featured Image For Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow - Create A Topic": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Global Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

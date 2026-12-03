@@ -1,0 +1,585 @@
+{
+  "meta": {
+    "instanceId": "6ce26c63596f0cc4323563c529acfca0cccb0e57f6533d79a60a42c9ff862ae7"
+  },
+  "name": "Weekly Client Engagement Automation with GoHighLevel, Gmail, Slack, and Sheets1",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "84318a01-4c27-40e8-9e9e-70f5299d779c",
+      "name": "Workflow Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -2288,
+        192
+      ],
+      "parameters": {
+        "color": 4,
+        "width": 387,
+        "height": 1377,
+        "content": "## 📋 Weekly Client Engagement Pulse\n\nThis workflow automatically identifies clients who haven't been contacted in 14+ days and sends:\n- ✉️ Re-engagement email to inactive clients\n- 📊 Google Sheets log for tracking\n- 💬 Slack notification to account managers\n\n**Runs:** Every Monday at 9:00 AM\n\n**What it does:**\n1. Reads all contact rows from Google Sheets (Sheet1)\n2. Filters contacts inactive for 14+ days (by `Last Activity Date`)\n3. Sends a re-engagement email per inactive contact\n4. Appends each one to a Google Sheets log (Sheet2)\n5. Posts a Slack summary (top 10) to the team\n6. Catches errors and alerts Slack\n\n**Setup Time:** ~10 minutes\n\n---\n\n### 🎯 Use Case\nPerfect for agencies, consultants, and service businesses who need to maintain regular client touchpoints and prevent churn.\n\n### ⚠️ Known Issues in Current Setup\n- Re-engagement email \"To\" field is hardcoded, not the contact's own address\n- Email body uses `{{ $json.firstName }}`, but the real field is `First Name` — greeting always falls back to \"there\"\n- Append row step has no matching column, so reruns can create duplicate log rows\n- Slack summary lists at most 10 names even if more contacts are inactive"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "41c9a742-3648-4a63-9748-00e26721520c",
+      "name": "Note: Schedule Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1824,
+        720
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 308,
+        "height": 604,
+        "content": "## ⏰ Schedule Trigger Node\n\n**What it does:**\nAutomatically runs this workflow every Monday at 9:00 AM.\n\n**Cron Expression:** `0 9 * * 1`\n- `0` = Minute (0)\n- `9` = Hour (9 AM)\n- `*` = Any day of month\n- `*` = Any month\n- `1` = Monday (0=Sunday, 1=Monday)\n\n**Customization Examples:**\n- Daily at 9 AM: `0 9 * * *`\n- Every 4 hours: `0 */4 * * *`\n- Weekdays at 2 PM: `0 14 * * 1-5`\n\n**Testing:**\nClick \"Test workflow\" button to run manually before enabling schedule."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3dd1f684-0f7b-4b5d-94c6-afad5967ec6b",
+      "name": "Note: Google Sheets Fetch",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1472,
+        672
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 356,
+        "height": 668,
+        "content": "## 📊 Google Sheets Read Node\n\n**Node name:** Get row(s) in sheet\n\n**What it does:**\nReads ALL rows from the source Google Sheet.\n\n**Setup Steps:**4. Select spreadsheet: **Client Engagement Automation**\n5. Select sheet: **Sheet1**\n\n**Operation:** Get Row(s) — no filters\n\n**Expected Columns in Sheet1:**\n- First Name, Last Name, Email, Phone\n- Company, Last Activity Date\n\n**Output:**\nOne item per row, plus an auto-added `row_number` field.\n\n**Note:** No filtering happens here — filtering happens in the next node, based on `Last Activity Date`."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "00293cc0-2191-4839-ba59-fb0df6422279",
+      "name": "Note: Filter Logic",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1040,
+        208
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 372,
+        "height": 1084,
+        "content": "## 🔍 Filter Inactive Contacts\n\n**Node name:** Filter Inactive Contacts (14+ days)\n\n**What it does:**\nIdentifies contacts with NO activity in the last 14 days.\n\n**Logic:**\n```javascript\nconst fourteenDaysAgo = new Date();\nfourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);\n\nconst lastActivityDate = new Date(item.json[\"Last Activity Date\"]);\n\nif (lastActivityDate < fourteenDaysAgo) {\n  // push to inactiveContacts with daysSinceContact + needsAttention\n}\n```\n\n**Uses This Field:**\n- `Last Activity Date` (from the sheet, e.g. \"4/15/2026\")\n\n**Adds:**\n- `daysSinceContact` = calculated days since last activity\n- `needsAttention` = true flag\n\n**Output Shape:**\nReturns a SINGLE item: `{ json: { inactiveContacts: [...] } }` — the array is unpacked by the next node (Split Out).\n\n**Customize:** Change `14` to any number of days."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "686cb492-4091-445d-ad6a-927eefec4cca",
+      "name": "Note: Split Array",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -736,
+        1536
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 668,
+        "content": "## 📤 Split Out Node\n\n**Node name:** Split Out\n\n**What it does:**\nUnpacks the `inactiveContacts` array (from the previous Code node) into individual items, one per contact.\n\n**Why needed:**\nThe filter node returns one item holding an array. Downstream nodes (email, sheet logging) need one item per contact.\n\n**Field Split Out:** `inactiveContacts`\n\n**Fields on Each Resulting Item:**\n- row_number, First Name, Last Name\n- Email, Phone, Company\n- Last Activity Date, daysSinceContact, needsAttention\n\n**Example:**\n1 item with 23 inactive contacts → 23 separate items flowing through the workflow."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "dc48b3f5-38b3-4fc5-9305-5fd46943c5f3",
+      "name": "Note: Condition Check",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -208,
+        1536
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 732,
+        "content": "## ❓ IF Condition Node\n\n**Node name:** IF: Needs Attention\n\n**What it does:**\nDouble-checks that each contact truly needs attention before acting.\n\n**Condition:**\n```\nneedsAttention === true\n```\n\n**True Branch (only branch wired):**\nRuns two paths in parallel:\n- Send Re-engagement Email\n- Append row in sheet → Format Slack Message → Send Slack Notification\n\n**False Branch:**\nNot connected — non-matching items are simply dropped.\n\n**Best Practice:**\nAlways validate critical flags before taking action like sending emails."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "33f840da-ec21-48aa-83a3-a2ff5ced8af8",
+      "name": "Note: Email Sender",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 892,
+        "content": "## 📧 Gmail Send Email Node\n\n**Node name:** Send Re-engagement Email\n\n**What it does:**\nSends a re-engagement email for each inactive contact.\n\n**Current Setup:**\n- **To:** hardcoded to `data.saurabh099@gmail.com` ⚠️ — not the contact's own email. Replace with `={{ $json.Email }}` to send to each contact individually.\n- **Subject:** \"Just Checking In!\"\n\n**⚠️ Personalization Bug:**\nThe HTML body uses `{{ $json.firstName || 'there' }}`, but the actual field from the sheet is `First Name` (capitalized, with a space). Since `firstName` doesn't exist, every email greets the contact as \"there\". Fix by changing the expression to `{{ $json['First Name'] || 'there' }}`.\n\n**Email Template:**\nProfessional HTML with a gradient header, greeting, short copy, and a \"Get in Touch\" button linking to `mailto:support@yourcompany.com`.\n\n**Customize:**\n- Fix the `To` field and `firstName` reference above\n- Update colors, branding, copy, and support email"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4e89a1ef-4dac-4e42-a1c5-dd4100e07907",
+      "name": "Note: Google Sheets Logger",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        704,
+        640
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 804,
+        "content": "## 📊 Google Sheets Log Node\n\n**Node name:** Append row in sheet\n\n**What it does:**\nAppends each inactive contact to a log sheet in the same spreadsheet used for the source data.\n\n**Current Setup:**\n- **Spreadsheet:** Client Engagement Automation\n- **Sheet:** Sheet2 (separate tab from the Sheet1 source data)\n- **Operation:** Append\n\n**Columns Mapped:**\n- First Name, Last Name, Email\n- Phone, Company, Last Activity Date\n\n**⚠️ No Matching Column Set:**\n`matchingColumns` is empty, so nothing prevents duplicate rows — re-running the workflow on the same inactive contact will append it again. Consider setting Email (or row_number) as a matching column.\n\n**Purpose:**\n- Audit trail of all re-engagement attempts\n- Feeds directly into the Slack summary (next node)"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "93c6ff08-120d-4527-80f1-77335849b345",
+      "name": "Note: Message Formatter",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1056,
+        1696
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 1140,
+        "content": "## 🔄 Format Slack Message\n\n**Node name:** Format Slack Message\n\n**What it does:**\nAggregates inactive contacts that were just logged and builds a Slack summary.\n\n**Processing:**\n1. Maps every input item to `{ name, company, days }`\n2. Recalculates `days` from `Last Activity Date` (independent of `daysSinceContact`)\n3. Takes only the **first 10** contacts for the message body\n4. Joins them into a bulleted list\n\n**Output Format:**\n```\n🚨 Weekly Client Engagement Pulse\n\n23 clients need attention (no contact in 14+ days):\n\n• Vikas Verma | SmartBiz | 69 days since last contact\n• Sneha Yadav | DataWorks | 30 days since last contact\n...\n```\n\n**Variables Created:**\n- `count` = TOTAL number of inactive clients (not capped)\n- `clientList` = formatted bullet list, capped at 10 entries\n\n**⚠️ Note:** No `clients` array or email addresses are included in the output — only name, company, and days.\n\n**Customization:**\nEdit the JavaScript to raise/remove the 10-client cap or add fields like email."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "11dc5dee-34eb-4e0e-b41d-095d5f0fce8a",
+      "name": "Note: Slack Notifier",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1424,
+        1728
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 756,
+        "content": "## 💬 Slack Notification Node\n\n**Node name:** Send Slack Notification to Account Manager\n\n**What it does:**\nPosts the weekly summary to the team.\n\n**Current Setup:**\n- **Channel:** #all-client-automation-lab\n- **Markdown Enabled:** Yes\n\n**Message Includes:**\n- 🚨 Alert header\n- Total count of inactive clients (`{{ $json.count }}`)\n- Bulleted list (`{{ $json.clientList }}`) — name, company, and days since contact for up to 10 clients\n- Call to action to follow up\n\n**Note:** Email addresses are NOT included in this message (see Format Slack Message note).\n\n**Best Practice:**\nIf you want a dedicated channel instead of reusing #all-client-automation-lab, create one like `#client-engagement`."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "29bc8886-f3d6-4973-adbf-2bacec471445",
+      "name": "Note: Error Trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1744,
+        2128
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 900,
+        "content": "## 🚨 Error Trigger Node\n\n**What it does:**\nAutomatically catches ANY error in this workflow.\n\n**Triggers When:**\n- API connection fails\n- Authentication expires\n- Rate limits hit\n- Invalid data format\n- Network timeouts\n- Any node throws error\n\n**Captures:**\n- `node.name` = which node failed\n- `error.message` = error description\n- `timestamp` = when it happened\n- Full error stack trace\n\n**Why Critical:**\nWithout this, workflow fails silently and you don't know:\n- Emails weren't sent\n- Clients weren't tracked\n- System is broken\n\n**Best Practice:**\nALWAYS include error handling in production workflows."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "802fd467-fff6-4e13-b69a-2145cabf5abb",
+      "name": "Note: Error Alerting",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1312,
+        2000
+      ],
+      "parameters": {
+        "color": 5,
+        "width": 340,
+        "height": 1028,
+        "content": "## 📢 Error Alert to Slack\n\n**Node name:** Send Error Alert to Slack\n\n**What it does:**\nNotifies the team when any node in this workflow throws an error.\n\n**Current Setup:**\n- **Channel:** #all-client-automation-lab (same channel as the weekly summary — not a separate error channel)\n\n**Actual Message Format:**\n```\n🚨 n8n Workflow Failed\n\n📌 Workflow: {{ $json.workflow.name }}\n\n🔴 Failed Node:\n{{ $json.execution.lastNodeExecuted }}\n\n❌ Error:\n{{ $json.execution.error.message }}\n\n🔗 Execution:\n{{ $json.execution.url }}\n\n🆘 Execution ID:\n{{ $json.execution.id }}\nPlease investigate immediately.\n```\n\n**Pro Tip:**\nConsider routing this to a dedicated `#errors` or `#n8n-monitoring` channel so critical failures don't get lost in the regular weekly summary thread."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c8f2366f-c9ed-44cf-a824-ffa0d4a2bf81",
+      "name": "Trigger: Weekly Scheduler",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -1760,
+        1392
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "757267a3-5c4b-4c96-a202-abe9db6bf2a1",
+      "name": "Filter Inactive Contacts (14+ days)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        -896,
+        1392
+      ],
+      "parameters": {
+        "jsCode": "const fourteenDaysAgo = new Date();\nfourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);\n\nconst inactiveContacts = [];\n\nfor (const item of items) {\n\n  const lastActivityDate = new Date(\n    item.json[\"Last Activity Date\"]\n  );\n\n  if (lastActivityDate < fourteenDaysAgo) {\n\n    const diffDays = Math.floor(\n      (new Date() - lastActivityDate) /\n      (1000 * 60 * 60 * 24)\n    );\n\n    inactiveContacts.push({\n      ...item.json,\n      daysSinceContact: diffDays,\n      needsAttention: true\n    });\n\n  }\n}\n\n// Return ONE item containing an array\nreturn [\n  {\n    json: {\n      inactiveContacts\n    }\n  }\n];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "972a5714-fa77-4a32-8529-b81d8b667d15",
+      "name": "IF: Needs Attention",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        -112,
+        1392
+      ],
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.needsAttention }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "f1414e80-444f-4ef9-aefb-ca86909bd479",
+      "name": "Send Re-engagement Email",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        128,
+        912
+      ],
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Check-in Email</title>\n</head>\n<body style=\"margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4;\">\n    <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #f4f4f4; padding: 40px 0;\">\n        <tr>\n            <td align=\"center\">\n                <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color: #ffffff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;\">\n                    <tr>\n                        <td style=\"background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;\">\n                            <h1 style=\"margin: 0; color: #ffffff; font-size: 24px; font-weight: 600;\">We're Thinking of You! 💭</h1>\n                        </td>\n                    </tr>\n                    <tr>\n                        <td style=\"padding: 40px 30px;\">\n                            <p style=\"margin: 0 0 20px 0; font-size: 16px; color: #333333; line-height: 1.6;\">\n                                Hi <strong>{{ $json['First Name'] || 'there' }}</strong>,\n                            </p>\n                            <p style=\"margin: 0 0 20px 0; font-size: 16px; color: #555555; line-height: 1.6;\">\n                                Hope everything's going well! We noticed it's been a while since we last connected.\n                            </p>\n                            <p style=\"margin: 0 0 20px 0; font-size: 16px; color: #555555; line-height: 1.6;\">\n                                Is there anything we can help you with? We're always here to support you.\n                            </p>\n                            <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"margin: 30px 0;\">\n                                <tr>\n                                    <td align=\"center\" style=\"border-radius: 4px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\">\n                                        <a href=\"mailto:support@yourcompany.com\" style=\"display: inline-block; padding: 14px 32px; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600;\">Get in Touch</a>\n                                    </td>\n                                </tr>\n                            </table>\n                            <p style=\"margin: 0; font-size: 16px; color: #555555; line-height: 1.6;\">\n                                Looking forward to hearing from you!\n                            </p>\n                            <p style=\"margin: 20px 0 0 0; font-size: 16px; color: #555555; line-height: 1.6;\">\n                                Best regards,<br>\n                                <strong>Your Team</strong>\n                            </p>\n                        </td>\n                    </tr>\n                    <tr>\n                        <td style=\"background-color: #f8f9fa; padding: 20px 30px; text-align: center; border-top: 1px solid #e9ecef;\">\n                            <p style=\"margin: 0; font-size: 14px; color: #6c757d;\">\n                                © 2025 Your Company. All rights reserved.\n                            </p>\n                        </td>\n                    </tr>\n                </table>\n            </td>\n        </tr>\n    </table>\n</body>\n</html>",
+        "options": {},
+        "subject": "Just Checking In!"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "fece8a69-8faa-4933-960a-efc648c13c12",
+      "name": "Format Slack Message",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1200,
+        1520
+      ],
+      "parameters": {
+        "jsCode": "const clients = $input.all().map(item => {\n\n  const lastActivity = new Date(item.json[\"Last Activity Date\"]);\n\n  const days = Math.floor(\n    (new Date() - lastActivity) /\n    (1000 * 60 * 60 * 24)\n  );\n\n  return {\n    name: `${item.json[\"First Name\"] || \"\"} ${item.json[\"Last Name\"] || \"\"}`.trim(),\n    company: item.json[\"Company\"] || \"No company\",\n    days: days\n  };\n});\n\nconst top10 = clients.slice(0, 10);\n\nconst clientList = top10\n  .map(c => `• ${c.name} | ${c.company} | ${c.days} days since last contact`)\n  .join('\\n');\n\nreturn [{\n  json: {\n    count: clients.length,\n    clientList\n  }\n}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "32f1e237-8ad2-49d5-912c-3d633d85d24b",
+      "name": "Send Slack Notification to Account Manager",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1504,
+        1520
+      ],
+      "parameters": {
+        "text": "=🚨 *Weekly Client Engagement Pulse*\n\n*{{ $json.count }}* clients need attention (no contact in 14+ days):\n\n{{ $json.clientList }}\n\nPlease review and follow up accordingly.",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "C0BCKBR87A7",
+          "cachedResultName": "all-client-automation-lab"
+        },
+        "otherOptions": {
+          "mrkdwn": true
+        }
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "cf5f713c-031e-4b6d-a75c-740ffb0e29aa",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "position": [
+        -1664,
+        1840
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "06e5992b-0be7-4532-9290-a5721bf4988a",
+      "name": "Send Error Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        -1184,
+        1840
+      ],
+      "parameters": {
+        "text": "=🚨 *n8n Workflow Failed*\n\n📌 Workflow: {{ $json.workflow.name }}\n\n🔴 Failed Node:\n{{ $json.execution.lastNodeExecuted }}\n\n❌ Error:\n{{ $json.execution.error.message }}\n\n🔗 Execution:\n{{ $json.execution.url }}\n\n🆔 Execution ID:\n{{ $json.execution.id }}\nPlease investigate immediately.",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "C0BCKBR87A7",
+          "cachedResultName": "all-client-automation-lab"
+        },
+        "otherOptions": {}
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "f05fc6e0-2209-44ca-b204-c72cb6c51374",
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        -1376,
+        1392
+      ],
+      "parameters": {
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h_aaStUL8R0TzkyxjSIiJW0CoowhluSNO7ANSbhTdaw/edit#gid=0",
+          "cachedResultName": "Sheet1"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1h_aaStUL8R0TzkyxjSIiJW0CoowhluSNO7ANSbhTdaw",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h_aaStUL8R0TzkyxjSIiJW0CoowhluSNO7ANSbhTdaw/edit?usp=drivesdk",
+          "cachedResultName": "Client Engagement Automation "
+        }
+      },
+      "typeVersion": 4.7
+    },
+    {
+      "id": "b088654f-1245-4f0a-8bdc-fdc07fa2d68c",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        -640,
+        1392
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "inactiveContacts"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3a3f2afa-d596-49f7-8805-29a6c020fd49",
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        816,
+        1520
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "Email": "={{ $json.Email }}",
+            "Phone": "={{ $json.Phone }}",
+            "Company": "={{ $json.Company }}",
+            "Last Name": "={{ $json['Last Name'] }}",
+            "First Name": "={{ $json['First Name'] }}",
+            "Last Activity Date": "={{ $json['Last Activity Date'] }}"
+          },
+          "schema": [
+            {
+              "id": "First Name",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "First Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Name",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Last Name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Email",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Phone",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Company",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last Activity Date",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Last Activity Date",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 1297919144,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h_aaStUL8R0TzkyxjSIiJW0CoowhluSNO7ANSbhTdaw/edit#gid=1297919144",
+          "cachedResultName": "Sheet2"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1h_aaStUL8R0TzkyxjSIiJW0CoowhluSNO7ANSbhTdaw",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1h_aaStUL8R0TzkyxjSIiJW0CoowhluSNO7ANSbhTdaw/edit?usp=drivesdk",
+          "cachedResultName": "Client Engagement Automation "
+        }
+      },
+      "typeVersion": 4.7
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "IF: Needs Attention",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Format Slack Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter Inactive Contacts (14+ days)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: Needs Attention": {
+      "main": [
+        [
+          {
+            "node": "Send Re-engagement Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Slack Message": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Notification to Account Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Trigger: Weekly Scheduler": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Inactive Contacts (14+ days)": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

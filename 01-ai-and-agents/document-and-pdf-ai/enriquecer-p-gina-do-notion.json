@@ -1,0 +1,1302 @@
+{
+  "meta": {
+    "instanceId": "ee36698cb8dc467692b62a39485eae423049e39741fb9b3cb39c2d8b71dbcb83"
+  },
+  "name": "Enriquecer Página do Notion",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "name": "Receber Página e Configuração",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "notes": "Ponto de entrada do workflow. Recebe a página original do Notion, a configuração das propriedades que devem ser enriquecidas e a opção de buscar o conteúdo da página.\n\nEntradas:\n• Page: página original retornada pelo Notion.\n• Properties: lista das propriedades que devem ser enriquecidas, incluindo configurações de propriedades aninhadas e recursão.\n• getContent: define se o conteúdo da página também deve ser buscado.\n\nA página deve manter a estrutura original retornada pela API do Notion.",
+      "position": [
+        -80,
+        432
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Page",
+              "type": "object"
+            },
+            {
+              "name": "Properties",
+              "type": "array"
+            },
+            {
+              "name": "getContent",
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 1.1
+    },
+    {
+      "id": "5b8a8608-8c10-422c-8674-fdf402404611",
+      "name": "Há Propriedades para Enriquecer?",
+      "type": "n8n-nodes-base.if",
+      "notes": "Verifica se foi fornecida uma lista de propriedades para enriquecimento.\n\nQuando existem propriedades, inicia o processamento de cada uma delas. Quando não existem, ignora essa etapa e segue para a montagem do resultado.",
+      "position": [
+        160,
+        432
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4e897958-558e-4261-8a90-9fbd3c5dc3f5",
+              "operator": {
+                "type": "array",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.Properties }}",
+              "rightValue": ""
+            },
+            {
+              "id": "a04c67ae-1433-4131-8b13-d1a8e0d6ee45",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.Properties }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 2.3
+    },
+    {
+      "id": "74432f61-4905-4087-99fd-9cd1ef197e95",
+      "name": "Separar Propriedades",
+      "type": "n8n-nodes-base.splitOut",
+      "notes": "Divide a configuração de propriedades recebida em itens individuais para que cada propriedade seja processada separadamente.",
+      "position": [
+        384,
+        512
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "Properties"
+      },
+      "notesInFlow": true,
+      "typeVersion": 1
+    },
+    {
+      "id": "54f1d3b1-024a-44cc-a077-6ad012fac1b6",
+      "name": "Reunir Propriedades Enriquecidas",
+      "type": "n8n-nodes-base.aggregate",
+      "notes": "Executa após o término do processamento das propriedades e reúne todos os resultados em uma única lista.\n\nEssa lista será posteriormente combinada com a página original.",
+      "position": [
+        832,
+        240
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "notesInFlow": true,
+      "typeVersion": 1
+    },
+    {
+      "id": "007c0209-46ab-4bf3-89bd-682ffab7327b",
+      "name": "Preparar Propriedades Enriquecidas",
+      "type": "n8n-nodes-base.set",
+      "notes": "Normaliza o resultado do processamento das propriedades no campo resolvedProperties.\n\nEsse campo preserva todas as propriedades enriquecidas para que possam ser recuperadas posteriormente, mesmo quando o fluxo também busca o conteúdo da página.",
+      "position": [
+        1040,
+        16
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "92aeb373-f4ad-424f-abfb-3ea04baf7d03",
+              "name": "=resolvedProperties",
+              "type": "array",
+              "value": "={{ $json.data ?? [] }}"
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "3318357c-1e32-425c-a34c-80cdd1576843",
+      "name": "Deve Buscar Conteúdo da Página?",
+      "type": "n8n-nodes-base.if",
+      "notes": "Verifica a opção getContent recebida pelo workflow.\n\nQuando verdadeira, busca os blocos de conteúdo da página no Notion. Quando falsa, segue sem realizar essa consulta.",
+      "position": [
+        1296,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0ccee3cf-2480-4924-8ab0-d20b0a6b5b91",
+              "operator": {
+                "type": "boolean",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Receber Página e Configuração').item.json.getContent }}",
+              "rightValue": ""
+            },
+            {
+              "id": "417d769b-fcb2-43e9-a6eb-606536f62952",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ $('Receber Página e Configuração').item.json.getContent }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 2.3
+    },
+    {
+      "id": "443f8863-3653-42b3-a5f7-95e40307467c",
+      "name": "Preparar Conteúdo da Página",
+      "type": "n8n-nodes-base.set",
+      "notes": "Extrai os blocos retornados pela API do Notion e os armazena no campo content.\n\nQuando nenhum conteúdo é buscado ou encontrado, mantém content como um array vazio.",
+      "position": [
+        2400,
+        16
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f5f18e8b-5ef5-42c8-88f8-c1a726488c5f",
+              "name": "content",
+              "type": "array",
+              "value": "={{ $json.results ?? [] }}"
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "1ccd0c0a-1fe8-48a6-9700-a16475ec2e9f",
+      "name": "Montar Página Enriquecida",
+      "type": "n8n-nodes-base.code",
+      "notes": "Etapa final do workflow.\n\nCombina três fontes de informação em um único objeto:\n• a página original recebida pelo workflow;\n• as propriedades enriquecidas preparadas anteriormente;\n• o conteúdo da página, quando solicitado.\n\nAs propriedades enriquecidas e o conteúdo são recuperados de suas respectivas etapas para evitar perda de dados quando a busca do conteúdo substitui o JSON corrente.\n\nO resultado é uma única página enriquecida, mantendo a estrutura original do Notion e adicionando os dados solicitados.",
+      "position": [
+        2624,
+        16
+      ],
+      "parameters": {
+        "jsCode": "// Página original recebida pelo workflow\nconst page = $('Receber Página e Configuração').first().json.Page;\n\n// Propriedades enriquecidas\nconst resolvedProperties =\n  $('Preparar Propriedades Enriquecidas').first().json.resolvedProperties ?? [];\n\nconst resolved = {};\n\nfor (const property of resolvedProperties) {\n  Object.assign(resolved, property);\n}\n\n// Conteúdo da página\nconst content =\n  $('Preparar Conteúdo da Página').first().json.content ?? [];\n\n// Retorna a página original + propriedades enriquecidas + conteúdo\nreturn [\n  {\n    json: {\n      ...page,\n      ...resolved,\n      content,\n    },\n  },\n];"
+      },
+      "notesInFlow": true,
+      "typeVersion": 2
+    },
+    {
+      "id": "fc2a844a-8309-4979-9b7a-e60770a55a26",
+      "name": "Mapear Propriedade Enriquecida",
+      "type": "n8n-nodes-base.set",
+      "notes": "Associa o resultado do enriquecimento ao nome original da propriedade que está sendo processada.\n\nIsso permite preservar o nome da propriedade no objeto final da página.",
+      "position": [
+        2176,
+        416
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "54b188fc-619e-418f-84b7-a87fd3090ae6",
+              "name": "={{ $('Percorrer Propriedades').item.json.nome }}",
+              "type": "array",
+              "value": "={{ $json.data }}"
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "14a6cfcb-5f89-4c6a-a922-94dc0ea0f4e5",
+      "name": "Precisa Enriquecer Níveis Aninhados?",
+      "type": "n8n-nodes-base.if",
+      "notes": "Verifica se os resultados da propriedade atual também precisam ser enriquecidos.\n\nA recursão acontece quando existem páginas relacionadas e a configuração possui propriedades aninhadas ou está marcada como recursiva.\n\nQuando não há resultados ou não há necessidade de aprofundamento, o valor atual é utilizado diretamente.",
+      "position": [
+        2400,
+        416
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c58e22de-3f18-4b08-9594-89a8cbbfed45",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "leftValue": "={{ (Array.isArray($json[$('Percorrer Propriedades').item.json.nome]) && $json[$('Percorrer Propriedades').item.json.nome].length > 0) && ($('Percorrer Propriedades').item.json.recursivo === true || (Array.isArray($('Percorrer Propriedades').item.json.propriedades) && $('Percorrer Propriedades').item.json.propriedades.length > 0)) }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 2.3
+    },
+    {
+      "id": "2ec9ec87-4849-4f7b-a994-d4dd35df6c5c",
+      "name": "Separar Páginas Aninhadas",
+      "type": "n8n-nodes-base.splitOut",
+      "notes": "Divide as páginas relacionadas em itens individuais para que cada página possa ser enriquecida separadamente nos níveis seguintes.",
+      "position": [
+        2624,
+        400
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "={{ $('Percorrer Propriedades').item.json.nome }}"
+      },
+      "notesInFlow": true,
+      "typeVersion": 1
+    },
+    {
+      "id": "bc35caad-1a0e-4c7e-9cd4-17771b941cab",
+      "name": "Reunir Páginas Enriquecidas",
+      "type": "n8n-nodes-base.aggregate",
+      "notes": "Reúne novamente todas as páginas que foram processadas individualmente pelo loop, formando o array completo de resultados enriquecidos da propriedade atual.",
+      "position": [
+        3040,
+        224
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "notesInFlow": true,
+      "typeVersion": 1
+    },
+    {
+      "id": "f378e5ae-bf57-4a3a-8386-e570c67c4712",
+      "name": "Mapear Resultado Aninhado",
+      "type": "n8n-nodes-base.set",
+      "notes": "Associa o conjunto de páginas enriquecidas ao nome da propriedade que está sendo processada, preparando o resultado para retornar ao loop principal de propriedades.",
+      "position": [
+        3248,
+        224
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3139532f-415e-423c-9566-05b378711c2f",
+              "name": "={{ $('Percorrer Propriedades').first().json.nome }}",
+              "type": "array",
+              "value": "={{ $json.data }}"
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "13ac6e73-3120-4f66-a6a6-5265c6902f58",
+      "name": "Registrar Propriedade Enriquecida",
+      "type": "n8n-nodes-base.set",
+      "notes": "Registra o resultado final da propriedade atual e o devolve ao loop principal.\n\nApós esta etapa, o workflow continua para a próxima propriedade configurada.",
+      "position": [
+        3520,
+        576
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5f1cb3bc-6c5a-454d-92a4-6c209264c517",
+              "name": "={{ $('Percorrer Propriedades').first().json.nome }}",
+              "type": "array",
+              "value": "={{ $json[$('Percorrer Propriedades').first().json.nome] }}"
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 3.5
+    },
+    {
+      "id": "e2fe77b2-62de-4e10-8700-ef0104cdf516",
+      "name": "Percorrer Propriedades",
+      "type": "n8n-nodes-base.splitInBatches",
+      "notes": "Percorre as propriedades configuradas uma por vez.\n\nCada iteração busca e enriquece uma propriedade da página. Após o processamento, o resultado retorna ao loop para que a próxima propriedade seja processada.",
+      "position": [
+        608,
+        512
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "notesInFlow": true,
+      "typeVersion": 3
+    },
+    {
+      "id": "8add823c-24b8-4481-a816-531fc9802bec",
+      "name": "Enriquecer Página Recursivamente",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "notes": "Executa este mesmo workflow para enriquecer uma página relacionada.\n\nQuando a propriedade atual está configurada como recursiva, a própria configuração é propagada para os próximos níveis. Isso permite percorrer relações hierárquicas até que não existam mais páginas relacionadas.",
+      "position": [
+        3040,
+        416
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $json }}",
+            "Properties": "={{ $('Percorrer Propriedades').item.json.recursivo === true ? [$('Percorrer Propriedades').item.json, ...($('Percorrer Propriedades').item.json.propriedades || [])] : ($('Percorrer Propriedades').item.json.propriedades || []) }}",
+            "getContent": "={{$('Percorrer Propriedades').item.json?.getContent ?? false}}"
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 1.3
+    },
+    {
+      "id": "495aeee8-8470-4a8c-98cb-3e22933cf864",
+      "name": "Percorrer Páginas Aninhadas",
+      "type": "n8n-nodes-base.splitInBatches",
+      "notes": "Percorre individualmente as páginas relacionadas encontradas na propriedade atual.\n\nCada página é enviada novamente ao workflow de enriquecimento antes de o loop avançar para a próxima.",
+      "position": [
+        2832,
+        352
+      ],
+      "parameters": {
+        "options": {
+          "reset": "={{ $prevNode.name === 'Separar Páginas Aninhadas' }}"
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 3
+    },
+    {
+      "id": "c0ae837c-b5aa-4367-a7ea-d9d0b6df75b2",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1072,
+        -192
+      ],
+      "parameters": {
+        "width": 640,
+        "height": 992,
+        "content": "# Enriquecer uma página do Notion\n\nEnriqueça as propriedades de uma página do Notion, incluindo propriedades de páginas relacionadas em níveis aninhados. Opcionalmente, busque também o conteúdo da página e seus blocos filhos.\n\n## Como funciona\n1. Recebe a página e a configuração das propriedades que devem ser enriquecidas.\n2. Percorre as propriedades solicitadas e executa o enriquecimento, recorrendo aos próximos níveis quando configurados.\n3. Busca o conteúdo da página se `getContent` estiver habilitado.\n4. Organiza os resultados e retorna o JSON da página enriquecida.\n\n## Configuração\n- [ ] Configure as credenciais do Notion nos subworkflows que fazem as consultas.\n- [ ] Vincule os nós de execução aos subworkflows correspondentes, incluindo a chamada recursiva.\n- [ ] Passe `Page` com o objeto retornado pelo endpoint **Get a page** do Notion.\n- [ ] Passe `Properties` com o JSON de configuração das propriedades a enriquecer.\n- [ ] Confirme que as propriedades indicadas em `Properties` estão presentes em `Page.properties`.\n\n## Limitação atual\nEste workflow parte das propriedades já presentes em `Page.properties`: ele não recupera propriedades ausentes nem completa valores paginados ou truncados, como aqueles sinalizados por `has_more`. Para um enriquecimento completo, forneça previamente os dados completos das propriedades utilizadas.\n\n## Personalização\nAjuste `Properties` para escolher as propriedades e os níveis de enriquecimento. Use `getContent` para controlar a busca do conteúdo da página. Ao alterar a recursividade, preserve a condição de parada e a configuração passada ao próximo nível."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ec7f4fc2-4d95-468f-a83e-c6e7c5d6c74f",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1216,
+        -192
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1336,
+        "height": 384,
+        "content": "Buscar conteúdo da página, se solicitado\n\nQuando a opção getContent está habilitada, chama o subworkflow que busca o conteúdo da página, incluindo seus blocos aninhados. Caso contrário, segue para a montagem do resultado final."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "5fe4c1b3-dfac-41ce-b26a-0c92c0efed19",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2560,
+        208
+      ],
+      "parameters": {
+        "color": 3,
+        "width": 832,
+        "height": 592,
+        "content": "Recursividade — atenção ao customizar\n\nEnriquece as páginas relacionadas conforme a \nconfiguração dos níveis aninhados. Ao customizar\nesta seção, preserve a condição de parada e a \npassagem da configuração do próximo nível para \nevitar chamadas recursivas indevidas."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e0bf889d-70a2-4e6a-84e6-1015ea2d8e45",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3408,
+        208
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 320,
+        "height": 592,
+        "content": "Normalizar o resultado da propriedade\n\nPadroniza o resultado da propriedade após o processamento, com ou sem enriquecimento de níveis aninhados, para continuar a iteração."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "49ffacdc-0933-4f8d-89ea-6e3660da7e2c",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        208
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1912,
+        "height": 592,
+        "content": "Enriquecer propriedades\n\nSepara as propriedades configuradas e percorre cada uma \npara buscar seus valores. O resultado de cada propriedade \né preparado para a verificação de níveis aninhados."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e736d40d-0e03-4d08-a7a6-99a234fa8ea8",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        368,
+        -192
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 832,
+        "height": 384,
+        "content": "Consolidar propriedades enriquecidas\n\nReúne os resultados ao término do processamento das propriedades. A preparação seguinte padroniza a saída tanto da rota com enriquecimento quanto da rota que pulou essa etapa."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "27dae23d-b2bf-4eb2-9a3b-eb26a2e51105",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2560,
+        -192
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 416,
+        "height": 384,
+        "content": "Montar a página enriquecida\n\nOrganiza os resultados das etapas anteriores e monta o JSON final da página, considerando as opções de enriquecimento solicitadas."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c926e786-997c-4765-8e59-c61e3cc6ad33",
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2288,
+        208
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 256,
+        "height": 592,
+        "content": "Verificar níveis aninhados\n\nVerifica se é necessário enriquecer propriedades de páginas relacionadas em um próximo nível. Quando não é necessário, segue diretamente para a normalização do resultado da propriedade."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "efe36921-bd2d-4834-9fd1-92af16e0cea6",
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        208
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 256,
+        "height": 592,
+        "content": "Verificar propriedades solicitadas\n\nVerifica se foram informadas propriedades para enriquecer. Quando não há propriedades, o fluxo segue diretamente para a preparação do resultado; as duas rotas se encontram nessa etapa."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7c051636-0e46-40a9-9532-154e6f6d5286",
+      "name": "Sticky Note9",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -416,
+        -192
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 496,
+        "height": 992,
+        "content": "## Entrada: página e configuração\n\nPasse `Page` com o objeto retornado por **Get a page** e `Properties` com a lista de propriedades que deseja enriquecer.\n\nEm `Properties`, cada item aceita:\n- `nome`: nome exato da propriedade no Notion, incluindo emojis.\n- `getContent`: use `true` para buscar também o conteúdo das páginas relacionadas por essa propriedade.\n- `propriedades`: lista das propriedades a enriquecer nas páginas relacionadas. Repita essa estrutura para configurar outros níveis.\n\n**Exemplo de `Properties`:**\n```json\n[\n  {\n    \"nome\": \"Projetos\",\n    \"getContent\": true,\n    \"propriedades\": [\n      {\n        \"nome\": \"Tarefas\"\n      }\n    ]\n  }\n]\n```\n\nNeste exemplo, o workflow enriquece `Projetos`, busca o conteúdo das páginas relacionadas e, dentro delas, enriquece `Tarefas`.\n\n**Pré-requisito:** as propriedades solicitadas devem estar presentes em `Page.properties`. O workflow não recupera propriedades ausentes nem completa valores parciais sinalizados por `has_more`."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7823d018-17a1-4b1d-8247-bc8bdb8499cd",
+      "name": "Buscar Conteúdo da Página",
+      "type": "n8n-nodes-base.httpRequest",
+      "notes": "Busca os blocos filhos da página diretamente pela API do Notion.\n\nA requisição retorna até 100 blocos por chamada e utiliza o cursor recebido para continuar a paginação quando necessário.",
+      "position": [
+        1728,
+        -112
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/blocks/{{ $('Receber Página e Configuração').item.json.Page.id }}/children",
+        "options": {},
+        "jsonQuery": "={{\n  JSON.stringify({\n    page_size: 100,\n    ...($json.start_cursor\n      ? { start_cursor: $json.start_cursor }\n      : {})\n  })\n}}",
+        "sendQuery": true,
+        "sendHeaders": true,
+        "specifyQuery": "json",
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "={{ $vars.Notion_Version }}"
+            }
+          ]
+        },
+        "nodeCredentialType": "notionApi"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "",
+          "name": "Notion account"
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 4.4
+    },
+    {
+      "id": "1c9c02a5-1b99-4b03-8ac0-2d59a0d23479",
+      "name": "Existem Mais Blocos?",
+      "type": "n8n-nodes-base.if",
+      "notes": "Verifica se a API do Notion possui mais blocos para retornar.\n\nSe houver mais resultados, continua a busca utilizando o próximo cursor. Caso contrário, finaliza a paginação.",
+      "position": [
+        2160,
+        -112
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "9ac58934-6e22-4cf6-a940-6148fc44f39b",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.start_cursor }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "f990e4b7-7f90-4678-960a-1c7a3394f154",
+      "name": "Consolidar Conteúdo",
+      "type": "n8n-nodes-base.set",
+      "notes": "Combina os blocos recuperados nesta execução com os resultados acumulados durante a paginação.\n\nO resultado final contém todos os blocos encontrados na página.",
+      "position": [
+        1952,
+        -112
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9988bc98-3548-4d47-a032-469da59287be",
+              "name": "results",
+              "type": "array",
+              "value": "={{ ($('Edit Fields').item.json.results ?? []).concat(($('Buscar Conteúdo da Página').item.json?.results ?? [])) }}"
+            },
+            {
+              "id": "9461615b-625b-4204-a6d7-f510ac39599e",
+              "name": "start_cursor",
+              "type": "string",
+              "value": "={{ $('Buscar Conteúdo da Página').item.json.next_cursor }}"
+            },
+            {
+              "id": "59289d46-d951-4679-bc3c-fe0319f341d4",
+              "name": "has_more",
+              "type": "boolean",
+              "value": "={{ $json.has_more }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "dd054c5e-1fcb-4a43-9f3e-2e387bdffac0",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1504,
+        -112
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ad70f310-caf7-4dff-8ec5-36a6b41d0e1e",
+              "name": "start_cursor",
+              "type": "string",
+              "value": "={{ $json.start_cursor }}"
+            },
+            {
+              "id": "e006c8fe-b331-4d40-9dfe-fec5e04dcad9",
+              "name": "results",
+              "type": "array",
+              "value": "={{ $json?.results ?? [] }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "f2bc5623-65b2-4739-9946-2990d9b524d1",
+      "name": "Possui Relações?",
+      "type": "n8n-nodes-base.if",
+      "notes": "Verifica se a propriedade contém relações. Verdadeiro: enriquece buscando as páginas relacionadas. Falso: apenas repassa os dados originais.",
+      "position": [
+        1280,
+        512
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8af5c5b4-fa3b-4fdf-ae95-77b16ba9f52e",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.Propriedade?.relation ?? [] }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "21fae9d4-889e-494b-a4de-ab620df0ef47",
+      "name": "Separar Relações",
+      "type": "n8n-nodes-base.splitOut",
+      "notes": "Divide o array \"Propriedade.relation\" em um item por relação, para que cada página relacionada seja buscada individualmente.",
+      "position": [
+        1504,
+        416
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "Propriedade.relation"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4a1fa129-0e0d-4ddd-b8e1-066bd0c54245",
+      "name": "Notion - Obter Página",
+      "type": "n8n-nodes-base.httpRequest",
+      "notes": "Busca cada página relacionada na API do Notion pelo ID. Requer a credencial do Notion.",
+      "position": [
+        1728,
+        416
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "options": {},
+        "sendHeaders": true,
+        "authentication": "predefinedCredentialType",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        },
+        "nodeCredentialType": "notionApi"
+      },
+      "credentials": {
+        "notionApi": {
+          "id": "",
+          "name": "Notion account"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "cba68b3b-a789-4ab0-9d28-7182ff049be5",
+      "name": "Agregar Resultados",
+      "type": "n8n-nodes-base.aggregate",
+      "notes": "Reúne todas as páginas relacionadas obtidas em um único item de saída.",
+      "position": [
+        1952,
+        416
+      ],
+      "parameters": {
+        "options": {},
+        "aggregate": "aggregateAllItemData"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4a6a247b-7968-4f85-a87e-403b3a498c3f",
+      "name": "Definir Dados da Relação",
+      "type": "n8n-nodes-base.set",
+      "notes": "Caminho sem enriquecimento: repassa o array de relações original quando a propriedade não possui relações a buscar.",
+      "position": [
+        1504,
+        608
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c9da6d2e-16b4-4391-95a0-86c830fb34c9",
+              "name": "data",
+              "type": "array",
+              "value": "={{ $json.Propriedade?.relation ?? [] }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "2730236d-40c2-484b-ad7d-4721836ef0fe",
+      "name": "Edit Fields1",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        832,
+        512
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "47261f42-d583-4e1b-ad8e-1c83e68dd8be",
+              "name": "=Page",
+              "type": "object",
+              "value": "={{ $('Receber Página e Configuração').first().json.Page }}"
+            },
+            {
+              "id": "d749ac2a-6cb2-44b5-825d-e1f1da779c13",
+              "name": "Propriedade",
+              "type": "object",
+              "value": "={{ $('Receber Página e Configuração').first().json.Page.properties[$json.nome]}}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "8bb02837-e522-4044-8ab2-46681b61266e",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        1056,
+        512
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "cbb47ba1-17cb-4220-bfd7-9565767f2526",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.Page }}",
+              "rightValue": ""
+            },
+            {
+              "id": "3cb7f912-8e18-4084-b9f7-48bf0388cc00",
+              "operator": {
+                "type": "object",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.Propriedade }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "availableInMCP": true,
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Possui Relações?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Buscar Conteúdo da Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agregar Resultados": {
+      "main": [
+        [
+          {
+            "node": "Mapear Propriedade Enriquecida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Possui Relações?": {
+      "main": [
+        [
+          {
+            "node": "Separar Relações",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Definir Dados da Relação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar Relações": {
+      "main": [
+        [
+          {
+            "node": "Notion - Obter Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consolidar Conteúdo": {
+      "main": [
+        [
+          {
+            "node": "Existem Mais Blocos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existem Mais Blocos?": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Conteúdo da Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar Propriedades": {
+      "main": [
+        [
+          {
+            "node": "Percorrer Propriedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notion - Obter Página": {
+      "main": [
+        [
+          {
+            "node": "Agregar Resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Percorrer Propriedades": {
+      "main": [
+        [
+          {
+            "node": "Reunir Propriedades Enriquecidas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapear Resultado Aninhado": {
+      "main": [
+        [
+          {
+            "node": "Registrar Propriedade Enriquecida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar Páginas Aninhadas": {
+      "main": [
+        [
+          {
+            "node": "Percorrer Páginas Aninhadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Conteúdo da Página": {
+      "main": [
+        [
+          {
+            "node": "Consolidar Conteúdo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Percorrer Páginas Aninhadas": {
+      "main": [
+        [
+          {
+            "node": "Reunir Páginas Enriquecidas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enriquecer Página Recursivamente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reunir Páginas Enriquecidas": {
+      "main": [
+        [
+          {
+            "node": "Mapear Resultado Aninhado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Conteúdo da Página": {
+      "main": [
+        [
+          {
+            "node": "Montar Página Enriquecida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mapear Propriedade Enriquecida": {
+      "main": [
+        [
+          {
+            "node": "Precisa Enriquecer Níveis Aninhados?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber Página e Configuração": {
+      "main": [
+        [
+          {
+            "node": "Há Propriedades para Enriquecer?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reunir Propriedades Enriquecidas": {
+      "main": [
+        [
+          {
+            "node": "Preparar Propriedades Enriquecidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deve Buscar Conteúdo da Página?": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Conteúdo da Página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enriquecer Página Recursivamente": {
+      "main": [
+        [
+          {
+            "node": "Percorrer Páginas Aninhadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Há Propriedades para Enriquecer?": {
+      "main": [
+        [
+          {
+            "node": "Separar Propriedades",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Preparar Propriedades Enriquecidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Propriedade Enriquecida": {
+      "main": [
+        [
+          {
+            "node": "Percorrer Propriedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Propriedades Enriquecidas": {
+      "main": [
+        [
+          {
+            "node": "Deve Buscar Conteúdo da Página?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Precisa Enriquecer Níveis Aninhados?": {
+      "main": [
+        [
+          {
+            "node": "Separar Páginas Aninhadas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Registrar Propriedade Enriquecida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

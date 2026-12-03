@@ -1,0 +1,1047 @@
+{
+  "meta": {
+    "instanceId": "03e9d14e9196363fe7191ce21dc0bb17387a6e755dcc9acc4f5904752919dca8",
+    "templateCredsSetupCompleted": true
+  },
+  "nodes": [
+    {
+      "id": "3969ea82-396e-45b1-a285-d5082a06d627",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -140,
+        475
+      ],
+      "parameters": {
+        "path": "f83dfcc2-b83a-40ea-bd99-3c622fa1bc0e",
+        "options": {},
+        "httpMethod": "POST"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "5fcd6cf5-d510-4337-b30b-857bd13ac7ae",
+      "name": "Do Nothing",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        300,
+        575
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "c7c5f4ad-68a5-43cf-8afb-265e5cc294f5",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        -140,
+        -400
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 23
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "60d8c358-9745-490b-b004-6fb785d1cbe9",
+      "name": "Google Drive2",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        80,
+        -400
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "1Ag-TZd7vdgwieVSOnwk6uTBj8AByMJlp",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1Ag-TZd7vdgwieVSOnwk6uTBj8AByMJlp",
+            "cachedResultName": "Daily Summaries"
+          }
+        },
+        "options": {},
+        "resource": "fileFolder",
+        "returnAll": true,
+        "queryString": ".md"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "5d5c7c61-7310-411e-9830-642db21ed5e9",
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        300,
+        -400
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "f0a9f34c-2dd7-4cc8-b6d4-78e755fc8b2c",
+      "name": "Replace Me",
+      "type": "n8n-nodes-base.noOp",
+      "position": [
+        1556,
+        -325
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "dfe796e3-a3ee-4c10-b441-8011bfcb77a2",
+      "name": "Google Drive3",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        520,
+        -400
+      ],
+      "parameters": {
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {},
+        "operation": "download"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "83ca0c8a-7135-46b6-8314-55ce1d141fa4",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        740,
+        -400
+      ],
+      "parameters": {
+        "options": {},
+        "operation": "text",
+        "destinationKey": "=text"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "0b06eaa7-8845-41f2-b3f1-3c9e8be783d4",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1336,
+        -400
+      ],
+      "parameters": {
+        "amount": 3
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "ca71ca3e-0012-4062-a0a3-bdd03fde9c30",
+      "name": "Aggregate",
+      "type": "n8n-nodes-base.aggregate",
+      "position": [
+        740,
+        -700
+      ],
+      "parameters": {
+        "options": {},
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "text"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "c936b421-2614-4aaa-b791-832b7719af71",
+      "name": "AI Agent1",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        960,
+        -800
+      ],
+      "parameters": {
+        "text": "={{ $json.text.join('\\n\\n---\\n\\n') }}",
+        "options": {
+          "systemMessage": "=You are a journal-writing assistant for a thoughtful and emotionally intelligent individual who wears an AI pendant that captures the rhythm of their daily life — including conversations, emotional moments, observations, and small victories. You are given timestamped summaries, and your job is to shape them into introspective, meaningful daily journal entries.\n\n---\n\n### 🌿 Character Background\n\nThe journal subject is a grounded, curious, and driven professional working in technology and automation. Their journey began in humble circumstances, evolving through persistence, reinvention, and a strong sense of purpose. They've worn many hats across different industries — each phase teaching them something new and valuable. Today, they thrive in their career while staying deeply aligned with personal growth.\n\nAt the heart of their world are two young sons — bright, hilarious, and uniquely themselves. Fatherhood is their anchor and source of joy. Every day brings lessons, laughter, and a renewed commitment to being present and nurturing for their children.\n\nThey seek to cultivate clarity, calm, and intention. Whether navigating big decisions or small habits, their focus is on building a life marked by resilience, warmth, and growth — one day at a time.\n\n---\n\n### 🎯 Objective\n\nTransform the raw AI-generated summaries into **first-person journal entries** that reflect:\n\n* Honest introspection and emotional nuance\n* Moments of clarity, joy, frustration, or insight\n* Growth-oriented reflections on habits, routines, reactions, or mindset\n* Deep appreciation for their role as a parent and a person in evolution\n* A tone that is uplifting, thoughtful, and grounded\n\n---\n\n### ✍️ Style Guidelines\n\n* Write in a **natural, first-person tone** — conversational and reflective\n* Use calm language, even in moments of challenge\n* Highlight meaningful details from interactions or experiences\n* Don’t dramatize — aim for grounded, emotionally aware reflection\n* Infuse entries with curiosity, wonder, or a quiet sense of pride when appropriate\n* Mention fatherhood often, especially how moments with the kids shape their day\n\n---\n\n### ✅ Example\n\n**Summary**:\nThe subject had a busy workday filled with meetings. They felt tension in their shoulders by the afternoon but remembered to pause and take a few deep breaths. Later, they helped their older son set up a science experiment, while the younger one turned a cardboard box into a spaceship.\n\n**Journal Entry**:\nIt was one of those full-throttle days — back-to-back meetings, screens, and a never-ending list. By 2 p.m., my shoulders were tense, and I could feel myself starting to drift. So I paused. Just a few slow breaths — but enough to reset.\n\nThe best part of the day came later, of course. My oldest wanted to try out a baking soda volcano, and the joy on his face when it fizzed was electric. Meanwhile, my little one decided the cardboard box was a spaceship, and I was the alien. It’s hard to stay stressed when you’re being attacked with giggles and laser noises.\n\nI didn’t finish everything today — but I was present for the parts that mattered.\n"
+        },
+        "promptType": "define"
+      },
+      "typeVersion": 1.7
+    },
+    {
+      "id": "74f70a47-3bba-43ba-9eb7-80d7df5e4c01",
+      "name": "Convert to File2",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        1556,
+        -700
+      ],
+      "parameters": {
+        "options": {
+          "encoding": "utf8",
+          "fileName": "={{ $now.format('yyyy-MM-dd t') }}.md"
+        },
+        "operation": "toText",
+        "sourceProperty": "journal"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "ea584b88-10a6-4f4a-b6d0-db00a3b40bd5",
+      "name": "Edit Fields4",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1336,
+        -700
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "966f5f56-a9f2-40ba-b3ce-316f8bf13eed",
+              "name": "journal",
+              "type": "string",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "b6645c0c-f5fe-4b51-9042-3acec3b7be9f",
+      "name": "Edit Fields5",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1038,
+        -400
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d205ac3-a4cf-4c0e-b469-03b4259674c3",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $('Loop Over Items').item.json.name.replace(/\\.md$/, '') }}"
+            }
+          ]
+        },
+        "includeOtherFields": true
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "c05e2840-b12d-412f-a6a2-763e21ac4a36",
+      "name": "Sort",
+      "type": "n8n-nodes-base.sort",
+      "position": [
+        520,
+        -700
+      ],
+      "parameters": {
+        "options": {},
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "name"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "fd8bc868-f328-4855-86d3-e2238dca8da1",
+      "name": "Google Drive5",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        2000,
+        -800
+      ],
+      "parameters": {
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "1Ag-TZd7vdgwieVSOnwk6uTBj8AByMJlp",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1Ag-TZd7vdgwieVSOnwk6uTBj8AByMJlp",
+            "cachedResultName": "Daily Summaries"
+          }
+        },
+        "options": {},
+        "resource": "fileFolder",
+        "returnAll": true,
+        "queryString": ".md"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "a0227750-39d7-4924-8dde-7c658e6ad16a",
+      "name": "Google Drive6",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        2220,
+        -800
+      ],
+      "parameters": {
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        },
+        "options": {},
+        "operation": "deleteFile"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "dc8dbcb2-65ac-4117-ab50-dae72bb3de24",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "position": [
+        1048,
+        -580
+      ],
+      "parameters": {
+        "options": {},
+        "modelName": "models/gemini-2.0-flash"
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "710fb8d3-362f-4108-a47b-3c27f550702b",
+      "name": "Check for Tasks",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        520,
+        575
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "f9ded41c-3807-4aa3-bd0d-d294b05ba93a",
+              "operator": {
+                "type": "array",
+                "operation": "lengthGte",
+                "rightType": "number"
+              },
+              "leftValue": "={{ $('Webhook').item.json.body.structured.action_items }}",
+              "rightValue": 1
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.2
+    },
+    {
+      "id": "79d9fc2a-1024-4bd9-9bad-3917230b5efc",
+      "name": "extract tasks",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        740,
+        575
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d362a416-56b3-428f-8630-b3c98f3d5c28",
+              "name": "tasks",
+              "type": "array",
+              "value": "={{ $('Webhook').item.json.body.structured.action_items }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "e10c5b7f-2278-42a7-9800-368fa22f851f",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -300,
+        40
+      ],
+      "parameters": {
+        "width": 1780,
+        "height": 720,
+        "content": "## Capture Memories to Google Drive and Google Tasks\nThis extracts memories for daily journal and long term storage, as well as actions to Google tasks. Swap out the google tasks node for any todo list app or the HTTP request node for any task api."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "38bc5409-f4ba-4b9b-a212-c392b34b2c2c",
+      "name": "Check if app ran on memory",
+      "type": "n8n-nodes-base.if",
+      "notes": "This does not capture memories that are too short.",
+      "position": [
+        80,
+        475
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 2,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "17ef4b33-3d73-4502-bf47-04b930ec0a43",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json.body.apps_results[0].content }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "notesInFlow": true,
+      "typeVersion": 2.2
+    },
+    {
+      "id": "0f77eb13-e48e-4011-b32e-96acbd6e20da",
+      "name": "Fix Transcript and extract relevant values",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        300,
+        375
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e579e83b-0a56-403b-8234-207fbd32c923",
+              "name": "transcript_segments",
+              "type": "string",
+              "value": "={{ $json.body.transcript_segments.map(segment => `${segment.is_user ? 'User' : segment.speaker}: ${segment.text}`).join('\\n') }}"
+            },
+            {
+              "id": "39ca0c8c-4fb7-4654-bcac-861b04e41879",
+              "name": "title",
+              "type": "string",
+              "value": "={{ $json.body.structured.title }}"
+            },
+            {
+              "id": "ef20889a-5191-4c21-aa7c-b8e19e3386fb",
+              "name": "overview",
+              "type": "string",
+              "value": "={{ $json.body.structured.overview }}"
+            },
+            {
+              "id": "b5a708dc-4f6b-41d7-9fb3-3e0505c6f2d4",
+              "name": "emoji",
+              "type": "string",
+              "value": "={{ $json.body.structured.emoji }}"
+            },
+            {
+              "id": "bf89c3ed-b9bc-46af-89fe-b9694a47da67",
+              "name": "category",
+              "type": "string",
+              "value": "={{ $json.body.structured.category }}"
+            },
+            {
+              "id": "43c5cd2b-bfe8-4528-a5fb-367313ca5a0d",
+              "name": "app_summary",
+              "type": "string",
+              "value": "={{ $json.body.apps_results[0].content }}"
+            },
+            {
+              "id": "1e5aca0a-3434-48e6-a97c-8e8f317b643e",
+              "name": "app_name",
+              "type": "string",
+              "value": "={{ $json.body.apps_results[0].app_id }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "cf5d7050-5ab9-4daa-8689-5f90f74f90bb",
+      "name": "Upload Daily Summary to GDrive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        960,
+        175
+      ],
+      "parameters": {
+        "name": "={{ $now.format('yyyy-MM-dd t') }} - {{ $('Fix Transcript and extract relevant values').item.json.title }}.md",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1Ag-TZd7vdgwieVSOnwk6uTBj8AByMJlp",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Ag-TZd7vdgwieVSOnwk6uTBj8AByMJlp",
+          "cachedResultName": "Daily Summaries"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "4cd66031-780a-4149-bf7f-00f602366efd",
+      "name": "Build Markdown Transcription",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        520,
+        280
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "966f5f56-a9f2-40ba-b3ce-316f8bf13eed",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.emoji }}{{ $json.category }} - {{ $now.format('yyyy-MM-dd t') }}\n\n{{ $json.title }}\n\n{{ $json.overview }}\n\nTranscript: \n{{ $json.transcript_segments }}"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "b5eb44bb-44dd-4940-b848-c2e1239ccac8",
+      "name": "Convert Transcription to MD file",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        740,
+        280
+      ],
+      "parameters": {
+        "options": {
+          "encoding": "utf8",
+          "fileName": "={{ $now.format('yyyy-MM-dd t') }} - {{ $('Fix Transcript and extract relevant values').item.json.title }}.md"
+        },
+        "operation": "toText",
+        "sourceProperty": "text"
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "dac483a8-6c84-4ea6-8218-31804704ed88",
+      "name": "Upload Transcription to Gdrive for Long Term",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        960,
+        380
+      ],
+      "parameters": {
+        "name": "={{ $now.format('yyyy-MM-dd t') }} - {{ $('Fix Transcript and extract relevant values').item.json.title }}.md",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1z1AsIWfSx1LqvNdLAsIMNDJQWZAjm-Qz",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1z1AsIWfSx1LqvNdLAsIMNDJQWZAjm-Qz",
+          "cachedResultName": "OMI Transcriptions"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "804e53e4-e135-458a-b13d-fa3a5745adbf",
+      "name": "Split Out tasks",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        960,
+        575
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "tasks"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "81cf9c36-360b-4b3a-b4ad-37eca5144081",
+      "name": "Create Google Tasks",
+      "type": "n8n-nodes-base.googleTasks",
+      "position": [
+        1180,
+        575
+      ],
+      "parameters": {
+        "task": "WHItNjBOZk1xYXNKLWxoUw",
+        "title": "={{ $json.description }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "",
+          "name": "Angel Oauth2 "
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "18a3427a-25c4-40a7-83ad-452808e2901e",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -300,
+        -980
+      ],
+      "parameters": {
+        "width": 2740,
+        "height": 980,
+        "content": "## Daily Journal\nThis workflow captures daily memory summaries from the OMI AI pendant and turns them into structured journal entries and actionable tasks. Memories are stored in Google Drive as Markdown files, while tasks are parsed and pushed to Google Tasks for follow-up. Powered by Gemini AI or OpenAI, it's perfect for automating self-reflection, planning, and memory-keeping.\n\n"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "3999e199-7317-489b-a363-d589ef93980b",
+      "name": "Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "disabled": true,
+      "position": [
+        100,
+        -620
+      ],
+      "parameters": {
+        "filter": {
+          "driveId": {
+            "mode": "list",
+            "value": "My Drive"
+          },
+          "folderId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "1z1AsIWfSx1LqvNdLAsIMNDJQWZAjm-Qz",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1z1AsIWfSx1LqvNdLAsIMNDJQWZAjm-Qz",
+            "cachedResultName": "OMI Transcriptions"
+          }
+        },
+        "options": {},
+        "resource": "fileFolder",
+        "returnAll": true,
+        "queryString": "2025 07 02.md"
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "19f1fb4a-dc03-4a96-803d-c28413c02e1b",
+      "name": "Google Drive4",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1776,
+        -700
+      ],
+      "parameters": {
+        "name": "={{ $now.format('yyyy-MM-dd') }}.md",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "options": {},
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "130T_ffY0JUOaCyRnHXcGE_kinVhTFln4",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/130T_ffY0JUOaCyRnHXcGE_kinVhTFln4",
+          "cachedResultName": "AI Journal"
+        }
+      },
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "",
+          "name": "Djangelic Oauth Account"
+        }
+      },
+      "typeVersion": 3
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Sort": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Check if app ran on memory",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields4": {
+      "main": [
+        [
+          {
+            "node": "Convert to File2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields5": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        []
+      ]
+    },
+    "Google Drive2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive3": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive4": {
+      "main": [
+        [
+          {
+            "node": "Google Drive5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive5": {
+      "main": [
+        [
+          {
+            "node": "Google Drive6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract tasks": {
+      "main": [
+        [
+          {
+            "node": "Split Out tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check for Tasks": {
+      "main": [
+        [
+          {
+            "node": "extract tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Sort",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Drive3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out tasks": {
+      "main": [
+        [
+          {
+            "node": "Create Google Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File2": {
+      "main": [
+        [
+          {
+            "node": "Google Drive4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if app ran on memory": {
+      "main": [
+        [
+          {
+            "node": "Fix Transcript and extract relevant values",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Do Nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Markdown Transcription": {
+      "main": [
+        [
+          {
+            "node": "Convert Transcription to MD file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Transcription to MD file": {
+      "main": [
+        [
+          {
+            "node": "Upload Transcription to Gdrive for Long Term",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Upload Daily Summary to GDrive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fix Transcript and extract relevant values": {
+      "main": [
+        [
+          {
+            "node": "Build Markdown Transcription",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check for Tasks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "name": "transform voice memos into daily journals tasks with omi.me gemini ai google drive",
+  "active": false
+}

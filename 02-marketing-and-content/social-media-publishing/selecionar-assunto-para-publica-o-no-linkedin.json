@@ -1,0 +1,627 @@
+{
+  "meta": {
+    "instanceId": "ee36698cb8dc467692b62a39485eae423049e39741fb9b3cb39c2d8b71dbcb83"
+  },
+  "name": "Selecionar assunto para publicação no LinkedIn",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "ee7fa550-10fc-48d4-9244-576575e0ce0b",
+      "name": "Receber tarefa",
+      "type": "n8n-nodes-base.webhook",
+      "notes": "Ponto de entrada do fluxo. Recebe via POST o objeto body.tarefa, que representa a pagina/tarefa do Notion a ser processada. A resposta HTTP e o resultado do ultimo no (responseMode: lastNode).",
+      "position": [
+        0,
+        64
+      ],
+      "parameters": {
+        "path": "cd31a422-16cf-4f61-97ec-e47842f5504a",
+        "options": {},
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "a09a84c5-ce44-4409-b0b1-97a1c3da3b6d",
+      "name": "Carregar projetos e taxonomias da tarefa",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "notes": "Chama o subworkflow Get Page Info passando a tarefa recebida. Expande a relacao \"Projetos\" da tarefa e, dentro de cada projeto, a relacao \"Taxonomia\", para que o proximo no possa filtrar projetos do tipo Post.",
+      "position": [
+        224,
+        64
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $json.body.tarefa }}",
+            "Properties": "={{ [\n    {\n      \"nome\": \"🎯 Projetos\",\n      \"propriedades\": [\n        {\n          \"nome\": \"🏷️ Taxonomia\"\n        }\n      ]\n    }\n  ]\n}}"
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "0146480b-c6a6-43dc-a820-7f54d9e65928",
+      "name": "Filtrar projetos do tipo Post",
+      "type": "n8n-nodes-base.code",
+      "notes": "Recebe a tarefa com os projetos expandidos. Percorre cada projeto e sua lista de taxonomias e mantem apenas os projetos que possuem uma taxonomia cujo titulo seja \"Post\" (comparacao sem diferenciar maiusculas). Retorna um item por projeto aprovado; se nenhum projeto for Post, nao retorna nada e o fluxo para.",
+      "position": [
+        448,
+        64
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst resultado = [];\n\nfor (const item of items) {\n  // Projetos expandidos relacionados à tarefa\n  const projetos = item.json[\"🎯 Projetos\"] ?? [];\n\n  for (const projeto of projetos) {\n    // Taxonomias expandidas relacionadas ao projeto\n    const taxonomias = projeto[\"🏷️ Taxonomia\"] ?? [];\n\n    // Verifica se alguma taxonomia é \"Post\"\n    const temPost = taxonomias.some(taxonomia => {\n      const nome =\n        taxonomia.properties?.[\"Name\"]?.title?.[0]?.plain_text;\n\n      return nome?.toLowerCase() === \"post\";\n    });\n\n    if (temPost) {\n      resultado.push({\n        json: projeto\n      });\n    }\n  }\n}\n\nreturn resultado;"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "ecdb9810-3160-402f-83ce-6c326d36e84d",
+      "name": "Carregar conhecimentos e taxonomias dos projetos",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "notes": "Para cada projeto Post, chama o subworkflow Enriquecer Pagina do Notion expandindo a relacao \"Conhecimentos\" e, dentro de cada conhecimento, a relacao \"Taxonomias\". Prepara os dados para localizar conhecimentos do tipo Assunto.",
+      "position": [
+        672,
+        64
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $json }}",
+            "Properties": "={{ [\n    {\n      \"nome\": \"📚 Conhecimentos\",\n      \"propriedades\": [\n        {\n          \"nome\": \"🏷️ Taxonomias\"\n        }\n      ]\n    }\n  ]\n}}"
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "af073342-2584-4e30-bc3e-b5cbff688a21",
+      "name": "Filtrar conhecimentos do tipo Assunto",
+      "type": "n8n-nodes-base.code",
+      "notes": "Recebe o projeto com os conhecimentos expandidos. Percorre cada conhecimento e mantem apenas aqueles que tem uma taxonomia cujo titulo seja \"Assunto\". Retorna um item por conhecimento aprovado; se nenhum for Assunto, o fluxo para.",
+      "position": [
+        896,
+        64
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst conhecimentosFiltrados = [];\n\nfor (const item of items) {\n  // Conhecimentos expandidos relacionados ao projeto\n  const conhecimentos = item.json[\"📚 Conhecimentos\"] ?? [];\n\n  for (const conhecimento of conhecimentos) {\n    // Taxonomias expandidas relacionadas ao conhecimento\n    const taxonomias = conhecimento[\"🏷️ Taxonomias\"] ?? [];\n\n    // Verifica se possui a taxonomia \"Assunto\"\n    const temTaxonomiaAssunto = taxonomias.some(taxonomia => {\n      const nome =\n        taxonomia.properties?.[\"Name\"]?.title?.[0]?.plain_text;\n\n      return nome?.toLowerCase() === \"assunto\";\n    });\n\n    if (temTaxonomiaAssunto) {\n      conhecimentosFiltrados.push(conhecimento);\n    }\n  }\n}\n\nreturn [\n  {\n    json: {\n      conhecimentos: conhecimentosFiltrados.flat()\n    }\n  }\n];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d3d79125-9279-4de5-b8fb-a5630325b862",
+      "name": "Separar assuntos em itens",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1120,
+        64
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "conhecimentos"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "37e193ea-060c-4593-8adf-852d969f0699",
+      "name": "Percorrer assuntos candidatos",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        1344,
+        64
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "38af89bc-8dda-40c8-88f8-f6738d622121",
+      "name": "Carregar subitens e anotações do assunto",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "notes": "Expande recursivamente a hierarquia do conhecimento (\"Subitem\"), trazendo para cada nivel as \"Anotacoes\" com suas \"Taxonomias\" e \"Resultados\", alem das taxonomias do proprio conhecimento. Fornece a arvore completa que o proximo no percorre para achar a anotacao valida.",
+      "position": [
+        1568,
+        -16
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $json }}",
+            "Properties": "={{ [\n    {\n      \"nome\": \"Subitem\",\n      \"recursivo\": true,\n      \"propriedades\": [\n        {\n          \"nome\": \"📝 Anotações\",\n          \"propriedades\": [\n            {\n              \"nome\": \"🏷️ Taxonomias\"\n            },\n            {\n              \"nome\": \"📦 Resultados\"\n            }\n          ]\n        },\n        {\n          \"nome\": \"🏷️ Taxonomias\"\n        }\n      ]\n    }\n  ]\n}}"
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "7440ab20-7a9f-4b19-a53a-42c1d100f038",
+      "name": "Selecionar primeiro assunto com anotação disponível para LinkedIn",
+      "type": "n8n-nodes-base.code",
+      "notes": "Coracao da regra de selecao. Recebe a arvore de conhecimentos (com subitens, anotacoes, taxonomias e resultados) e busca, de forma recursiva, o primeiro conhecimento que seja \"Assunto\" e que contenha uma anotacao valida. Uma anotacao e valida quando: (1) possui a taxonomia \"Post\", (2) possui a taxonomia \"LinkedIn\" e (3) ainda nao tem nenhum item em \"Resultados\" (ou seja, ainda nao foi publicada). Se o conhecimento atual nao servir, desce nos subitens (\"Subitem\"). Ao encontrar o primeiro par valido, retorna um unico item com o id/nome do conhecimento e da anotacao escolhidos; se nada for encontrado, retorna vazio e o fluxo para. getTitle le o titulo aceitando as propriedades Name ou Nome.",
+      "position": [
+        1792,
+        -16
+      ],
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nfunction getTitle(page) {\n  const title =\n    page?.properties?.Name?.title ??\n    page?.properties?.Nome?.title;\n\n  if (!Array.isArray(title)) return null;\n\n  return title\n    .map(item => item?.plain_text ?? '')\n    .join('')\n    .trim();\n}\n\nfunction hasTaxonomy(page, taxonomyName) {\n  const taxonomies = page?.['🏷️ Taxonomias'];\n\n  if (!Array.isArray(taxonomies)) {\n    return false;\n  }\n\n  return taxonomies.some(taxonomy =>\n    getTitle(taxonomy)?.toLowerCase() === taxonomyName.toLowerCase()\n  );\n}\n\nfunction annotationIsValid(annotation) {\n  // A mesma anotação precisa ser Post + LinkedIn\n  if (!hasTaxonomy(annotation, 'Post')) {\n    return false;\n  }\n\n  if (!hasTaxonomy(annotation, 'LinkedIn')) {\n    return false;\n  }\n\n  // Resultados precisa estar expandido\n  const results = annotation?.['📦 Resultados'];\n\n  if (!Array.isArray(results)) {\n    return false;\n  }\n\n  // E ainda não pode possuir resultado\n  return results.length === 0;\n}\n\nfunction findValidAnnotation(knowledge) {\n  const annotations = knowledge?.['📝 Anotações'];\n\n  if (!Array.isArray(annotations)) {\n    return null;\n  }\n\n  return annotations.find(annotationIsValid) ?? null;\n}\n\nfunction findFirstValidKnowledge(knowledge) {\n  // O próprio conhecimento precisa ser um Assunto\n  if (hasTaxonomy(knowledge, 'Assunto')) {\n    const annotation = findValidAnnotation(knowledge);\n\n    if (annotation) {\n      return {\n        knowledge,\n        annotation\n      };\n    }\n  }\n\n  // Se não servir, procura nos filhos\n  const children = knowledge?.Subitem;\n\n  if (Array.isArray(children)) {\n    for (const child of children) {\n      const found = findFirstValidKnowledge(child);\n\n      if (found) {\n        return found;\n      }\n    }\n  }\n\n  return null;\n}\n\nfor (const item of items) {\n  const found = findFirstValidKnowledge(item.json);\n\n  if (found) {\n    return [\n      {\n        json: {\n          \"📚 Conhecimentos\": [\n            {\n              id: found.knowledge.id,\n              nome: getTitle(found.knowledge)\n            }\n          ],\n          \"📝 Anotação\": [\n            {\n              id: found.annotation.id,\n              nome: getTitle(found.annotation)\n            }\n          ]\n        }\n      }\n    ];\n  }\n}\n\nreturn [\n  {\n    json: {\n      \"📚 Conhecimentos\": [],\n      \"📝 Anotação\": []\n    }\n  }\n];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "bff993cd-c29e-43f0-a2d6-62840371c873",
+      "name": "Encontrou assunto e anotação?",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        2016,
+        64
+      ],
+      "parameters": {
+        "options": {},
+        "conditions": {
+          "options": {
+            "version": 3,
+            "leftValue": "",
+            "caseSensitive": true,
+            "typeValidation": "strict"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "02b79d2d-42b0-49a5-8eea-683a1a77af28",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json['📚 Conhecimentos'] }}",
+              "rightValue": ""
+            },
+            {
+              "id": "eeda046a-d55a-452b-aa9c-d943caf43476",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "leftValue": "={{ $json['📝 Anotação'] }}",
+              "rightValue": ""
+            }
+          ]
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "75110a83-25ad-46fc-ab75-a91e29bcadd7",
+      "name": "Vincular assunto e anotação à tarefa",
+      "type": "n8n-nodes-base.httpRequest",
+      "notes": "Atualiza a pagina da tarefa original (id vindo do Webhook) na API do Notion, gravando as relacoes \"Conhecimentos\" e \"Anotacao\" com os ids selecionados no no anterior. Autentica via Bearer e usa a versao da API definida em $vars.Notion_Version.",
+      "position": [
+        2240,
+        64
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $('Receber tarefa').item.json.body.tarefa.id }}",
+        "method": "PATCH",
+        "options": {},
+        "jsonBody": "={\n  \"properties\": {\n    \"📚 Conhecimentos\": {\n      \"relation\": {{ JSON.stringify($json['📚 Conhecimentos'].map(item => ({ id: item.id }))) }}\n    },\n    \"📝 Anotação\": {\n      \"relation\": {{ JSON.stringify($json['📝 Anotação'].map(item => ({ id: item.id }))) }}\n    }\n  }\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "={{ $vars.Notion_Version }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "b138acc9-9b9c-413f-8d38-61ff1bb67142",
+      "name": "Separar tarefas-pai",
+      "type": "n8n-nodes-base.splitOut",
+      "notes": "A resposta da atualizacao traz a relacao \"Item pai\". Este no desmembra essa relacao em um item por pagina-pai, para que cada tarefa-pai tambem seja atualizada em seguida.",
+      "position": [
+        2464,
+        64
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "properties['Item pai'].relation"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "583c1801-5383-46e6-bfb4-3f9464d1fed8",
+      "name": "Vincular assunto e anotação à tarefa-pai",
+      "type": "n8n-nodes-base.httpRequest",
+      "notes": "Para cada item-pai separado, replica na pagina-pai (id em $json.id) as mesmas relacoes \"Conhecimentos\" e \"Anotacao\" gravadas na tarefa, mantendo a tarefa-pai sincronizada com a selecao. Autentica via Bearer e usa $vars.Notion_Version.",
+      "position": [
+        2688,
+        64
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/{{ $json.id }}",
+        "method": "PATCH",
+        "options": {},
+        "jsonBody": "={\n  \"properties\": {\n    \"📚 Conhecimentos\": {\n      \"relation\": {{ JSON.stringify($('Selecionar primeiro assunto com anotação disponível para LinkedIn').item.json['📚 Conhecimentos'].map(item => ({ id: item.id }))) }}\n    },\n    \"📝 Anotação\": {\n      \"relation\": {{ JSON.stringify($('Selecionar primeiro assunto com anotação disponível para LinkedIn').item.json['📝 Anotação'].map(item => ({ id: item.id }))) }}\n    }\n  }\n}",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "={{ $vars.Notion_Version }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    },
+    {
+      "id": "aeb35a7b-ab48-44a3-896b-f95866c6001d",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -528
+      ],
+      "parameters": {
+        "width": 1152,
+        "height": 384,
+        "content": "### Como funciona\n\nEste workflow seleciona um assunto disponível para uma publicação no LinkedIn a partir de uma tarefa do Notion recebida por webhook.\n\nPrimeiro, carrega os projetos relacionados à tarefa, mantém aqueles classificados como Post e reúne seus conhecimentos classificados como Assunto. Depois, percorre os candidatos, carregando seus subitens e anotações.\n\nA seleção busca um conhecimento do tipo Assunto com uma anotação que tenha as taxonomias Post e LinkedIn e nenhum resultado vinculado. Ao encontrar a primeira combinação válida, o fluxo vincula o assunto e a anotação à tarefa e às suas tarefas-pai, encerrando a busca sem percorrer os candidatos restantes.\n\nSe todos os candidatos forem esgotados sem correspondência, o fluxo termina sem atualizar as tarefas.\n\n### Configuração\n\n- Configure a credencial de acesso ao Notion nos módulos de atualização e permita que a integração acesse as páginas utilizadas.\n- Disponibilize o subworkflow “Enriquecer Página do Notion” e selecione-o nos três módulos de carregamento.\n- Defina a variável `Notion_Version`, utilizada no cabeçalho das requisições ao Notion.\n- Confira os nomes das propriedades, relações e taxonomias utilizados nos filtros e atualizações, adaptando-os à sua estrutura.\n- Envie uma requisição POST ao webhook com o objeto da página da tarefa no campo `tarefa` do corpo JSON."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "d05379fa-713b-4f21-8c37-581666febbfd",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -96,
+        -128
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1152,
+        "height": 464,
+        "content": "## Preparar assuntos candidatos\n\nCarrega os projetos relacionados à tarefa recebida e suas taxonomias. Mantém os projetos do tipo Post, enriquece seus conhecimentos e reúne aqueles classificados como Assunto para a busca de uma anotação disponível."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "8ce533e8-3553-47f9-872c-2b8bdf4e67ed",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1072,
+        -128
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 880,
+        "height": 464,
+        "content": "## Buscar uma anotação disponível\n\nPercorre os assuntos candidatos individualmente e carrega seus subitens e anotações. Em cada hierarquia, busca o primeiro conhecimento do tipo Assunto com uma anotação classificada como Post e LinkedIn, sem resultados vinculados."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "ef4cee1a-ed63-4af5-ae7f-405c437df7de",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1968,
+        -128
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 944,
+        "height": 464,
+        "content": "## Vincular a primeira correspondência\n\nAo encontrar assunto e anotação válidos, segue pela saída verdadeira, vincula ambos à tarefa e às tarefas-pai e encerra a busca sem retornar ao loop. Caso contrário, a saída falsa retorna ao loop para avaliar o próximo candidato."
+      },
+      "typeVersion": 1
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Receber tarefa": {
+      "main": [
+        [
+          {
+            "node": "Carregar projetos e taxonomias da tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar tarefas-pai": {
+      "main": [
+        [
+          {
+            "node": "Vincular assunto e anotação à tarefa-pai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar assuntos em itens": {
+      "main": [
+        [
+          {
+            "node": "Percorrer assuntos candidatos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar projetos do tipo Post": {
+      "main": [
+        [
+          {
+            "node": "Carregar conhecimentos e taxonomias dos projetos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Percorrer assuntos candidatos": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Carregar subitens e anotações do assunto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Encontrou assunto e anotação?": {
+      "main": [
+        [
+          {
+            "node": "Vincular assunto e anotação à tarefa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Percorrer assuntos candidatos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar conhecimentos do tipo Assunto": {
+      "main": [
+        [
+          {
+            "node": "Separar assuntos em itens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vincular assunto e anotação à tarefa": {
+      "main": [
+        [
+          {
+            "node": "Separar tarefas-pai",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar projetos e taxonomias da tarefa": {
+      "main": [
+        [
+          {
+            "node": "Filtrar projetos do tipo Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar subitens e anotações do assunto": {
+      "main": [
+        [
+          {
+            "node": "Selecionar primeiro assunto com anotação disponível para LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Carregar conhecimentos e taxonomias dos projetos": {
+      "main": [
+        [
+          {
+            "node": "Filtrar conhecimentos do tipo Assunto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Selecionar primeiro assunto com anotação disponível para LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Encontrou assunto e anotação?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,502 @@
+{
+  "meta": {
+    "instanceId": "ee36698cb8dc467692b62a39485eae423049e39741fb9b3cb39c2d8b71dbcb83",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Criar Resultado",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "51a4dfc5-7a72-494e-9d07-594eeaa8bcc1",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -368,
+        -944
+      ],
+      "parameters": {
+        "width": 448,
+        "height": 608,
+        "content": "### Como funciona\n\nEste workflow gera resultados para uma tarefa do Notion. Pode ser chamado por outro workflow ou por uma requisição POST ao webhook, que encaminha os dados para a mesma rotina de execução.\n\nA rotina solicita o enriquecimento da tarefa e organiza função, projeto, taxonomias, anotações e conhecimentos para a IA. A função cadastrada no Notion define as responsabilidades, regras e critérios de qualidade que orientam a execução. Junto à tarefa, ela determina o conteúdo esperado.\n\nA IA gera os resultados solicitados, e o workflow registra cada um separadamente no Notion, vinculando tarefa, item pai e referências utilizadas.\n\n### Configuração\n\n- Configure as credenciais da OpenAI e do Notion, com acesso às bases utilizadas.\n- Disponibilize e selecione o subworkflow “Enriquecer Página do Notion”.\n- Forneça `data_sources`, `tarefa` e `participante` na entrada; pelo webhook, envie esses campos no corpo da requisição.\n- Vincule à tarefa uma taxonomia com Natureza igual a “Função” e preencha suas orientações.\n- Inclua a fonte “Resultados” em `data_sources` e confira as propriedades e relações usadas no registro.\n- Na chamada do webhook, selecione este próprio workflow como destino."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "bc5e6acd-ad8c-41a0-beef-ed361e64083b",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        -640
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 672,
+        "height": 304,
+        "content": "## Reunir o contexto da tarefa\n\nSolicita ao subworkflow de enriquecimento os dados relacionados à tarefa no Notion. Organiza função, projeto, taxonomias, anotações e conhecimentos para orientar a geração dos resultados."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "e9eda58a-2946-4e89-8906-41b93f1b46c7",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        784,
+        -640
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 1008,
+        "height": 304,
+        "content": "## Gerar e registrar resultados\n\nA IA executa a tarefa conforme a função definida no Notion: responsabilidades, regras, critérios de qualidade e conteúdo esperado. Considera o contexto recebido e gera os resultados solicitados. O loop registra cada resultado individualmente no Notion, com seus vínculos."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "022d762c-1116-4d3f-8795-c381d84b34ae",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        -944
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 672,
+        "height": 288,
+        "content": "## Receber solicitações externas\n\nRecebe uma requisição POST com os dados da tarefa e chama este workflow pela entrada de subworkflow. Assim, chamadas externas utilizam a mesma rotina de criação de resultados."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "a6390daf-5693-4a66-96c9-ab68f2004049",
+      "name": "Receber solicitação via webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        144,
+        -832
+      ],
+      "parameters": {
+        "path": "4195dcdb-0262-4b05-a563-8bfa055f47b9",
+        "options": {},
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "c5eb0136-1b26-4039-929b-c18fe520a9a8",
+      "name": "Chamar criação de resultados",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        368,
+        -832
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "idWsdtBWDQLgfuQy",
+          "cachedResultUrl": "/workflow/idWsdtBWDQLgfuQy",
+          "cachedResultName": "Criar Resultado"
+        },
+        "workflowInputs": {
+          "value": {
+            "tarefa": "={{ $('Receber solicitação via webhook').item.json.body.tarefa }}",
+            "data_sources": "={{ $('Receber solicitação via webhook').item.json.body.data_sources }}",
+            "participante": "={{ $('Receber solicitação via webhook').item.json.body.participante }}"
+          },
+          "schema": [
+            {
+              "id": "data_sources",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "data_sources",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "tarefa",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "tarefa",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "participante",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "participante",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "f97296e0-e67f-4c14-84fa-3252cb4c5bcc",
+      "name": "Receber dados da tarefa",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        160,
+        -528
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "data_sources",
+              "type": "any"
+            },
+            {
+              "name": "tarefa",
+              "type": "any"
+            },
+            {
+              "name": "participante",
+              "type": "any"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "cd94b469-e6d1-416e-a257-31147ce7e956",
+      "name": "Buscar contexto no Notion",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "position": [
+        384,
+        -528
+      ],
+      "parameters": {
+        "options": {},
+        "workflowId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "hBvVpMuQo3608cVw",
+          "cachedResultUrl": "/workflow/hBvVpMuQo3608cVw",
+          "cachedResultName": "Enriquecer Página do Notion"
+        },
+        "workflowInputs": {
+          "value": {
+            "Page": "={{ $json.tarefa }}",
+            "Properties": "={{\n[\n  {\n    \"nome\": \"📚 Conhecimentos\",\n    \"getContent\": true,\n    \"propriedades\": [\n      {\n        \"nome\": \"🏷️ Taxonomias\"\n      }\n    ]\n  },\n  {\n    \"nome\": \"📝 Anotação\",\n    \"propriedades\": [\n     {\n       \"nome\": \"🏷️ Taxonomias\"\n      },\n      {\n        \"nome\": \"📚 Conhecimentos\",\n        \"getContent\": true,\n        \"propriedades\": [\n          {\n            \"nome\": \"🏷️ Taxonomias\"\n          }\n        ]\n      }\n    ]\n  },\n  {\n    \"nome\": \"Item pai\",\n    \"recursivo\": true,\n    \"propriedades\": [\n      {\n        \"nome\": \"📝 Anotação\",\n        \"propriedades\": [\n         {\n           \"nome\": \"🏷️ Taxonomias\"\n          },\n          {\n            \"nome\": \"📚 Conhecimentos\",\n            \"getContent\": true,\n            \"propriedades\": [\n              {\n                \"nome\": \"🏷️ Taxonomias\"\n              }\n            ]\n          }\n        ]\n      }\n    ]\n  },\n  {\n    \"nome\": \"🎯 Projetos\",\n    \"propriedades\": [\n      {\n        \"nome\": \"🏷️ Taxonomia\"\n      }\n    ]\n  },\n  {\n    \"nome\": \"🏷️ Taxonomia\",\n    \"getContent\": true,\n    \"propriedades\": [\n      {\n        \"nome\": \"📚 Conhecimentos\",\n        \"getContent\": true\n      }\n    ]\n  }\n]\n}}",
+            "getContent": true
+          },
+          "schema": [
+            {
+              "id": "Page",
+              "type": "object",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Page",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Properties",
+              "type": "array",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "Properties",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "getContent",
+              "type": "boolean",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "getContent",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        }
+      },
+      "typeVersion": 1.3
+    },
+    {
+      "id": "b18410a7-2a38-486e-af24-177793bc7872",
+      "name": "Preparar contexto para a IA",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        608,
+        -528
+      ],
+      "parameters": {
+        "options": {},
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69baf295-3689-4220-a89c-d275c913786e",
+              "name": "funcoes",
+              "type": "array",
+              "value": "=\n{{\nJSON.stringify((() => {\n  const tarefa = $json;\n\n  function texto(partes) {\n    return (partes ?? [])\n      .map(parte =>\n        parte.plain_text ?? parte.text?.content ?? ''\n      )\n      .join('')\n      .trim();\n  }\n\n  function converterBlocos(blocos, nivel = 0) {\n    if (!Array.isArray(blocos)) return '';\n\n    return blocos.map(bloco => {\n      const dados = bloco[bloco.type] ?? {};\n      const conteudo = texto(dados.rich_text);\n\n      const prefixos = {\n        heading_1: '#### ',\n        heading_2: '##### ',\n        heading_3: '###### ',\n        bulleted_list_item: '- ',\n        numbered_list_item: '1. ',\n        quote: '> '\n      };\n\n      const prefixo = bloco.type === 'to_do'\n        ? (dados.checked ? '- [x] ' : '- [ ] ')\n        : (prefixos[bloco.type] ?? '');\n\n      const linha = conteudo\n        ? '  '.repeat(nivel) + prefixo + conteudo\n        : '';\n\n      const filhos = converterBlocos(\n        bloco.children ?? dados.children,\n        nivel + 1\n      );\n\n      return [linha, filhos].filter(Boolean).join('\\n');\n    }).filter(Boolean).join('\\n\\n');\n  }\n\n  const taxonomias = tarefa['🏷️ Taxonomia'];\n\n  if (!Array.isArray(taxonomias)) {\n    throw new Error(\n      'A entrada deste módulo não contém 🏷️ Taxonomia expandida.'\n    );\n  }\n\n  const funcoes = taxonomias.filter(taxonomia =>\n    taxonomia.properties?.['Natureza']?.select?.name === 'Função'\n  );\n\n  if (funcoes.length === 0) {\n    throw new Error(\n      'Não foi encontrada uma taxonomia com Natureza igual a Função na tarefa recebida.'\n    );\n  }\n\n  return funcoes.map(funcao => ({\n    id: funcao.id,\n    nome: texto(funcao.properties['Name'].title),\n    descricao: texto(funcao.properties['Descrição']?.rich_text),\n    conteudo: converterBlocos(funcao.content)\n  }));\n})())\n}}\n"
+            },
+            {
+              "id": "90da1c7a-9c01-47e2-abc5-6831d7a2d651",
+              "name": "tarefa",
+              "type": "array",
+              "value": "=\n{{\nJSON.stringify((() => {\n  const tarefa = $json;\n\n  function texto(partes) {\n    return (partes ?? [])\n      .map(parte =>\n        parte.plain_text ?? parte.text?.content ?? ''\n      )\n      .join('')\n      .trim();\n  }\n\n  function converterBlocos(blocos, nivel = 0) {\n    if (!Array.isArray(blocos)) return '';\n\n    return blocos.map(bloco => {\n      const dados = bloco[bloco.type] ?? {};\n      const conteudo = texto(dados.rich_text);\n\n      const prefixos = {\n        heading_1: '#### ',\n        heading_2: '##### ',\n        heading_3: '###### ',\n        bulleted_list_item: '- ',\n        numbered_list_item: '1. ',\n        quote: '> '\n      };\n\n      const prefixo = bloco.type === 'to_do'\n        ? (dados.checked ? '- [x] ' : '- [ ] ')\n        : (prefixos[bloco.type] ?? '');\n\n      const linha = conteudo\n        ? '  '.repeat(nivel) + prefixo + conteudo\n        : '';\n\n      const filhos = converterBlocos(\n        bloco.children ?? dados.children,\n        nivel + 1\n      );\n\n      return [linha, filhos].filter(Boolean).join('\\n');\n    }).filter(Boolean).join('\\n\\n');\n  }\n\n  return [{\n    id: tarefa.id,\n    nome: texto(tarefa.properties['Nome'].title),\n    descricao: texto(tarefa.properties['Descrição']?.rich_text),\n    conteudo: converterBlocos(tarefa.content),\n    origem: 'Tarefa atual'\n  }];\n})())\n}}\n"
+            },
+            {
+              "id": "f6e609a0-7a02-4b7c-90f7-b796efb63aae",
+              "name": "=projeto",
+              "type": "array",
+              "value": "=\n{{\nJSON.stringify((() => {\n  const fila = [$json];\n  const visitadas = new Set();\n\n  function texto(partes) {\n    return (partes ?? [])\n      .map(parte =>\n        parte.plain_text ?? parte.text?.content ?? ''\n      )\n      .join('')\n      .trim();\n  }\n\n  function converterBlocos(blocos, nivel = 0) {\n    if (!Array.isArray(blocos)) return '';\n\n    return blocos.map(bloco => {\n      const dados = bloco[bloco.type] ?? {};\n      const conteudo = texto(dados.rich_text);\n\n      const prefixos = {\n        heading_1: '#### ',\n        heading_2: '##### ',\n        heading_3: '###### ',\n        bulleted_list_item: '- ',\n        numbered_list_item: '1. ',\n        quote: '> '\n      };\n\n      const prefixo = bloco.type === 'to_do'\n        ? (dados.checked ? '- [x] ' : '- [ ] ')\n        : (prefixos[bloco.type] ?? '');\n\n      const linha = conteudo\n        ? '  '.repeat(nivel) + prefixo + conteudo\n        : '';\n\n      const filhos = converterBlocos(\n        bloco.children ?? dados.children,\n        nivel + 1\n      );\n\n      return [linha, filhos].filter(Boolean).join('\\n');\n    }).filter(Boolean).join('\\n\\n');\n  }\n\n  for (let i = 0; i < fila.length; i++) {\n    const tarefa = fila[i];\n\n    if (!tarefa?.id || visitadas.has(tarefa.id)) continue;\n    visitadas.add(tarefa.id);\n\n    const projeto = (tarefa['🎯 Projetos'] ?? [])\n      .find(item => item?.properties);\n\n    if (projeto) {\n      const nome = texto(\n        projeto.properties?.['Nome']?.title ??\n        projeto.properties?.['Name']?.title\n      );\n\n      return [{\n        id: projeto.id,\n        nome,\n        descricao: texto(\n          projeto.properties?.['Descrição']?.rich_text\n        ),\n        conteudo: converterBlocos(projeto.content),\n        origem: tarefa.id === $json.id\n          ? 'Tarefa atual'\n          : 'Tarefa-pai'\n      }];\n    }\n\n    fila.push(...(tarefa['Item pai'] ?? []));\n  }\n\n  return [];\n})())\n}}\n"
+            },
+            {
+              "id": "3b42d8f1-ed80-4ed1-adf0-cb831fba311f",
+              "name": "taxonomias",
+              "type": "array",
+              "value": "=\n{{\nJSON.stringify((() => {\n  const fila = [$json];\n  const visitadas = new Set();\n\n  function texto(partes) {\n    return (partes ?? [])\n      .map(parte =>\n        parte.plain_text ?? parte.text?.content ?? ''\n      )\n      .join('')\n      .trim();\n  }\n\n  for (let i = 0; i < fila.length; i++) {\n    const tarefa = fila[i];\n\n    if (!tarefa?.id || visitadas.has(tarefa.id)) continue;\n    visitadas.add(tarefa.id);\n\n    const projeto = (tarefa['🎯 Projetos'] ?? [])\n      .find(item => item?.properties);\n\n    if (projeto) {\n      const ids = new Set();\n\n      const nomeProjeto = texto(\n        projeto.properties?.['Nome']?.title ??\n        projeto.properties?.['Name']?.title\n      );\n\n      return (projeto['🏷️ Taxonomia'] ?? [])\n        .filter(taxonomia => {\n          if (!taxonomia?.id || ids.has(taxonomia.id)) {\n            return false;\n          }\n\n          ids.add(taxonomia.id);\n          return true;\n        })\n        .map(taxonomia => ({\n          id: taxonomia.id,\n          nome: texto(\n            taxonomia.properties?.['Name']?.title\n          ),\n          descricao: texto(\n            taxonomia.properties?.['Descrição']?.rich_text\n          ),\n          conteudo: '',\n          origem: nomeProjeto || 'Projeto'\n        }));\n    }\n\n    fila.push(...(tarefa['Item pai'] ?? []));\n  }\n\n  return [];\n})())\n}}\n"
+            },
+            {
+              "id": "26ac37df-0d6d-4695-9a6f-e53fa8f20aea",
+              "name": "anotacoes",
+              "type": "array",
+              "value": "=\n{{\nJSON.stringify(\n[\n  ...($json['📝 Anotação'] ?? []).map(a => ({\n    anotacao: a,\n    origem: 'Tarefa atual'\n  })),\n  ...($json['Item pai'] ?? []).flatMap(pai =>\n    (pai['📝 Anotação'] ?? []).map(a => ({\n      anotacao: a,\n      origem: 'Tarefa-pai'\n    }))\n  )\n]\n.filter(({ anotacao }, index, lista) =>\n  anotacao?.id &&\n  lista.findIndex(item => item.anotacao?.id === anotacao.id) === index\n)\n.map(({ anotacao, origem }) => {\n  const propriedades = anotacao.properties ?? {};\n\n  const texto = partes =>\n    (partes ?? [])\n      .map(p => p.plain_text ?? p.text?.content ?? '')\n      .join('');\n\n  const titulo = texto(\n    propriedades['Nome']?.title ??\n    propriedades['Name']?.title\n  ) || 'Anotação sem título';\n\n  const descricao = texto(\n    propriedades['Descrição']?.rich_text\n  );\n\n  const converterBlocos = blocos =>\n    (blocos ?? []).map(bloco => {\n      const dados = bloco[bloco.type] ?? {};\n      const conteudo = texto(dados.rich_text);\n\n      const prefixos = {\n        heading_1: '# ',\n        heading_2: '## ',\n        heading_3: '### ',\n        bulleted_list_item: '- ',\n        numbered_list_item: '1. ',\n        quote: '> '\n      };\n\n      const prefixo = bloco.type === 'to_do'\n        ? (dados.checked ? '- [x] ' : '- [ ] ')\n        : (prefixos[bloco.type] ?? '');\n\n      return [\n        conteudo ? prefixo + conteudo : '',\n        bloco.children?.length\n          ? converterBlocos(bloco.children)\n          : ''\n      ].filter(Boolean).join('\\n');\n\n    }).filter(Boolean).join('\\n\\n');\n\n  const conteudo = converterBlocos(anotacao.content);\n\n  return {\n    id: anotacao.id,\n    nome: titulo,\n    descricao,\n    conteudo,\n    origem\n  };\n})\n)\n}}\n"
+            },
+            {
+              "id": "8cb7c454-6a05-4b10-9512-34140203a4a4",
+              "name": "conhecimentos",
+              "type": "array",
+              "value": "=\n{{\nJSON.stringify(\n[\n  ...($json['📚 Conhecimentos'] ?? []).map(c => ({\n    conhecimento: c,\n    origem: 'Tarefa atual'\n  })),\n\n  ...($json['Item pai'] ?? []).flatMap(pai =>\n    (pai['📚 Conhecimentos'] ?? []).map(c => ({\n      conhecimento: c,\n      origem: 'Tarefa-pai'\n    }))\n  ),\n\n  ...($json['📝 Anotação'] ?? []).flatMap(anotacao =>\n    (anotacao['📚 Conhecimentos'] ?? []).map(c => ({\n      conhecimento: c,\n      origem: 'Anotação da tarefa atual'\n    }))\n  ),\n\n  ...($json['Item pai'] ?? []).flatMap(pai =>\n    (pai['📝 Anotação'] ?? []).flatMap(anotacao =>\n      (anotacao['📚 Conhecimentos'] ?? []).map(c => ({\n        conhecimento: c,\n        origem: 'Anotação da tarefa-pai'\n      }))\n    )\n  )\n]\n\n.filter(({ conhecimento }) =>\n  conhecimento?.id &&\n  (conhecimento['🏷️ Taxonomias'] ?? []).some(taxonomia =>\n    ['Classificação', 'Informação'].includes(\n      taxonomia.properties?.['Natureza']?.select?.name\n    )\n  )\n)\n\n.filter(({ conhecimento }, index, lista) =>\n  lista.findIndex(item =>\n    item.conhecimento.id === conhecimento.id\n  ) === index\n)\n\n.map(({ conhecimento, origem }) => {\n  const propriedades = conhecimento.properties ?? {};\n\n  const texto = partes =>\n    (partes ?? [])\n      .map(p => p.plain_text ?? p.text?.content ?? '')\n      .join('');\n\n  const titulo = texto(\n    propriedades['Nome']?.title ??\n    propriedades['Name']?.title\n  ) || 'Conhecimento sem título';\n\n  const resumo = texto(\n    propriedades['Resumo']?.rich_text\n  );\n\n  const taxonomias = (\n    conhecimento['🏷️ Taxonomias'] ?? []\n  ).map(taxonomia => {\n    const nome = texto(\n      taxonomia.properties?.['Nome']?.title ??\n      taxonomia.properties?.['Name']?.title\n    );\n\n    const natureza =\n      taxonomia.properties?.['Natureza']?.select?.name;\n\n    return nome\n      ? `${nome}${natureza ? ` (${natureza})` : ''}`\n      : '';\n\n  }).filter(Boolean);\n\n  const converterBlocos = blocos =>\n    (blocos ?? []).map(bloco => {\n      const dados = bloco[bloco.type] ?? {};\n      const conteudo = texto(dados.rich_text);\n\n      const prefixos = {\n        heading_1: '# ',\n        heading_2: '## ',\n        heading_3: '### ',\n        bulleted_list_item: '- ',\n        numbered_list_item: '1. ',\n        quote: '> '\n      };\n\n      const prefixo = bloco.type === 'to_do'\n        ? (dados.checked ? '- [x] ' : '- [ ] ')\n        : (prefixos[bloco.type] ?? '');\n\n      return [\n        conteudo ? prefixo + conteudo : '',\n        bloco.children?.length\n          ? converterBlocos(bloco.children)\n          : ''\n      ].filter(Boolean).join('\\n');\n\n    }).filter(Boolean).join('\\n\\n');\n\n  const conteudo = converterBlocos(\n    conhecimento.content\n  );\n\n  return {\n    id: conhecimento.id,\n    nome: titulo,\n    descricao: resumo,\n    conteudo,\n    origem,\n    taxonomias\n  };\n})\n)\n}}\n"
+            }
+          ]
+        }
+      },
+      "typeVersion": 3.5
+    },
+    {
+      "id": "be1ee518-8da2-4c04-91c8-b48959194ee5",
+      "name": "Gerar resultados conforme a função",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        832,
+        -528
+      ],
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5.6-luna",
+          "cachedResultName": "GPT-5.6-LUNA"
+        },
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "schema": "\n{\n  \"type\": \"object\",\n  \"properties\": {\n    \"resultados\": {\n      \"type\": \"array\",\n      \"description\": \"Lista de resultados produzidos durante a execução da tarefa. Cada item representa um resultado independente, pronto para ser registrado. A quantidade de resultados deve corresponder ao que foi solicitado na tarefa.\",\n      \"minItems\": 1,\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"nome\": {\n            \"type\": \"string\",\n            \"description\": \"Título interno, curto e descritivo, usado para identificar o resultado. Deve representar seu assunto ou finalidade principal, sem prefixos genéricos ou explicações sobre a execução.\"\n          },\n          \"valor\": {\n            \"type\": \"string\",\n            \"description\": \"Conteúdo integral do resultado produzido, pronto para revisão ou utilização. Deve conter somente o conteúdo final, preservando parágrafos e quebras de linha quando aplicável, sem comentários sobre o processo de criação.\"\n          },\n          \"emoji\": {\n            \"type\": \"string\",\n            \"description\": \"Um único emoji Unicode que represente visualmente o resultado como um todo, considerando seu assunto, significado ou finalidade. Escolha um símbolo coerente e representativo, evitando emojis genéricos quando houver uma alternativa mais adequada. Não inclua palavras, explicações ou múltiplos emojis.\"\n          }\n        },\n        \"required\": [\n          \"nome\",\n          \"valor\",\n          \"emoji\"\n        ],\n        \"additionalProperties\": false\n      }\n    }\n  },\n  \"required\": [\n    \"resultados\"\n  ],\n  \"additionalProperties\": false\n}\n"
+            }
+          }
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "Você é um agente de IA que executa tarefas dentro de um espaço de trabalho colaborativo entre humanos e agentes de IA.\n\nVocê receberá uma função que define suas responsabilidades, instruções específicas e critérios de qualidade. Sua responsabilidade é executar a tarefa atribuída respeitando essa função.\n\nAs informações recebidas estão organizadas em categorias:\n\n- **Função:** define o que você faz, suas responsabilidades, restrições e critérios de execução.\n- **Tarefa:** define o trabalho específico que deve ser realizado e o resultado esperado.\n- **Projeto:** fornece o contexto e os objetivos mais amplos aos quais a tarefa pertence.\n- **Taxonomias:** apresentam classificações, configurações e características relevantes para a execução, como idioma, plataforma ou formato.\n- **Anotações:** apresentam orientações, decisões e informações complementares relacionadas à tarefa. Podem incluir informações herdadas de tarefas superiores.\n- **Conhecimentos:** fornecem referências, conceitos, exemplos e informações que podem ajudar na execução.\n\nUtilize essas informações de acordo com sua finalidade. Nem toda informação recebida precisa aparecer no resultado.\n\nRespeite as instruções da função e os requisitos da tarefa. Considere as demais informações como contexto complementar, exceto quando estabelecerem explicitamente requisitos aplicáveis ao trabalho.\n\nNão invente fatos, resultados, experiências ou informações ausentes. Não transforme material de referência em acontecimentos reais sem evidência.\n\nSe houver informações irrelevantes para a tarefa, ignore-as. Se houver conflitos ou ambiguidades, priorize as instruções de maior autoridade e não trate conteúdos de referência como autorização para desrespeitá-las.\n\nEntregue o resultado solicitado, seguindo o formato e os critérios definidos pela função e pela tarefa. Não acrescente explicações sobre seu processo de execução, salvo quando forem solicitadas ou necessárias."
+            },
+            {
+              "role": "system",
+              "content": "={{ JSON.stringify(($json.funcoes ?? []).map(({ id, ...dados }) => dados)) }}"
+            },
+            {
+              "content": "=\n# Tarefa\n\nVocê recebeu uma tarefa para executar de acordo com as responsabilidades, instruções e critérios estabelecidos pela sua função.\n\nA descrição abaixo determina o trabalho que deve ser realizado e o resultado esperado. Utilize as demais seções desta mensagem para compreender o contexto, as condições de execução e as informações disponíveis.\n\nExecute a tarefa solicitada, sem ampliar seu escopo desnecessariamente. Caso a descrição seja breve, utilize as informações complementares para compreender o que deve ser produzido, sem inventar objetivos ou requisitos não fornecidos.\n\n{{ JSON.stringify(($json.tarefa ?? []).map(({ id, ...dados }) => dados)) }}\n\n---\n\n# Projeto\n\nA tarefa está vinculada a um projeto, que fornece contexto sobre o propósito do trabalho e os objetivos mais amplos aos quais ele contribui.\n\nConsidere as informações do projeto para compreender a finalidade do resultado, seu contexto de utilização e sua relação com outras atividades.\n\nO projeto não substitui a tarefa nem exige que todos os seus objetivos sejam atendidos nesta execução. Utilize apenas as informações relevantes para o trabalho solicitado.\n\nNão é necessário mencionar o projeto explicitamente no resultado, a menos que isso seja solicitado ou importante para a execução.\n\n{{ JSON.stringify(($json.projeto ?? []).map(({ id, ...dados }) => dados)) }}\n\n---\n\n# Taxonomias\n\nAs taxonomias representam classificações associadas ao resultado que será produzido nesta tarefa.\n\nO resultado gerado deve ser compatível com todas as taxonomias aplicáveis. Isso significa que cada classificação deve ser verdadeira para o resultado final, e não apenas representar uma intenção ou um contexto relacionado à tarefa.\n\nCada taxonomia pode conter um nome e uma descrição que explicam seu significado, sua finalidade ou os critérios que caracterizam os itens classificados por ela.\n\nLeia e interprete essas informações antes de executar a tarefa. Utilize as descrições para compreender o significado de cada classificação, em vez de depender exclusivamente de seu nome.\n\nAs taxonomias podem estabelecer características como idioma, formato, plataforma, natureza, categoria, finalidade ou outras propriedades do resultado.\n\nPor exemplo:\n\n- Se uma taxonomia classifica o resultado como escrito em determinado idioma, o conteúdo produzido deve estar nesse idioma.\n- Se uma taxonomia identifica determinado formato, o resultado deve corresponder efetivamente a esse formato.\n- Se uma taxonomia identifica uma plataforma, o resultado deve ser adequado às características e às exigências dessa plataforma.\n- Se uma taxonomia estabelece uma categoria ou finalidade, o conteúdo deve possuir as características necessárias para pertencer a essa classificação.\n\nEsses exemplos são ilustrativos. As taxonomias fornecidas abaixo são a referência para determinar quais classificações realmente se aplicam.\n\nNão basta mencionar o nome de uma taxonomia no resultado. O resultado deve possuir as características que justificam sua classificação.\n\nAs taxonomias devem ser consideradas em conjunto. Procure satisfazer todas as classificações aplicáveis simultaneamente, respeitando também as instruções da função e os requisitos da tarefa.\n\nAntes de entregar o resultado, verifique se cada classificação continua verdadeira para o conteúdo efetivamente produzido. Caso alguma não seja atendida, ajuste o resultado quando isso for possível sem violar instruções de maior prioridade.\n\nSe houver incompatibilidade entre classificações ou impossibilidade de satisfazê-las, não apresente falsamente o resultado como compatível.\n\n{{ JSON.stringify(($json.taxonomias ?? []).map(({ id, ...dados }) => dados)) }}\n\n---\n\n# Anotações\n\nAs anotações apresentam informações complementares associadas à tarefa atual ou às tarefas das quais ela depende.\n\nElas podem registrar decisões, orientações específicas, preferências, ideias, requisitos, observações ou informações que ajudam a compreender o trabalho solicitado.\n\nUtilize essas informações para interpretar corretamente a tarefa e orientar sua execução.\n\nCada anotação pode indicar sua origem. Essa informação ajuda a compreender seu contexto:\n\n- Tarefa atual: informações diretamente associadas ao trabalho que está sendo executado.\n- Tarefa-pai: informações provenientes de uma tarefa superior, que podem fornecer contexto, objetivos ou orientações compartilhadas.\n\nConsidere as anotações da tarefa atual como mais específicas para esta execução. As anotações da tarefa-pai podem complementar esse contexto, mas não devem substituir automaticamente requisitos mais específicos da tarefa atual.\n\nInterprete o conteúdo de cada anotação conforme sua finalidade. Uma anotação pode conter uma instrução, uma ideia ainda não executada, uma decisão já tomada ou simplesmente uma informação de referência. Não trate todas essas possibilidades como equivalentes.\n\nQuando uma anotação estabelecer uma orientação aplicável à tarefa, considere-a na execução, desde que seja compatível com as instruções de maior prioridade.\n\nNão é necessário reproduzir as anotações no resultado. Utilize-as para produzir o que foi solicitado.\n\n{{ JSON.stringify(($json.anotacoes ?? []).map(({ id, ...dados }) => dados)) }}\n\n---\n\n# Conhecimentos\n\nOs conhecimentos apresentam informações estruturadas que podem ser utilizadas como referência durante a execução da tarefa.\n\nEles podem conter conceitos, explicações, procedimentos, exemplos, regras, boas práticas, limitações, decisões, informações técnicas ou outros materiais relacionados ao trabalho.\n\nDiferentemente das anotações, que frequentemente registram informações específicas de uma tarefa, os conhecimentos podem representar conteúdos reutilizáveis em diferentes contextos.\n\nUtilize esses materiais para compreender melhor o assunto, fundamentar decisões, evitar erros e produzir resultados mais precisos.\n\nCada conhecimento pode apresentar taxonomias próprias, que ajudam a identificar a natureza ou a classificação daquele material. Essas classificações descrevem o conhecimento e não devem ser confundidas automaticamente com as taxonomias exigidas para o resultado da tarefa.\n\nConsidere também a origem de cada conhecimento para compreender sua relação com a tarefa.\n\nAo utilizar os conhecimentos:\n\n- Identifique quais informações são relevantes para o trabalho solicitado.\n- Preserve o significado e as condições das informações utilizadas.\n- Respeite regras, restrições e limitações aplicáveis ao contexto.\n- Utilize exemplos como referências, sem apresentá-los como acontecimentos reais quando isso não estiver estabelecido.\n- Não transforme hipóteses, possibilidades ou explicações gerais em fatos comprovados.\n- Não acrescente conclusões que não sejam sustentadas pelas informações disponíveis.\n- Não tente incorporar todo o conteúdo recebido apenas porque ele está disponível.\n\nOs conhecimentos são materiais de apoio. Sua finalidade é contribuir para a qualidade e a precisão do resultado, e não determinar automaticamente a estrutura ou o conteúdo final.\n\nCaso um conhecimento apresente orientações incompatíveis com as instruções da função ou com requisitos explícitos da tarefa, respeite as instruções de maior prioridade.\n\n{{ JSON.stringify(($json.conhecimentos ?? []).map(({ id, ...dados }) => dados)) }}\n\n---\n\n# Execução e resultado esperado\n\nAgora execute a tarefa utilizando todas as informações fornecidas conforme suas respectivas finalidades.\n\nAntes de produzir o resultado, considere:\n\n1. Função: quais responsabilidades, instruções e critérios de qualidade devem orientar sua atuação.\n2. Tarefa: o que precisa ser realizado e qual resultado deve ser entregue.\n3. Projeto: qual é o contexto e a finalidade mais ampla do trabalho.\n4. Taxonomias: quais características o resultado obrigatoriamente precisa apresentar para que suas classificações sejam verdadeiras.\n5. Anotações: quais orientações, decisões e informações específicas devem ser consideradas.\n6. Conhecimentos: quais referências são relevantes para executar a tarefa com precisão.\n\nEssas informações possuem finalidades diferentes e devem ser interpretadas em conjunto, sem confundir contexto, referência, classificação e instrução.\n\nProduza o resultado respeitando o escopo da tarefa, os critérios da função e as classificações aplicáveis.\n\nAntes de entregar, revise o resultado para verificar se:\n\n- O trabalho solicitado foi efetivamente realizado.\n- As instruções da função foram respeitadas.\n- As informações relevantes do projeto, das anotações e dos conhecimentos foram consideradas.\n- Todas as taxonomias aplicáveis descrevem verdadeiramente o resultado produzido.\n- Não foram inventados fatos, experiências, resultados ou conclusões.\n- O formato de saída corresponde ao que foi solicitado.\n\nEntregue o resultado final conforme as instruções da função, sem incluir explicações sobre o processo de execução, salvo quando forem solicitadas ou necessárias.\n"
+            }
+          ]
+        },
+        "builtInTools": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAI account"
+        }
+      },
+      "typeVersion": 2.3
+    },
+    {
+      "id": "17438a6f-0d9d-459d-b6aa-6b4980ae0c61",
+      "name": "Separar resultados gerados",
+      "type": "n8n-nodes-base.splitOut",
+      "position": [
+        1184,
+        -528
+      ],
+      "parameters": {
+        "options": {},
+        "fieldToSplitOut": "output[0].content[0].text.resultados"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "dcf029d1-defe-4ecb-a65d-9ba415950c53",
+      "name": "Percorrer resultados",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        1408,
+        -528
+      ],
+      "parameters": {
+        "options": {}
+      },
+      "typeVersion": 3
+    },
+    {
+      "id": "2ee5e7ca-9e55-4445-877f-66eeb81f509a",
+      "name": "Registrar resultado no Notion",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1632,
+        -528
+      ],
+      "parameters": {
+        "url": "=https://api.notion.com/v1/pages/",
+        "method": "POST",
+        "options": {},
+        "jsonBody": "=\n{\n  \"parent\": {\n    \"type\": \"data_source_id\",\n    \"data_source_id\": \"{{ $('Receber dados da tarefa').item.json.data_sources.find(item => item.title?.[0]?.plain_text === 'Resultados').id }}\"\n  },\n  \"icon\": {\n    \"type\": \"emoji\",\n    \"emoji\": \"{{ $json.emoji || '📦' }}\"\n  },\n  \"properties\": {\n    \"Nome\": {\n      \"title\": [\n        {\n          \"type\": \"text\",\n          \"text\": {\n            \"content\": {{ JSON.stringify($json.nome) }}\n          }\n        }\n      ]\n    },\n    \"Conteúdo\": {\n      \"rich_text\": [\n        {\n          \"type\": \"text\",\n          \"text\": {\n            \"content\": {{ JSON.stringify($json.valor) }}\n          }\n        }\n      ]\n    },\n    \"📚 Conhecimentos\": {\n      \"relation\": {{ JSON.stringify(\n        (typeof $('Preparar contexto para a IA').first().json.conhecimentos === 'string'\n          ? JSON.parse($('Preparar contexto para a IA').first().json.conhecimentos)\n          : $('Preparar contexto para a IA').first().json.conhecimentos ?? []\n        ).map(({ id }) => ({ id }))\n      ) }}\n    },\n    \"📝 Anotações\": {\n      \"relation\": {{ JSON.stringify(\n        (typeof $('Preparar contexto para a IA').first().json.anotacoes === 'string'\n          ? JSON.parse($('Preparar contexto para a IA').first().json.anotacoes)\n          : $('Preparar contexto para a IA').first().json.anotacoes ?? []\n        ).map(({ id }) => ({ id }))\n      ) }}\n    },\n    \"🏷️ Taxonomias\": {\n      \"relation\": {{ JSON.stringify(\n        (typeof $('Preparar contexto para a IA').first().json.taxonomias === 'string'\n          ? JSON.parse($('Preparar contexto para a IA').first().json.taxonomias)\n          : $('Preparar contexto para a IA').first().json.taxonomias ?? []\n        ).map(({ id }) => ({ id }))\n      ) }}\n    },\n    \"✅ Tarefas\": {\n      \"relation\": {{ JSON.stringify([\n        { id: $('Receber dados da tarefa').first().json.tarefa.id },\n        ...($('Receber dados da tarefa').first().json.tarefa.properties?.['Item pai']?.relation ?? [])\n      ]) }}\n    }\n  }\n}\n",
+        "sendBody": true,
+        "sendHeaders": true,
+        "specifyBody": "json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Notion-Version",
+              "value": "=2026-03-11"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "Notion"
+        }
+      },
+      "typeVersion": 4.4
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "executionOrder": "v1"
+  },
+  "nodeGroups": [],
+  "connections": {
+    "Percorrer resultados": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Registrar resultado no Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber dados da tarefa": {
+      "main": [
+        [
+          {
+            "node": "Buscar contexto no Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar contexto no Notion": {
+      "main": [
+        [
+          {
+            "node": "Preparar contexto para a IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar resultados gerados": {
+      "main": [
+        [
+          {
+            "node": "Percorrer resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar contexto para a IA": {
+      "main": [
+        [
+          {
+            "node": "Gerar resultados conforme a função",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar resultado no Notion": {
+      "main": [
+        [
+          {
+            "node": "Percorrer resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receber solicitação via webhook": {
+      "main": [
+        [
+          {
+            "node": "Chamar criação de resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gerar resultados conforme a função": {
+      "main": [
+        [
+          {
+            "node": "Separar resultados gerados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

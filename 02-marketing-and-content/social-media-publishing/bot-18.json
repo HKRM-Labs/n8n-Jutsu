@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "instanceId": "ca68ef5f08e2458bcdaf9c1ecd0b65a4c70a0723edb6a77d752b6d17ff9b0440",
+    "templateCredsSetupCompleted": true
+  },
+  "name": "旅行バズニュースBot(夜18時)",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "sticky-buzzbot-main",
+      "name": "セットアップ手順",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        -820
+      ],
+      "parameters": {
+        "width": 500,
+        "height": 760,
+        "content": "## 📰 旅行バズニュースBot(夜18時)\n\n**誰向け:** 旅行に関する話題のニュースを、一般読者向けにわかりやすく要約してX(Twitter)へ毎晩自動投稿したい人向け。\n\n**何をするか(手順):**\n1. 毎晩17:30にGoogle Newsの「旅行」関連RSSを取得\n2. 直近12時間以内の記事に絞り、「お得/セール/混雑/運休」等のキーワードでスコアリング。専門的すぎる業界ニュース(IR・決算等)は除外\n3. Google Sheetsの投稿済みリストと突き合わせて重複除去し、スコア上位2件を採用\n4. OpenAI(GPT-4o-mini)で「知っておくと得する」消費者目線のX投稿用コメントを生成\n5. 記事内容から地名・カテゴリのハッシュタグを自動生成してXに投稿、Google Sheetsに記録\n\n**セットアップ方法:**\n1. Google Sheets(投稿済み管理用シート、列: guid / title / postedAt)を用意しCredentialを設定\n2. OpenAI Credentialを設定(gpt-4o-mini利用)\n3. X(Twitter) OAuth2 Credentialを設定\n4. コード内の `BLOG_URL`(https://tabitechs.com/)を自分のブログURLに書き換え\n\n**必要なもの:** Google Sheets / OpenAI APIキー / X(Twitter) Developerアカウント\n\n**カスタマイズ:** 監視ワード(boostKeywords/excludeKeywords)や地名リストはコードノード内で追加・変更可能\n\n**関連テンプレート:** 朝の「旅行セール速報Bot」と同じGoogle Sheetsを共用し、投稿の重複を防ぐ設計です"
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "9e85b13a-3abc-43b1-8a51-21fa9dbf43cf",
+      "name": "Schedule Trigger (17:30)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 30 17 * * *"
+            }
+          ]
+        }
+      },
+      "typeVersion": 1.2
+    },
+    {
+      "id": "721a350a-4d21-4214-b2a7-0d67cc8d50f3",
+      "name": "投稿済み一覧を取得(夜)",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "options": {},
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gid=0"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1gFN6fCt9eadPPkm_yxmPrmom7So2ffnCfSTwMdeEE9U"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "b0c59766-ccda-490a-92e0-6dcf8bd1bd47",
+      "name": "Google News RSS取得(旅行)",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "position": [
+        448,
+        0
+      ],
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=%E6%97%85%E8%A1%8C&hl=ja&gl=JP&ceid=JP:ja",
+        "options": {}
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "db42f173-a490-492e-b1f4-911cf12d2bdc",
+      "name": "直近12hフィルタ+スコアリング",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        672,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// 直近12時間以内の記事に絞り、一般層向けのスコアリングを行う\nconst now = Date.now();\nconst TWELVE_HOURS = 12 * 60 * 60 * 1000;\n\n// 拾いたいキーワード(優先度を付ける)\nconst boostKeywords = ['お得', 'セール', 'キャンペーン', '割引', '混雑', '運休', '警報', '遅延', '規制', '過去最多', 'ブーム', '人気', '最高値', '値上げ', '無料'];\n// 業界データ系・専門的すぎるものは除外\nconst excludeKeywords = ['取扱額', '中期経営計画', 'IR', '決算', '調査結果', '市場規模', '提携'];\n\nreturn items\n  .filter(item => {\n    const pub = new Date(item.json.isoDate || item.json.pubDate).getTime();\n    return now - pub <= TWELVE_HOURS;\n  })\n  .filter(item => {\n    const title = item.json.title || '';\n    return !excludeKeywords.some(k => title.includes(k));\n  })\n  .map(item => {\n    const title = item.json.title || '';\n    const score = boostKeywords.reduce((acc, k) => acc + (title.includes(k) ? 1 : 0), 0);\n    return { json: { ...item.json, score } };\n  })\n  .sort((a, b) => b.json.score - a.json.score);"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "d31d8d2f-aeab-4e1d-bfc2-a35b19c3afa2",
+      "name": "新着のみフィルタ(Sheets基準・夜)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// 「直近12hフィルタ+スコアリング」の結果と、Sheetsの投稿済みリストを直接参照して重複除去\nconst rssItems = $('直近12hフィルタ+スコアリング').all();\nconst postedRows = $('投稿済み一覧を取得(夜)').all();\n\nconst postedGuids = new Set(postedRows.map(row => row.json.guid).filter(Boolean));\nconst postedTitles = new Set(\n  postedRows.map(row => (row.json.title || '').replace(/[\\s　]/g, '').toLowerCase()).filter(Boolean)\n);\n\nreturn rssItems.filter(item => {\n  const guid = item.json.guid || item.json.link;\n  const normTitle = (item.json.title || '').replace(/[\\s　]/g, '').toLowerCase();\n  return !postedGuids.has(guid) && !postedTitles.has(normTitle);\n});"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "22863bb0-b581-4c6b-a752-6270a5b53f5c",
+      "name": "上位2件に絞る(夜)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1104,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// 夜の投稿は最大2件、スコア順で上位を採用\nreturn items.slice(0, 2).map(item => {\n  const content = item.json.contentSnippet || item.json.content || '';\n  const summary = content.replace(/<[^>]*>/g, '').slice(0, 400);\n  const guid = item.json.guid || item.json.link;\n  return {\n    json: {\n      title: item.json.title,\n      link: item.json.link,\n      guid,\n      summary\n    }\n  };\n});"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "48d59775-7547-404f-9b16-c889e8c8a65f",
+      "name": "OpenAIでコメント生成(夜)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "position": [
+        1280,
+        -112
+      ],
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "options": {},
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "あなたは旅行に詳しい編集者です。一般の旅行者(専門知識なし)向けに、話題のニュースを1〜2文の日本語で紹介するX(Twitter)投稿用コメントを書いてください。元記事の文章をそのままコピーせず、自分の言葉で分かりやすく要約してください。「知っておくと得する/損しないポイント」という消費者目線のトーンにしてください。絵文字は1〜2個まで。150文字以内。"
+            },
+            {
+              "content": "=記事タイトル: {{ $json.title }}\n記事概要: {{ $json.summary }}\n\n上記の情報だけをもとに、X投稿用の紹介コメントを書いてください。"
+            }
+          ]
+        },
+        "builtInTools": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      },
+      "typeVersion": 2.1
+    },
+    {
+      "id": "bddeac53-bc4c-4700-9b12-8488855490f3",
+      "name": "投稿文組み立て(夜)",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1552,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const source = $('上位2件に絞る(夜)').item.json;\n\nconst comment =\n  $json.output?.[0]?.content?.[0]?.text ||\n  $json.message?.content ||\n  $json.text ||\n  (typeof $json.output === 'string' ? $json.output : '') ||\n  '';\n\nif (!comment) {\n  throw new Error('OpenAIのコメント生成結果が空だったため、Xへの投稿を中止しました。');\n}\n\nconst BLOG_URL = 'https://tabitechs.com/'; // 実際のブログURLに置き換えてください\n\nfunction toHashtagWord(s) {\n  return String(s || '')\n    .replace(/[\\s　]/g, '')\n    .replace(/[!-\\/:-@\\[-`{-~]/g, '')\n    .replace(/[！-／：-＠［-｀｛-～、。「」・]/g, '');\n}\n\n// 地名を抽出して動的タグにする(都道府県+主要観光地)\nfunction extractAreaTag(title, summary) {\n  const areaList = [\n    '北海道','青森','岩手','宮城','秋田','山形','福島',\n    '茨城','栃木','群馬','埼玉','千葉','東京','神奈川',\n    '新潟','富山','石川','福井','山梨','長野','岐阜','静岡','愛知',\n    '三重','滋賀','京都','大阪','兵庫','奈良','和歌山',\n    '鳥取','島根','岡山','広島','山口',\n    '徳島','香川','愛媛','高知',\n    '福岡','佐賀','長崎','熊本','大分','宮崎','鹿児島','沖縄',\n    '札幌','函館','仙台','横浜','名古屋','金沢','神戸','広島','福岡',\n    '那覇','氷見','軽井沢','箱根','熱海','鎌倉'\n  ];\n  const text = `${title || ''} ${summary || ''}`;\n  const found = areaList.find(a => text.includes(a));\n  return found ? `#${found}旅行` : null;\n}\n\nfunction buildHashtags(title, summary) {\n  const tags = [];\n  const seen = new Set();\n  const push = (t) => {\n    const tag = toHashtagWord(t);\n    if (tag && !seen.has(tag)) {\n      seen.add(tag);\n      tags.push(tag.startsWith('#') ? tag : `#${tag}`);\n    }\n  };\n\n  // ① 地名タグ(見つかれば最優先で追加)\n  const areaTag = extractAreaTag(title, summary);\n  if (areaTag) push(areaTag);\n\n  // ② カテゴリタグ(1つだけ、該当するもののうち最初にマッチしたもの)\n  const text = `${title || ''} ${summary || ''}`;\n  if (/お得|セール|割引|キャンペーン/.test(text)) push('お得情報');\n  else if (/混雑|運休|警報|遅延|規制/.test(text)) push('旅行速報');\n  else if (/過去最多|ブーム|人気/.test(text)) push('旅行トレンド');\n  else push('旅行');\n\n  // ③ 汎用タグで枠を埋める\n  push('国内旅行');\n\n  return tags.slice(0, 3).join(' ');\n}\n\nconst hashtags = buildHashtags(source.title, source.summary);\n\nconst blogLines = [\n  '✈️ 次はどこ行く?旅先選びのヒントはブログにも',\n  '📖 お得な旅の情報、ブログでも配信中',\n  '🗺️ 他の旅先の記事もブログでチェックできます',\n  '☕ 旅の準備中の方はブログもどうぞ'\n];\nconst blogLine = blogLines[Math.floor(Math.random() * blogLines.length)];\n\nconst tweetText =\n  `【旅行ニュース】\\n` +\n  `${String(comment).trim()}\\n\\n` +\n  `詳細はこちら👇\\n` +\n  `${source.link}\\n\\n` +\n  `${blogLine}👇\\n` +\n  `${BLOG_URL}\\n\\n` +\n  `${hashtags}`;\n\nreturn [{ json: { tweetText, guid: source.guid, title: source.title, link: source.link } }];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "bdec1c6b-7644-49b2-9c60-aea4ed4807c1",
+      "name": "X(Twitter)に投稿(夜)",
+      "type": "n8n-nodes-base.twitter",
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "text": "={{ $json.tweetText }}",
+        "additionalFields": {}
+      },
+      "credentials": {
+        "twitterOAuth2Api": {
+          "id": "",
+          "name": "X account"
+        }
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "1d6664d1-e499-4b54-9212-cfda1bb1ceaf",
+      "name": "投稿済みとしてSheetsに追記(夜)",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1984,
+        0
+      ],
+      "parameters": {
+        "columns": {
+          "value": {
+            "guid": "={{ $('投稿文組み立て(夜)').item.json.guid }}",
+            "title": "={{ $('投稿文組み立て(夜)').item.json.title }}",
+            "postedAt": "={{ $now.toISO() }}"
+          },
+          "schema": [
+            {
+              "id": "guid",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "guid",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "title",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "postedAt",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "postedAt",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gid=0"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1gFN6fCt9eadPPkm_yxmPrmom7So2ffnCfSTwMdeEE9U"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.5
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "timezone": "Asia/Tokyo",
+    "binaryMode": "separate",
+    "callerPolicy": "workflowsFromSameOwner",
+    "timeSavedMode": "fixed",
+    "availableInMCP": false,
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Schedule Trigger (17:30)": {
+      "main": [
+        [
+          {
+            "node": "投稿済み一覧を取得(夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X(Twitter)に投稿(夜)": {
+      "main": [
+        [
+          {
+            "node": "投稿済みとしてSheetsに追記(夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "上位2件に絞る(夜)": {
+      "main": [
+        [
+          {
+            "node": "OpenAIでコメント生成(夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "投稿文組み立て(夜)": {
+      "main": [
+        [
+          {
+            "node": "X(Twitter)に投稿(夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google News RSS取得(旅行)": {
+      "main": [
+        [
+          {
+            "node": "直近12hフィルタ+スコアリング",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAIでコメント生成(夜)": {
+      "main": [
+        [
+          {
+            "node": "投稿文組み立て(夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "投稿済み一覧を取得(夜)": {
+      "main": [
+        [
+          {
+            "node": "Google News RSS取得(旅行)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "直近12hフィルタ+スコアリング": {
+      "main": [
+        [
+          {
+            "node": "新着のみフィルタ(Sheets基準・夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "新着のみフィルタ(Sheets基準・夜)": {
+      "main": [
+        [
+          {
+            "node": "上位2件に絞る(夜)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

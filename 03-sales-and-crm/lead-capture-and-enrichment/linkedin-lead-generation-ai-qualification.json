@@ -1,0 +1,390 @@
+{
+  "meta": {
+    "instanceId": "57abd77ec568f16ef325ada7aae2a57af04f680888f8723de5d48e1f3c506e93"
+  },
+  "name": "LinkedIn Lead Generation + AI Qualification",
+  "tags": [],
+  "nodes": [
+    {
+      "id": "282eb8bb-0540-450b-9b8e-f0ec37e9a948",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -240,
+        80
+      ],
+      "parameters": {
+        "width": 480,
+        "height": 768,
+        "content": "## LinkedIn Lead Generation + AI Qualification\n\n### How it works\n\nThis workflow manually starts a LinkedIn lead generation run, fetches profile data through Apify, and prepares the profile records with custom JavaScript. It sends the prepared leads to an AI Agent powered by OpenRouter to qualify or enrich them, then parses the agent output. Finally, it appends the structured qualification results to a Google Sheet.\n\n### Setup steps\n\n- Configure the Apify credentials and set the LinkedIn profile/search actor input to match the target lead source.\n- Configure the OpenRouter Chat Model credentials and choose the model the AI Agent should use for qualification.\n- Review both JavaScript Code nodes to ensure the input formatting and AI response parsing match the Apify output and desired sheet columns.\n- Connect Google Sheets credentials and select the destination spreadsheet, sheet, and column mapping for appended rows.\n\n### Customization\n\nAdjust the Apify search parameters, the AI Agent qualification prompt, scoring criteria, and the Google Sheets columns to fit your ideal customer profile and reporting needs."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "14e4d1f6-10f7-4871-a62d-31c870b3f5c2",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        320,
+        128
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 768,
+        "height": 304,
+        "content": "## Fetch and prepare leads\n\nStarts the workflow manually, retrieves LinkedIn profile data via Apify, and uses custom JavaScript to prepare the fetched profiles for AI qualification."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "48e3268d-d32a-4948-a867-3a7960dc9095",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1152,
+        80
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 368,
+        "height": 528,
+        "content": "## Qualify leads with AI\n\nRuns the prepared LinkedIn lead data through an AI Agent, using the connected OpenRouter chat model to evaluate or qualify each profile."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "7ba4df33-a29c-4b8d-8ab3-2dff063f929f",
+      "name": "Sticky Note3",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1552,
+        96
+      ],
+      "parameters": {
+        "color": 7,
+        "width": 448,
+        "height": 320,
+        "content": "## Parse and save results\n\nParses the AI Agent response into structured fields and appends the qualified lead information as new rows in Google Sheets."
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "55d269c4-02d4-454d-b68e-c3c4c305ddb1",
+      "name": "Retrieve LinkedIn Profiles",
+      "type": "@apify/n8n-nodes-apify.apify",
+      "position": [
+        624,
+        256
+      ],
+      "parameters": {
+        "memory": 128,
+        "actorId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "M2FMdjRVeF1HPGFcc",
+          "cachedResultUrl": "https://console.apify.com/actors/M2FMdjRVeF1HPGFcc/input",
+          "cachedResultName": "LinkedIn Profile Search Scraper No Cookies ✅ Find all people 📧 (harvestapi/linkedin-profile-search)"
+        },
+        "operation": "Run actor and get dataset",
+        "customBody": "{\n    \"autoQuerySegmentation\": false,\n    \"maxItems\": 10,\n    \"recentlyChangedJobs\": false,\n    \"searchQuery\": \"e-commerce founder Istanbul\",\n    \"yearsOfExperienceIds\": [\n        \"3\"\n    ]\n}",
+        "actorSource": "store"
+      },
+      "credentials": {
+        "apifyApi": {
+          "id": "",
+          "name": "Apify account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "4ff8342e-b57c-4bf4-86de-2ab10f7d7337",
+      "name": "Qualification Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1216,
+        256
+      ],
+      "parameters": {
+        "text": "=You are a lead researcher for an n8n automation consultant in Turkey.\n\nAnalyze these LinkedIn profiles. For each profile:\n1. Score suitability as automation consulting client (1-10)\n2. Write reason in Turkish (1-2 sentences)\n3. Write outreach angle in Turkish (1 sentence)\n4. If you find an email in the \"about\" field, include it\n\nIMPORTANT: Competitors (people who also do automation/n8n consulting) should get score 1-2.\n\nReturn ONLY JSON array, no markdown:\n[{\n  \"linkedinUrl\": \"...\",\n  \"firstName\": \"...\",\n  \"lastName\": \"...\",\n  \"company\": \"...\",\n  \"email\": \"...or null\",\n  \"score\": 8,\n  \"reason\": \"...\",\n  \"outreachAngle\": \"...\"\n}]\n\nProfiles:\n{{ JSON.stringify($input.all().map(i => i.json)) }}",
+        "options": {},
+        "promptType": "define"
+      },
+      "typeVersion": 3.1
+    },
+    {
+      "id": "6c5c6a4c-ee44-4165-8c0a-553be58eb0c1",
+      "name": "OpenRouter Chat Analysis",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "position": [
+        1200,
+        464
+      ],
+      "parameters": {
+        "model": "google/gemini-2.5-pro",
+        "options": {}
+      },
+      "credentials": {
+        "openRouterApi": {
+          "id": "",
+          "name": "OpenRouter account"
+        }
+      },
+      "typeVersion": 1
+    },
+    {
+      "id": "03f6b990-0998-4e6b-bd58-696bad949a30",
+      "name": "Parse Agent Output",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1600,
+        256
+      ],
+      "parameters": {
+        "jsCode": "// Agent outputunu parse et\nconst agentRaw = $input.first().json.output || '';\nconst cleaned = agentRaw.replace(/```json\\n?|\\n?```/g, '').trim();\nconst agentData = JSON.parse(cleaned);\n\n// Direkt agentData'yı döndür - profil datası zaten prompt'a gömüldü\nreturn agentData.map(a => ({\n  json: {\n    linkedinUrl: a.linkedinUrl,\n    firstName: a.firstName,\n    lastName: a.lastName,\n    fullName: `${a.firstName || ''} ${a.lastName || ''}`.trim(),\n    company: a.company,\n    email: a.email || null,\n    hasEmail: !!a.email,\n    score: a.score || null,\n    reason: a.reason || null,\n    outreachAngle: a.outreachAngle || null\n  }\n}));"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "f77c99dc-98f1-47f1-884a-6a6e3100d3b8",
+      "name": "Append Data to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1856,
+        256
+      ],
+      "parameters": {
+        "columns": {
+          "value": {},
+          "schema": [
+            {
+              "id": "linkedinUrl",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "linkedinUrl",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "firstName",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "firstName",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "lastName",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "lastName",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fullName",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "fullName",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyName",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "companyName",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "domain",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "domain",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "email",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "score",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "reason",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "hasEmail",
+              "type": "string",
+              "display": true,
+              "removed": false,
+              "required": false,
+              "displayName": "hasEmail",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {},
+        "operation": "append",
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": 2046604183,
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17e8KqFJyOlskiosStB1eaZs7GfwccObk7ydhE7wCmRA/edit#gid=2046604183",
+          "cachedResultName": "Sayfa2"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "17e8KqFJyOlskiosStB1eaZs7GfwccObk7ydhE7wCmRA",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/17e8KqFJyOlskiosStB1eaZs7GfwccObk7ydhE7wCmRA/edit?usp=drivesdk",
+          "cachedResultName": "make tablo"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      },
+      "typeVersion": 4.7
+    },
+    {
+      "id": "6cc5a50a-6732-4810-8614-e1e56401228d",
+      "name": "Manual Execution Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        368,
+        256
+      ],
+      "parameters": {},
+      "typeVersion": 1
+    },
+    {
+      "id": "473ea9ff-1695-4cab-b672-3fe79a5bceba",
+      "name": "Process LinkedIn Data",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        944,
+        256
+      ],
+      "parameters": {
+        "jsCode": "const allItems = $input.all();\n\nconst result = [];\n\nfor (const item of allItems) {\n  const d = item.json;\n\n  // Email çıkar - about ve description'dan\n  let extractedEmail = null;\n  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/g;\n  \n  const aboutEmails = d.about?.match(emailRegex) || [];\n  const positionEmails = d.currentPosition?.[0]?.description?.match(emailRegex) || [];\n  extractedEmail = aboutEmails[0] || positionEmails[0] || null;\n\n  // Domain çıkar\n  let domain = null;\n  if (d.websites && d.websites.length > 0) {\n    domain = d.websites[0]?.url\n      ?.replace(/https?:\\/\\//, '')\n      ?.replace(/www\\./, '')\n      ?.split('/')[0] || null;\n  }\n\n  result.push({\n    json: {\n      linkedinUrl: d.linkedinUrl || '',\n      firstName: d.firstName || '',\n      lastName: d.lastName || '',\n      fullName: `${d.firstName || ''} ${d.lastName || ''}`.trim(),\n      headline: d.headline || '',\n      company: d.currentPosition?.[0]?.companyName || '',\n      location: d.location || '',\n      domain: domain,\n      email: extractedEmail,\n      hasEmail: !!extractedEmail,\n      about: d.about?.substring(0, 300) || '',\n      connections: d.connectionsCount || 0,\n      followers: d.followerCount || 0,\n      score: null,\n      reason: null,\n      outreachAngle: null\n    }\n  });\n}\n\nreturn result;"
+      },
+      "typeVersion": 2
+    }
+  ],
+  "active": false,
+  "pinData": {},
+  "settings": {
+    "binaryMode": "separate",
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Parse Agent Output": {
+      "main": [
+        [
+          {
+            "node": "Append Data to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualification Agent": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process LinkedIn Data": {
+      "main": [
+        [
+          {
+            "node": "Qualification Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Execution Trigger": {
+      "main": [
+        [
+          {
+            "node": "Retrieve LinkedIn Profiles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Analysis": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Qualification Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve LinkedIn Profiles": {
+      "main": [
+        [
+          {
+            "node": "Process LinkedIn Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

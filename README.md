@@ -25,8 +25,9 @@
 2. Download any `.json` workflow file from its folder `README.md`.
 3. In n8n, open a workflow → **`...` Menu** → **Import from File**, add your credentials, and activate.
 
-## License
-See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
+## Contributing & License
+- Want to add a template? See [CONTRIBUTING.md](./CONTRIBUTING.md).
+- See [LICENSE](./LICENSE) and [NOTICE](./NOTICE).
 
 ---
 

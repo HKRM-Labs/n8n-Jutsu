@@ -2,7 +2,7 @@
 
 # n8n-Jutsu
 
-> Open-source archive of **17,188** production-ready n8n workflow templates — clean `.json` files only, organized across 11 folders.
+> Open-source archive of **17,189** production-ready n8n workflow templates — clean `.json` files only, organized across 11 folders.
 
 ## Folders (11 Categories)
 
@@ -17,7 +17,7 @@
 | 07 | [07-devops-and-engineering](./07-devops-and-engineering/README.md) | GitHub/GitLab CI/CD, security/uptime monitoring, backups, database ETL, and API/webhook orchestration. | **2,911** |
 | 08 | [08-productivity-and-workspace](./08-productivity-and-workspace/README.md) | Email/inbox triage, calendars, Notion/Airtable wikis, Slack/Discord ops, task managers, and cloud storage. | **1,512** |
 | 09 | [09-data-scraping-and-research](./09-data-scraping-and-research/README.md) | Web scraping/crawling, RSS/news aggregation, competitor intelligence, and spreadsheet data pipelines. | **888** |
-| 10 | [10-hr-and-operations](./10-hr-and-operations/README.md) | Recruiting/ATS screening, employee onboarding & approvals, and internal operations. | **702** |
+| 10 | [10-hr-and-operations](./10-hr-and-operations/README.md) | Recruiting/ATS screening, employee onboarding & approvals, and internal operations. | **703** |
 | 11 | [11-industry-verticals](./11-industry-verticals/README.md) | Specialized workflows for real estate & property, legal & contracts, and healthcare & education. | **650** |
 
 ## How to Use

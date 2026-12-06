@@ -2,7 +2,7 @@
 
 # Recruiting & Resume Screening
 
-AI CV/resume parsing, candidate scoring, job posting automation, and interview scheduling. (589 workflows)
+AI CV/resume parsing, candidate scoring, job posting automation, and interview scheduling. (590 workflows)
 
 | Workflow | What It Does | Trigger | Integrations | Download |
 |---|---|---|---|---|
@@ -348,6 +348,7 @@ AI CV/resume parsing, candidate scoring, job posting automation, and interview s
 | **Intelligent resume screening and candidate matching with confidence routing** | - OpenAI API key (or compatible LLM) - Google Sheets with candidate tracking tabs pre-created - Email account credentials (SMTP or Gmail... | Webhook | Webhook, AI Agent, OpenAI, Agent Tool, Tool Code | [intelligent-resume-screening-and-candidate-matching-with-confidence-routing.json](./intelligent-resume-screening-and-candidate-matching-with-confidence-routing.json) |
 | **intelligent workflow maintenance system with smart ai filtering google workspace** | 🔧 AI-Powered Auto-Maintenance System for n8n Transform your n8n instance management with this advanced automation system fea... | Webhook | Webhook, N8n, HTTP Request, Google Sheets, Google Drive | [intelligent-workflow-maintenance-system-with-smart-ai-filtering-google-work.json](./intelligent-workflow-maintenance-system-with-smart-ai-filtering-google-work.json) |
 | **Intelligent workforce analytics and talent strategy report automation** | Intelligent workforce analytics and talent strategy report automation How It Works This workflow automates end-to-end workfo... | Schedule | Data Table, AI Agent, OpenAI, Agent Tool, Tool Code | [intelligent-workforce-analytics-and-talent-strategy-report-automation.json](./intelligent-workforce-analytics-and-talent-strategy-report-automation.json) |
+| **Internship Mail Sender** | Form-triggered batch recruiting mailer that reads applicants from Google Sheets by department and sends rate-limited warm-up emails, interview slot invites, or selection/regret results via Gmail. | Form | Form, Google Sheets, Gmail | [internship-mail-sender.json](./internship-mail-sender.json) |
 | **Interview Orchestrator** | 🔧 How It Works This n8n workflow leverages an agentic AI solution, where multiple AI agents collaborate to process and gene... | Chat | Chat, Bright Data, Google Sheets, AI Agent, OpenAI | [interview-orchestrator.json](./interview-orchestrator.json) |
 | **Interview Quality Audit** | This workflow automates the evaluation of interviewer feedback using AI | Manual | Google Sheets, Lm Chat Azure Open Ai, LLM Chain, Slack | [interview-quality-audit.json](./interview-quality-audit.json) |
 | **Interview Scheduler with AI Reminders & Slack Approval** | AI-Powered Interview Scheduling & Reminders This workflow automates the end-to-end process of scheduling technical... | Webhook | Webhook, Google Calendar, OpenAI, Gmail, HTTP Request | [interview-scheduler-with-ai-reminders-slack-approval.json](./interview-scheduler-with-ai-reminders-slack-approval.json) |
